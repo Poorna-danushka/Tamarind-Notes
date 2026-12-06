@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { AuthServiceError, getAuthenticatedUser, loginWithDummyJson } from '../src/features/auth/services/authService';
+import { getAuthenticatedUser, loginWithDummyJson } from '../src/features/auth/services/authService';
 
 describe('loginWithDummyJson', () => {
   afterEach(() => {
@@ -54,7 +54,7 @@ describe('loginWithDummyJson', () => {
   it('classifies network failures', async () => {
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
-    await expect(loginWithDummyJson('emilys', 'emilyspass')).rejects.toBeInstanceOf(AuthServiceError);
+    await expect(loginWithDummyJson('emilys', 'emilyspass')).rejects.toMatchObject({ code: 'network' });
   });
 
   it('loads and normalizes the current user using a bearer token', async () => {

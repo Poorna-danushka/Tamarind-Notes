@@ -51,4 +51,17 @@ describe('restoreSession', () => {
       headers: { Authorization: 'Bearer saved-access-token' },
     }));
   });
+
+  it('preserves the saved session when verification fails because the network is unavailable', async () => {
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify({
+      accessToken: 'saved-access-token',
+      refreshToken: 'saved-refresh-token',
+    }));
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+
+    await expect(restoreSession()).rejects.toMatchObject({
+      code: 'network',
+    });
+    expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
 });
