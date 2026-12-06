@@ -1,45 +1,15 @@
-import Feather from '@expo/vector-icons/Feather';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { colors } from '../theme/tokens';
-import { FavouritesScreen } from '../features/favourites/FavouritesScreen';
-import { HomeScreen } from '../features/home/HomeScreen';
-import type { SignedInTabParamList } from './signedInTypes';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { RecipeDetailsScreen } from '../features/recipes/screens/RecipeDetailsScreen';
+import type { SignedInStackParamList } from './signedInTypes';
+import { SignedInTabs } from './SignedInTabs';
 
-const Tabs = createBottomTabNavigator<SignedInTabParamList>();
+const Stack = createNativeStackNavigator<SignedInStackParamList>();
 
 export function SignedInNavigator() {
   return (
-    <Tabs.Navigator
-      initialRouteName="Home"
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: {
-          minHeight: 60,
-          paddingTop: 6,
-          paddingBottom: 8,
-          backgroundColor: colors.surface,
-          borderTopColor: colors.rule,
-        },
-        tabBarItemStyle: { minHeight: 44 },
-      }}>
-      <Tabs.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          tabBarAccessibilityLabel: 'Home tab',
-          tabBarIcon: ({ color, size }) => <Feather accessible={false} name="home" color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="Favourites"
-        component={FavouritesScreen}
-        options={{
-          tabBarAccessibilityLabel: 'Favourites tab',
-          tabBarIcon: ({ color, size }) => <Feather accessible={false} name="heart" color={color} size={size} />,
-        }}
-      />
-    </Tabs.Navigator>
+    <Stack.Navigator initialRouteName="Tabs">
+      <Stack.Screen name="Tabs" component={SignedInTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="RecipeDetails" component={RecipeDetailsScreen} options={{ title: 'Recipe details' }} />
+    </Stack.Navigator>
   );
 }

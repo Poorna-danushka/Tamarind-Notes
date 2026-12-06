@@ -1,20 +1,26 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, type } from '../../../theme/tokens';
 import type { MealSummary } from '../../recipes/types';
 
 type MealCardProps = {
   meal: MealSummary;
+  onPress: () => void;
 };
 
-export function MealCard({ meal }: MealCardProps) {
+export function MealCard({ meal, onPress }: MealCardProps) {
   return (
-    <View accessible accessibilityLabel={`${meal.name}, ${meal.category}`} style={styles.card}>
+    <Pressable
+      accessibilityHint="Opens recipe details"
+      accessibilityLabel={`Open ${meal.name}`}
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <Image accessible={false} resizeMode="cover" source={{ uri: meal.thumbnailUrl }} style={styles.image} />
       <View style={styles.details}>
         <Text style={styles.name}>{meal.name}</Text>
         <Text style={styles.category}>{meal.category}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -28,6 +34,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.rule,
   },
+  pressed: { opacity: 0.85 },
   image: { width: 112, minHeight: 112, backgroundColor: colors.rule },
   details: { flex: 1, justifyContent: 'center', gap: spacing.small, padding: spacing.medium },
   name: { color: colors.ink, fontSize: type.body, fontWeight: '700' },

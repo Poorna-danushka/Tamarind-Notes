@@ -7,11 +7,20 @@ import { clearAuthTokens } from '../auth/services/secureTokenStorage';
 import { colors, spacing, type } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { useGetMealCategoriesQuery, useGetMealsByCategoryQuery } from '../recipes/services/recipesApi';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { SignedInStackParamList, SignedInTabParamList } from '../../navigation/signedInTypes';
 import { MealCard } from './components/MealCard';
 
 const DEFAULT_CATEGORY = 'Chicken';
 
-export function HomeScreen() {
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<SignedInTabParamList, 'Home'>,
+  NativeStackScreenProps<SignedInStackParamList>
+>;
+
+export function HomeScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
   const profile = useAppSelector(state => state.auth.profile);
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
@@ -60,7 +69,9 @@ export function HomeScreen() {
       <FlatList
         data={meals ?? []}
         keyExtractor={meal => meal.id}
-        renderItem={({ item }) => <MealCard meal={item} />}
+        renderItem={({ item }) => (
+          <MealCard meal={item} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
+        )}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}
         initialNumToRender={6}
