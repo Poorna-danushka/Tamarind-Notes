@@ -1,4 +1,4 @@
-import type { MealSummary } from '../types';
+import type { MealCategory, MealSummary } from '../types';
 
 export class MealDataError extends Error {
   constructor(message = 'The recipe service returned data in an unexpected format.') {
@@ -39,4 +39,24 @@ export function normalizeMealSummaries(payload: unknown, requestedCategory: stri
   }
 
   return summaries;
+}
+
+export function normalizeMealCategories(payload: unknown): MealCategory[] {
+  if (!isRecord(payload) || !('meals' in payload)) throw new MealDataError();
+  if (payload.meals === null) return [];
+  if (!Array.isArray(payload.meals)) throw new MealDataError();
+
+  const categories: MealCategory[] = [];
+  const seen = new Set<string>();
+  for (const value of payload.meals) {
+    if (!isRecord(value)) throw new MealDataError();
+    const category = requiredText(value.strCategory);
+    if (!category) throw new MealDataError();
+    const normalizedCategory = category.toLocaleLowerCase();
+    if (seen.has(normalizedCategory)) continue;
+    seen.add(normalizedCategory);
+    categories.push(category);
+  }
+
+  return categories;
 }

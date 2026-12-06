@@ -4,3 +4,5 @@ export type MealSummary = {
   thumbnailUrl: string;
   category: string;
 };
+
+export type MealCategory = string;

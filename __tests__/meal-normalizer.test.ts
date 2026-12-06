@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { MealDataError, normalizeMealSummaries } from '../src/features/recipes/services/mealNormalizer';
+import { MealDataError, normalizeMealCategories, normalizeMealSummaries } from '../src/features/recipes/services/mealNormalizer';
 
 describe('normalizeMealSummaries', () => {
   it('normalizes meals and supplies their requested category', () => {
@@ -36,5 +36,13 @@ describe('normalizeMealSummaries', () => {
   it('throws a controlled error for malformed payloads or meal rows', () => {
     expect(() => normalizeMealSummaries({ meals: 'not a list' }, 'Chicken')).toThrow(MealDataError);
     expect(() => normalizeMealSummaries({ meals: [{ idMeal: '1', strMeal: '', strMealThumb: null }] }, 'Chicken')).toThrow(MealDataError);
+  });
+
+  it('normalizes and deduplicates category names', () => {
+    expect(normalizeMealCategories({ meals: [
+      { strCategory: 'Beef' },
+      { strCategory: 'Chicken' },
+      { strCategory: 'beef' },
+    ] })).toEqual(['Beef', 'Chicken']);
   });
 });
