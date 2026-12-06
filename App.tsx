@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 import { SessionLoadingScreen } from './src/features/auth/components/SessionLoadingScreen';
-import { SessionReadyScreen } from './src/features/auth/components/SessionReadyScreen';
 import { SessionRestoreErrorScreen } from './src/features/auth/components/SessionRestoreErrorScreen';
 import { sessionMissing, sessionRestoreFailed, sessionRestoreStarted, sessionRestored } from './src/features/auth/authSlice';
 import type { RestoreErrorKind } from './src/features/auth/authSlice';
@@ -12,6 +11,7 @@ import { clearAuthTokens } from './src/features/auth/services/secureTokenStorage
 import { useAppDispatch, useAppSelector } from './src/state/hooks';
 import { store } from './src/state/store';
 import { SignedOutNavigator } from './src/navigation/SignedOutNavigator';
+import { SignedInNavigator } from './src/navigation/SignedInNavigator';
 
 export default function App() {
   return (
@@ -65,14 +65,13 @@ function SessionGate() {
   };
 
   if (status === 'restoring') return <SessionLoadingScreen />;
-  if (status === 'signedIn' && profile) return <SessionReadyScreen profile={profile} />;
   if (status === 'restoreError' && restoreError) {
     return <SessionRestoreErrorScreen kind={restoreError} onRetry={retryRestore} />;
   }
 
   return (
     <NavigationContainer>
-      <SignedOutNavigator />
+      {status === 'signedIn' && profile ? <SignedInNavigator /> : <SignedOutNavigator />}
     </NavigationContainer>
   );
 }
