@@ -6,6 +6,7 @@ import { FormField } from '../../../components/FormField';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { colors, type } from '../../../theme/tokens';
 import { AuthLayout } from '../components/AuthLayout';
+import { createSimulatedAccount } from '../services/registrationService';
 import { validateRegistration, type RegistrationErrors, type RegistrationValues } from '../validation/registration';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
@@ -14,17 +15,39 @@ export function RegisterScreen({ navigation }: Props) {
   const [values, setValues] = useState<RegistrationValues>({ name: '', username: '', email: '', password: '' });
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [isValid, setIsValid] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string>();
 
   const updateField = (field: keyof RegistrationValues, value: string) => {
     setValues(current => ({ ...current, [field]: value }));
     setErrors(current => ({ ...current, [field]: undefined }));
     setIsValid(false);
+    setSubmissionError(undefined);
   };
 
   const validate = () => {
     const nextErrors = validateRegistration(values);
     setErrors(nextErrors);
-    setIsValid(Object.keys(nextErrors).length === 0);
+    const valid = Object.keys(nextErrors).length === 0;
+    setIsValid(valid);
+    return valid;
+  };
+
+  const submitRegistration = async () => {
+    if (!validate()) return;
+
+    setIsSubmitting(true);
+    setSubmissionError(undefined);
+    try {
+      await createSimulatedAccount(values);
+      navigation.navigate('Login', {
+        registrationNotice: 'Registration is simulated and was not saved as a real account. Use the DummyJSON demo login: username emilys, password emilyspass.',
+      });
+    } catch {
+      setSubmissionError('We could not reach the registration service. Check your connection and try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -78,11 +101,13 @@ export function RegisterScreen({ navigation }: Props) {
         value={values.password}
       />
       {isValid ? <Text accessibilityLiveRegion="polite" style={styles.success}>Your details look good.</Text> : null}
+      {submissionError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{submissionError}</Text> : null}
       <ActionButton
-        accessibilityHint="Checks each registration field and shows any errors"
-        icon="check"
-        label="Check details"
-        onPress={validate}
+        accessibilityHint="Submits your details to the simulated registration service"
+        disabled={isSubmitting}
+        icon={isSubmitting ? 'loader' : 'check'}
+        label={isSubmitting ? 'Creating account…' : 'Create account'}
+        onPress={submitRegistration}
       />
       <ActionButton
         accessibilityHint="Returns to the sign-in screen"
@@ -96,4 +121,5 @@ export function RegisterScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   success: { color: colors.accent, fontSize: type.body, fontWeight: '600' },
+  error: { color: colors.error, fontSize: type.body },
 });
