@@ -1,10 +1,12 @@
-import { useState } from 'react';
 import { Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { useAppDispatch, useAppSelector } from '../../state/hooks';
+import { toggleSampleNote } from './welcomeSlice';
 import { ActionButton } from '../../components/ActionButton';
 import { colors, spacing, type } from '../../theme/tokens';
 
 export function WelcomeScreen() {
-  const [expanded, setExpanded] = useState(false);
+  const dispatch = useAppDispatch();
+  const expanded = useAppSelector(state => state.welcome.sampleNoteExpanded);
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <StatusBar barStyle="dark-content" />
@@ -15,7 +17,7 @@ export function WelcomeScreen() {
           accessibilityHint={expanded ? 'Closes the example cooking note' : 'Opens the example cooking note'}
           icon={expanded ? 'x' : 'book-open'}
           label={expanded ? 'Close sample note' : 'Read a sample cooking note'}
-          onPress={() => setExpanded(value => !value)}
+          onPress={() => dispatch(toggleSampleNote())}
         />
         {expanded && (
           <View style={styles.note}>
