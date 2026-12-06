@@ -1,0 +1,40 @@
+import { describe, expect, it } from '@jest/globals';
+import { MealDataError, normalizeMealSummaries } from '../src/features/recipes/services/mealNormalizer';
+
+describe('normalizeMealSummaries', () => {
+  it('normalizes meals and supplies their requested category', () => {
+    expect(normalizeMealSummaries({
+      meals: [{
+        idMeal: '52772',
+        strMeal: 'Teriyaki Chicken Casserole',
+        strMealThumb: 'https://www.themealdb.com/images/media/meals/example.jpg',
+      }],
+    }, 'Chicken')).toEqual([{
+      id: '52772',
+      name: 'Teriyaki Chicken Casserole',
+      thumbnailUrl: 'https://www.themealdb.com/images/media/meals/example.jpg',
+      category: 'Chicken',
+    }]);
+  });
+
+  it('removes duplicate meal IDs while preserving the first result', () => {
+    const first = { idMeal: '52772', strMeal: 'First name', strMealThumb: 'https://example.com/first.jpg' };
+    const duplicate = { idMeal: '52772', strMeal: 'Duplicate name', strMealThumb: 'https://example.com/second.jpg' };
+
+    expect(normalizeMealSummaries({ meals: [first, duplicate] }, 'Chicken')).toEqual([{
+      id: '52772',
+      name: 'First name',
+      thumbnailUrl: 'https://example.com/first.jpg',
+      category: 'Chicken',
+    }]);
+  });
+
+  it('treats a null meals result as a valid empty list', () => {
+    expect(normalizeMealSummaries({ meals: null }, 'Chicken')).toEqual([]);
+  });
+
+  it('throws a controlled error for malformed payloads or meal rows', () => {
+    expect(() => normalizeMealSummaries({ meals: 'not a list' }, 'Chicken')).toThrow(MealDataError);
+    expect(() => normalizeMealSummaries({ meals: [{ idMeal: '1', strMeal: '', strMealThumb: null }] }, 'Chicken')).toThrow(MealDataError);
+  });
+});

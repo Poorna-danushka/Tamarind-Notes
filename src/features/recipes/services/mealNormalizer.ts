@@ -1,0 +1,42 @@
+import type { MealSummary } from '../types';
+
+export class MealDataError extends Error {
+  constructor(message = 'The recipe service returned data in an unexpected format.') {
+    super(message);
+    this.name = 'MealDataError';
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function requiredText(value: unknown): string | null {
+  return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+}
+
+export function normalizeMealSummaries(payload: unknown, requestedCategory: string): MealSummary[] {
+  if (!isRecord(payload) || !('meals' in payload)) throw new MealDataError();
+  if (payload.meals === null) return [];
+  if (!Array.isArray(payload.meals)) throw new MealDataError();
+
+  const categoryFallback = requiredText(requestedCategory);
+  const summaries: MealSummary[] = [];
+  const seenIds = new Set<string>();
+
+  for (const meal of payload.meals) {
+    if (!isRecord(meal)) throw new MealDataError();
+
+    const id = requiredText(meal.idMeal);
+    const name = requiredText(meal.strMeal);
+    const thumbnailUrl = requiredText(meal.strMealThumb);
+    const category = requiredText(meal.strCategory) ?? categoryFallback;
+    if (!id || !name || !thumbnailUrl || !category) throw new MealDataError();
+    if (seenIds.has(id)) continue;
+
+    seenIds.add(id);
+    summaries.push({ id, name, thumbnailUrl, category });
+  }
+
+  return summaries;
+}
