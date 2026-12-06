@@ -15,11 +15,18 @@ export function HomeScreen() {
   const dispatch = useAppDispatch();
   const profile = useAppSelector(state => state.auth.profile);
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
-  const { currentData: categories, isFetching: isFetchingCategories } = useGetMealCategoriesQuery();
+  const {
+    currentData: categories,
+    error: categoriesError,
+    isFetching: isFetchingCategories,
+    refetch: refetchCategories,
+  } = useGetMealCategoriesQuery();
   const {
     currentData: meals,
+    error: mealsError,
     isFetching: isFetchingMeals,
     isSuccess: mealsRequestSucceeded,
+    refetch: refetchMeals,
   } = useGetMealsByCategoryQuery(selectedCategory);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
@@ -39,7 +46,7 @@ export function HomeScreen() {
   const emptyComponent = isFetchingMeals && !meals ? (
     <View accessibilityLiveRegion="polite" style={styles.feedback}>
       <ActivityIndicator color={colors.accent} />
-      <Text style={styles.feedbackText}>Loading {selectedCategory} recipes…</Text>
+      <Text style={styles.feedbackText}>Loading {selectedCategory} recipes...</Text>
     </View>
   ) : mealsRequestSucceeded ? (
     <Text accessibilityLiveRegion="polite" style={styles.emptyMessage}>
@@ -70,14 +77,21 @@ export function HomeScreen() {
               accessibilityHint="Clears your saved sign-in session and returns to Login"
               disabled={isSigningOut}
               icon="log-out"
-              label={isSigningOut ? 'Signing out…' : 'Sign out'}
+              label={isSigningOut ? 'Signing out...' : 'Sign out'}
               onPress={signOut}
             />
             <Text accessibilityRole="header" style={styles.sectionTitle}>Browse by category</Text>
+            {categoriesError ? (
+              <RequestFailure
+                message="Could not load recipe categories."
+                isRetrying={isFetchingCategories}
+                onRetry={() => { void refetchCategories(); }}
+              />
+            ) : null}
             {isFetchingCategories && !categories ? (
               <View accessibilityLiveRegion="polite" style={styles.categoryLoading}>
                 <ActivityIndicator color={colors.accent} />
-                <Text style={styles.feedbackText}>Loading categories…</Text>
+                <Text style={styles.feedbackText}>Loading categories...</Text>
               </View>
             ) : categories ? (
               <FlatList
@@ -97,6 +111,13 @@ export function HomeScreen() {
                     </Text>
                   </Pressable>
                 )}
+              />
+            ) : null}
+            {mealsError ? (
+              <RequestFailure
+                message={`Could not load ${selectedCategory} recipes.`}
+                isRetrying={isFetchingMeals}
+                onRetry={() => { void refetchMeals(); }}
               />
             ) : null}
             <Text accessibilityRole="header" style={styles.sectionTitle}>{selectedCategory} recipes</Text>
@@ -132,10 +153,32 @@ const styles = StyleSheet.create({
   categoryLabel: { color: colors.ink, fontSize: type.caption, fontWeight: '600' },
   selectedCategoryLabel: { color: colors.paper },
   feedback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.medium, padding: spacing.section },
+  requestFailure: { gap: spacing.small, paddingVertical: spacing.small },
   feedbackText: { color: colors.ink, fontSize: type.body },
   emptyMessage: { color: colors.muted, fontSize: type.body, lineHeight: 24, paddingVertical: spacing.section, textAlign: 'center' },
 });
 
 function Separator() {
   return <View style={styles.separator} />;
+}
+
+type RequestFailureProps = {
+  message: string;
+  isRetrying: boolean;
+  onRetry: () => void;
+};
+
+function RequestFailure({ message, isRetrying, onRetry }: RequestFailureProps) {
+  return (
+    <View style={styles.requestFailure}>
+      <Text accessibilityLiveRegion="assertive" style={styles.error}>{message}</Text>
+      <ActionButton
+        accessibilityHint="Repeats the failed recipe request"
+        disabled={isRetrying}
+        icon="refresh-cw"
+        label={isRetrying ? 'Retrying...' : 'Retry'}
+        onPress={onRetry}
+      />
+    </View>
+  );
 }
