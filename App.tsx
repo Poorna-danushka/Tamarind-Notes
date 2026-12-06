@@ -12,10 +12,12 @@ import { useAppDispatch, useAppSelector } from './src/state/hooks';
 import { store } from './src/state/store';
 import { SignedOutNavigator } from './src/navigation/SignedOutNavigator';
 import { SignedInNavigator } from './src/navigation/SignedInNavigator';
+import { NetworkStatusObserver } from './src/features/network/NetworkStatusObserver';
 
 export default function App() {
   return (
     <Provider store={store}>
+      <NetworkStatusObserver />
       <SessionGate />
     </Provider>
   );
