@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { FlatList, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { sessionMissing } from '../auth/authSlice';
 import { clearAuthTokens } from '../auth/services/secureTokenStorage';
 import { colors, spacing, type } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
-import { useGetMealsByCategoryQuery } from '../recipes/services/recipesApi';
+import { useGetMealCategoriesQuery, useGetMealsByCategoryQuery } from '../recipes/services/recipesApi';
 import { MealCard } from './components/MealCard';
 
 const DEFAULT_CATEGORY = 'Chicken';
@@ -14,7 +14,13 @@ const DEFAULT_CATEGORY = 'Chicken';
 export function HomeScreen() {
   const dispatch = useAppDispatch();
   const profile = useAppSelector(state => state.auth.profile);
-  const { data: meals } = useGetMealsByCategoryQuery(DEFAULT_CATEGORY);
+  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
+  const { currentData: categories, isFetching: isFetchingCategories } = useGetMealCategoriesQuery();
+  const {
+    currentData: meals,
+    isFetching: isFetchingMeals,
+    isSuccess: mealsRequestSucceeded,
+  } = useGetMealsByCategoryQuery(selectedCategory);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
 
@@ -29,6 +35,17 @@ export function HomeScreen() {
       setIsSigningOut(false);
     }
   };
+
+  const emptyComponent = isFetchingMeals && !meals ? (
+    <View accessibilityLiveRegion="polite" style={styles.feedback}>
+      <ActivityIndicator color={colors.accent} />
+      <Text style={styles.feedbackText}>Loading {selectedCategory} recipes…</Text>
+    </View>
+  ) : mealsRequestSucceeded ? (
+    <Text accessibilityLiveRegion="polite" style={styles.emptyMessage}>
+      No recipes found in {selectedCategory}. Choose another category to browse.
+    </Text>
+  ) : undefined;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -56,9 +73,36 @@ export function HomeScreen() {
               label={isSigningOut ? 'Signing out…' : 'Sign out'}
               onPress={signOut}
             />
-            <Text accessibilityRole="header" style={styles.sectionTitle}>{DEFAULT_CATEGORY} recipes</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>Browse by category</Text>
+            {isFetchingCategories && !categories ? (
+              <View accessibilityLiveRegion="polite" style={styles.categoryLoading}>
+                <ActivityIndicator color={colors.accent} />
+                <Text style={styles.feedbackText}>Loading categories…</Text>
+              </View>
+            ) : categories ? (
+              <FlatList
+                horizontal
+                data={categories}
+                keyExtractor={category => category}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoryList}
+                renderItem={({ item: category }) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: category === selectedCategory }}
+                    onPress={() => setSelectedCategory(category)}
+                    style={[styles.categoryChip, category === selectedCategory && styles.selectedCategoryChip]}>
+                    <Text style={[styles.categoryLabel, category === selectedCategory && styles.selectedCategoryLabel]}>
+                      {category}
+                    </Text>
+                  </Pressable>
+                )}
+              />
+            ) : null}
+            <Text accessibilityRole="header" style={styles.sectionTitle}>{selectedCategory} recipes</Text>
           </View>
         )}
+        ListEmptyComponent={emptyComponent}
       />
     </SafeAreaView>
   );
@@ -73,6 +117,23 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700', marginTop: spacing.small },
   error: { color: colors.error, fontSize: type.body },
   separator: { height: spacing.medium },
+  categoryLoading: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.small },
+  categoryList: { gap: spacing.small, paddingRight: spacing.page },
+  categoryChip: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.medium,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.rule,
+    backgroundColor: colors.surface,
+  },
+  selectedCategoryChip: { backgroundColor: colors.accent, borderColor: colors.accent },
+  categoryLabel: { color: colors.ink, fontSize: type.caption, fontWeight: '600' },
+  selectedCategoryLabel: { color: colors.paper },
+  feedback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.medium, padding: spacing.section },
+  feedbackText: { color: colors.ink, fontSize: type.body },
+  emptyMessage: { color: colors.muted, fontSize: type.body, lineHeight: 24, paddingVertical: spacing.section, textAlign: 'center' },
 });
 
 function Separator() {
