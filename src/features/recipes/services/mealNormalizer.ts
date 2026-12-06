@@ -76,5 +76,20 @@ export function normalizeMealDetails(payload: unknown): MealDetails | null {
   const instructions = requiredText(meal.strInstructions);
   if (!id || !name || !thumbnailUrl || !category || !instructions) throw new MealDataError();
 
-  return { id, name, thumbnailUrl, category, instructions };
+  const ingredients = Array.from({ length: 20 }, (_, index) => index + 1).flatMap(slot => {
+    const rawName = meal[`strIngredient${slot}`];
+    if (rawName === null || rawName === undefined || rawName === '') return [];
+    if (typeof rawName !== 'string') throw new MealDataError();
+    const ingredientName = rawName.trim();
+    if (!ingredientName) return [];
+
+    const rawMeasure = meal[`strMeasure${slot}`];
+    if (rawMeasure !== null && rawMeasure !== undefined && typeof rawMeasure !== 'string') {
+      throw new MealDataError();
+    }
+
+    return [{ name: ingredientName, measure: typeof rawMeasure === 'string' ? rawMeasure.trim() : '' }];
+  });
+
+  return { id, name, thumbnailUrl, category, instructions, ingredients };
 }

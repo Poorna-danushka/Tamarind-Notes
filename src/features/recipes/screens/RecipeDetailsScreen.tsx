@@ -41,6 +41,17 @@ export function RecipeDetailsScreen({ route }: Props) {
       title={meal.name}
       description={meal.category}>
       <Image accessible accessibilityLabel={`${meal.name} recipe`} source={{ uri: meal.thumbnailUrl }} style={styles.image} />
+      {meal.ingredients.length > 0 ? (
+        <View style={styles.ingredients}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Ingredients</Text>
+          {meal.ingredients.map((ingredient, index) => (
+            <View key={`${meal.id}-${ingredient.name}-${index}`} style={styles.ingredientRow}>
+              <Text style={styles.body}>{ingredient.name}</Text>
+              {ingredient.measure ? <Text style={styles.measure}>{ingredient.measure}</Text> : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
       <View style={styles.instructions}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>Instructions</Text>
         <Text style={styles.body}>{meal.instructions}</Text>
@@ -51,6 +62,9 @@ export function RecipeDetailsScreen({ route }: Props) {
 
 const styles = StyleSheet.create({
   image: { width: '100%', height: 240, borderRadius: 12, backgroundColor: colors.rule },
+  ingredients: { gap: spacing.small },
+  ingredientRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.medium, paddingVertical: spacing.small, borderBottomWidth: 1, borderBottomColor: colors.rule },
+  measure: { color: colors.muted, fontSize: type.body, flexShrink: 0 },
   instructions: { gap: spacing.small },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
   body: { color: colors.ink, fontSize: type.body, lineHeight: 25 },

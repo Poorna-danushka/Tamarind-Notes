@@ -7,6 +7,12 @@ export type MealSummary = {
 
 export type MealCategory = string;
 
+export type MealIngredient = {
+  name: string;
+  measure: string;
+};
+
 export type MealDetails = MealSummary & {
   instructions: string;
+  ingredients: MealIngredient[];
 };

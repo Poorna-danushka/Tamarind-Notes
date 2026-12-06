@@ -53,13 +53,40 @@ describe('normalizeMealSummaries', () => {
       strMealThumb: 'https://example.com/meal.jpg',
       strCategory: 'Chicken',
       strInstructions: 'Bake until cooked through.',
+      strIngredient2: 'Chicken',
+      strMeasure2: '2 pounds',
+      strIngredient20: 'Lime',
+      strMeasure20: '1',
     }] })).toEqual({
       id: '52772',
       name: 'Teriyaki Chicken Casserole',
       thumbnailUrl: 'https://example.com/meal.jpg',
       category: 'Chicken',
       instructions: 'Bake until cooked through.',
+      ingredients: [
+        { name: 'Chicken', measure: '2 pounds' },
+        { name: 'Lime', measure: '1' },
+      ],
     });
+  });
+
+  it('keeps measures paired when ingredient slots are blank', () => {
+    expect(normalizeMealDetails({ meals: [{
+      idMeal: '1',
+      strMeal: 'Soup',
+      strMealThumb: 'https://example.com/soup.jpg',
+      strCategory: 'Chicken',
+      strInstructions: 'Cook gently.',
+      strIngredient1: '',
+      strMeasure1: '1 tsp',
+      strIngredient2: 'Chicken',
+      strMeasure2: '2 pounds',
+      strIngredient4: 'Salt',
+      strMeasure4: '',
+    }] })?.ingredients).toEqual([
+      { name: 'Chicken', measure: '2 pounds' },
+      { name: 'Salt', measure: '' },
+    ]);
   });
 
   it('returns null when Details has no matching recipe', () => {
