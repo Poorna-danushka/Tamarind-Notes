@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActionButton } from '../../components/ActionButton';
 import { colors, spacing, type } from '../../theme/tokens';
 
 export function WelcomeScreen() {
@@ -10,13 +11,12 @@ export function WelcomeScreen() {
       <View style={styles.page}>
         <Text accessibilityRole="header" style={styles.title}>Tamarind Notes</Text>
         <Text style={styles.lead}>A recipe journal for the little changes worth remembering.</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded }}
+        <ActionButton
+          accessibilityHint={expanded ? 'Closes the example cooking note' : 'Opens the example cooking note'}
+          icon={expanded ? 'x' : 'book-open'}
+          label={expanded ? 'Close sample note' : 'Read a sample cooking note'}
           onPress={() => setExpanded(value => !value)}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-          <Text style={styles.label}>{expanded ? 'Close sample note' : 'Read a sample cooking note'}</Text>
-        </Pressable>
+        />
         {expanded && (
           <View style={styles.note}>
             <Text accessibilityRole="header" style={styles.noteTitle}>Red lentil curry</Text>
@@ -34,9 +34,6 @@ const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: spacing.medium },
   title: { fontSize: type.title, color: colors.ink, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
   lead: { fontSize: type.lead, color: colors.ink },
-  button: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.medium, paddingVertical: spacing.small, borderRadius: 8, backgroundColor: colors.accent },
-  pressed: { opacity: 0.85 },
-  label: { color: colors.paper, fontSize: type.body, fontWeight: '600' },
   note: { borderLeftWidth: 2, borderColor: colors.rule, paddingLeft: spacing.medium, gap: spacing.small },
   noteTitle: { color: colors.ink, fontWeight: '700', fontSize: type.lead },
   body: { color: colors.ink, fontSize: type.body },

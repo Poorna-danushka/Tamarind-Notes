@@ -1,0 +1,53 @@
+import { useId } from 'react';
+import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
+import { colors, spacing, type } from '../theme/tokens';
+
+type FormFieldProps = Pick<
+  TextInputProps,
+  'autoCapitalize' | 'autoComplete' | 'editable' | 'keyboardType' | 'onBlur' | 'onChangeText' | 'onSubmitEditing' | 'returnKeyType' | 'secureTextEntry' | 'textContentType' | 'value'
+> & {
+  label: string;
+  error?: string;
+  placeholder?: string;
+};
+
+export function FormField({ label, error, placeholder, ...inputProps }: FormFieldProps) {
+  const inputId = useId();
+
+  return (
+    <View style={styles.container}>
+      <Text nativeID={`${inputId}-label`} style={styles.label}>{label}</Text>
+      <TextInput
+        {...inputProps}
+        accessibilityLabel={label}
+        accessibilityHint={error ? `Error: ${error}` : undefined}
+        accessibilityState={{ disabled: inputProps.editable === false }}
+        aria-invalid={Boolean(error)}
+        aria-labelledby={`${inputId}-label`}
+        placeholder={placeholder}
+        placeholderTextColor={colors.muted}
+        style={[styles.input, error && styles.invalid]}
+      />
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: spacing.small },
+  label: { color: colors.ink, fontSize: type.body, fontWeight: '600' },
+  input: {
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.rule,
+    borderRadius: 8,
+    paddingHorizontal: spacing.medium,
+    color: colors.ink,
+    fontSize: type.body,
+    backgroundColor: colors.surface,
+  },
+  invalid: { borderColor: colors.error },
+  error: { color: colors.error, fontSize: type.caption },
+});
