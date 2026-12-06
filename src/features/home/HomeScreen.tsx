@@ -39,9 +39,9 @@ export function HomeScreen() {
         renderItem={({ item }) => <MealCard meal={item} />}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}
-        initialNumToRender={8}
-        maxToRenderPerBatch={8}
-        windowSize={7}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         ListHeaderComponent={(
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>
