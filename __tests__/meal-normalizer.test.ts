@@ -89,6 +89,26 @@ describe('normalizeMealSummaries', () => {
     ]);
   });
 
+  it('normalizes ingredient whitespace and ignores whitespace-only slots', () => {
+    expect(normalizeMealDetails({ meals: [{
+      idMeal: '2',
+      strMeal: 'Curry',
+      strMealThumb: 'https://example.com/curry.jpg',
+      strCategory: 'Vegetarian',
+      strInstructions: 'Simmer gently.',
+      strIngredient1: '  Lentils  ',
+      strMeasure1: '  1 cup  ',
+      strIngredient2: '   ',
+      strMeasure2: '2 cups',
+    }] })?.ingredients).toEqual([{ name: 'Lentils', measure: '1 cup' }]);
+  });
+
+  it('returns null for an empty details response and rejects malformed detail rows', () => {
+    expect(normalizeMealDetails({ meals: [] })).toBeNull();
+    expect(() => normalizeMealDetails({ meals: 'not a list' })).toThrow(MealDataError);
+    expect(() => normalizeMealDetails({ meals: [{ idMeal: '1' }, { idMeal: '2' }] })).toThrow(MealDataError);
+  });
+
   it('returns null when Details has no matching recipe', () => {
     expect(normalizeMealDetails({ meals: null })).toBeNull();
   });
