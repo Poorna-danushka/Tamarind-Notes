@@ -36,7 +36,7 @@ export function FormField({ label, error, placeholder, ...inputProps }: FormFiel
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.small },
+  container: { width: '100%', gap: spacing.small },
   label: { color: colors.ink, fontSize: type.body, fontWeight: '600' },
   input: {
     minHeight: 48,

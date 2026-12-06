@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: spacing.medium },
   title: { color: colors.ink, fontSize: type.title, fontWeight: '700' },
   description: { color: colors.ink, fontSize: type.lead, lineHeight: 28 },
-  actions: { alignItems: 'flex-start', gap: spacing.medium, marginTop: spacing.small },
+  actions: { alignItems: 'stretch', gap: spacing.medium, marginTop: spacing.small },
 });
