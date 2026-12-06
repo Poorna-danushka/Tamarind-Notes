@@ -6,7 +6,8 @@ import { FormField } from '../../../components/FormField';
 import { AuthLayout } from '../components/AuthLayout';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { colors, spacing, type } from '../../../theme/tokens';
-import { AuthServiceError, loginWithDummyJson } from '../services/authService';
+import { AuthServiceError } from '../services/authService';
+import { SecureSessionError, signInAndStoreSession } from '../services/authSessionService';
 import type { UserProfile } from '../types';
 import { validateLogin, type LoginErrors, type LoginValues } from '../validation/login';
 
@@ -35,13 +36,14 @@ export function LoginScreen({ navigation, route }: Props) {
     setAuthError(undefined);
     setProfile(undefined);
     try {
-      const session = await loginWithDummyJson(values.username, values.password);
-      setProfile(session.profile);
+      setProfile(await signInAndStoreSession(values.username, values.password));
     } catch (error) {
       if (error instanceof AuthServiceError && error.code === 'invalid-credentials') {
         setAuthError('Username or password is incorrect.');
       } else if (error instanceof AuthServiceError && error.code === 'network') {
         setAuthError('Could not connect. Check your connection and try again.');
+      } else if (error instanceof SecureSessionError) {
+        setAuthError('Sign-in succeeded, but this device could not securely save your session. Please try again.');
       } else {
         setAuthError('Sign-in is temporarily unavailable. Please try again.');
       }

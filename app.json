@@ -3,8 +3,18 @@
     "name": "Tamarind Notes",
     "slug": "tamarind-notes",
     "version": "0.1.0",
-    "platforms": ["ios", "android"],
-    "ios": { "bundleIdentifier": "lk.tamarindnotes.s234095f" },
-    "android": { "package": "lk.tamarindnotes.s234095f" }
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "ios": {
+      "bundleIdentifier": "lk.tamarindnotes.s234095f"
+    },
+    "android": {
+      "package": "lk.tamarindnotes.s234095f"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }
