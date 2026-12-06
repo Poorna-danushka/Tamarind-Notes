@@ -6,7 +6,7 @@ import { colors, spacing, type } from '../../../theme/tokens';
 type AuthLayoutProps = {
   title: string;
   description: string;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 export function AuthLayout({ title, description, children }: AuthLayoutProps) {

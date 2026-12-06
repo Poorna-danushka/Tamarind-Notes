@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { AuthServiceError, loginWithDummyJson } from '../src/features/auth/services/authService';
+import { AuthServiceError, getAuthenticatedUser, loginWithDummyJson } from '../src/features/auth/services/authService';
 
 describe('loginWithDummyJson', () => {
   afterEach(() => {
@@ -55,5 +55,30 @@ describe('loginWithDummyJson', () => {
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
     await expect(loginWithDummyJson('emilys', 'emilyspass')).rejects.toBeInstanceOf(AuthServiceError);
+  });
+
+  it('loads and normalizes the current user using a bearer token', async () => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: 1,
+        username: 'emilys',
+        firstName: 'Emily',
+        lastName: 'Johnson',
+        email: 'emily@example.com',
+      }),
+    } as Response);
+
+    await expect(getAuthenticatedUser('access-token')).resolves.toEqual({
+      id: 1,
+      username: 'emilys',
+      firstName: 'Emily',
+      lastName: 'Johnson',
+      email: 'emily@example.com',
+    });
+    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', {
+      method: 'GET',
+      headers: { Authorization: 'Bearer access-token' },
+    });
   });
 });

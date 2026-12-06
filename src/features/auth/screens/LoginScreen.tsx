@@ -8,23 +8,23 @@ import type { AuthStackParamList } from '../../../navigation/types';
 import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthServiceError } from '../services/authService';
 import { SecureSessionError, signInAndStoreSession } from '../services/authSessionService';
-import type { UserProfile } from '../types';
 import { validateLogin, type LoginErrors, type LoginValues } from '../validation/login';
+import { useAppDispatch } from '../../../state/hooks';
+import { sessionRestored } from '../authSlice';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation, route }: Props) {
+  const dispatch = useAppDispatch();
   const [values, setValues] = useState<LoginValues>({ username: '', password: '' });
   const [errors, setErrors] = useState<LoginErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string>();
-  const [profile, setProfile] = useState<UserProfile>();
 
   const updateField = (field: keyof LoginValues, value: string) => {
     setValues(current => ({ ...current, [field]: value }));
     setErrors(current => ({ ...current, [field]: undefined }));
     setAuthError(undefined);
-    setProfile(undefined);
   };
 
   const signIn = async () => {
@@ -34,9 +34,9 @@ export function LoginScreen({ navigation, route }: Props) {
 
     setIsSubmitting(true);
     setAuthError(undefined);
-    setProfile(undefined);
     try {
-      setProfile(await signInAndStoreSession(values.username, values.password));
+      const profile = await signInAndStoreSession(values.username, values.password);
+      dispatch(sessionRestored(profile));
     } catch (error) {
       if (error instanceof AuthServiceError && error.code === 'invalid-credentials') {
         setAuthError('Username or password is incorrect.');
@@ -83,9 +83,6 @@ export function LoginScreen({ navigation, route }: Props) {
         value={values.password}
       />
       {authError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{authError}</Text> : null}
-      {profile ? (
-        <Text accessibilityLiveRegion="polite" style={styles.success}>Signed in as {profile.firstName} {profile.lastName}.</Text>
-      ) : null}
       <ActionButton
         accessibilityHint="Signs in with your DummyJSON demo account"
         disabled={isSubmitting}
@@ -113,6 +110,5 @@ const styles = StyleSheet.create({
     fontSize: type.body,
     lineHeight: 23,
   },
-  success: { color: colors.accent, fontSize: type.body, fontWeight: '600' },
   error: { color: colors.error, fontSize: type.body },
 });
