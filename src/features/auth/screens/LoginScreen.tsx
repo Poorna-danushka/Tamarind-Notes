@@ -6,6 +6,8 @@ import { FormField } from '../../../components/FormField';
 import { AuthLayout } from '../components/AuthLayout';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { colors, spacing, type } from '../../../theme/tokens';
+import { AuthServiceError, loginWithDummyJson } from '../services/authService';
+import type { UserProfile } from '../types';
 import { validateLogin, type LoginErrors, type LoginValues } from '../validation/login';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
@@ -13,18 +15,39 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 export function LoginScreen({ navigation, route }: Props) {
   const [values, setValues] = useState<LoginValues>({ username: '', password: '' });
   const [errors, setErrors] = useState<LoginErrors>({});
-  const [isValid, setIsValid] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string>();
+  const [profile, setProfile] = useState<UserProfile>();
 
   const updateField = (field: keyof LoginValues, value: string) => {
     setValues(current => ({ ...current, [field]: value }));
     setErrors(current => ({ ...current, [field]: undefined }));
-    setIsValid(false);
+    setAuthError(undefined);
+    setProfile(undefined);
   };
 
-  const validate = () => {
+  const signIn = async () => {
     const nextErrors = validateLogin(values);
     setErrors(nextErrors);
-    setIsValid(Object.keys(nextErrors).length === 0);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setIsSubmitting(true);
+    setAuthError(undefined);
+    setProfile(undefined);
+    try {
+      const session = await loginWithDummyJson(values.username, values.password);
+      setProfile(session.profile);
+    } catch (error) {
+      if (error instanceof AuthServiceError && error.code === 'invalid-credentials') {
+        setAuthError('Username or password is incorrect.');
+      } else if (error instanceof AuthServiceError && error.code === 'network') {
+        setAuthError('Could not connect. Check your connection and try again.');
+      } else {
+        setAuthError('Sign-in is temporarily unavailable. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -57,12 +80,16 @@ export function LoginScreen({ navigation, route }: Props) {
         textContentType="password"
         value={values.password}
       />
-      {isValid ? <Text accessibilityLiveRegion="polite" style={styles.success}>Both sign-in fields are complete.</Text> : null}
+      {authError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{authError}</Text> : null}
+      {profile ? (
+        <Text accessibilityLiveRegion="polite" style={styles.success}>Signed in as {profile.firstName} {profile.lastName}.</Text>
+      ) : null}
       <ActionButton
-        accessibilityHint="Checks that username and password are entered"
+        accessibilityHint="Signs in with your DummyJSON demo account"
+        disabled={isSubmitting}
         icon="log-in"
-        label="Check sign-in details"
-        onPress={validate}
+        label={isSubmitting ? 'Signing in…' : 'Sign in'}
+        onPress={signIn}
       />
       <ActionButton
         accessibilityHint="Opens the account registration screen"
@@ -85,4 +112,5 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   success: { color: colors.accent, fontSize: type.body, fontWeight: '600' },
+  error: { color: colors.error, fontSize: type.body },
 });
