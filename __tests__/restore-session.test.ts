@@ -46,9 +46,9 @@ describe('restoreSession', () => {
       lastName: 'Johnson',
       email: 'emily@example.com',
     });
-    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', {
+    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', expect.objectContaining({
       method: 'GET',
       headers: { Authorization: 'Bearer saved-access-token' },
-    });
+    }));
   });
 });

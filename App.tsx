@@ -1,10 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { NavigationContainer } from '@react-navigation/native';
 import { SessionLoadingScreen } from './src/features/auth/components/SessionLoadingScreen';
 import { SessionReadyScreen } from './src/features/auth/components/SessionReadyScreen';
-import { sessionMissing, sessionRestored } from './src/features/auth/authSlice';
+import { SessionRestoreErrorScreen } from './src/features/auth/components/SessionRestoreErrorScreen';
+import { sessionMissing, sessionRestoreFailed, sessionRestoreStarted, sessionRestored } from './src/features/auth/authSlice';
+import type { RestoreErrorKind } from './src/features/auth/authSlice';
+import { AuthServiceError } from './src/features/auth/services/authService';
 import { restoreSession } from './src/features/auth/services/restoreSession';
+import { clearAuthTokens } from './src/features/auth/services/secureTokenStorage';
 import { useAppDispatch, useAppSelector } from './src/state/hooks';
 import { store } from './src/state/store';
 import { SignedOutNavigator } from './src/navigation/SignedOutNavigator';
@@ -21,6 +25,8 @@ function SessionGate() {
   const dispatch = useAppDispatch();
   const status = useAppSelector(state => state.auth.status);
   const profile = useAppSelector(state => state.auth.profile);
+  const restoreError = useAppSelector(state => state.auth.restoreError);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -30,17 +36,39 @@ function SessionGate() {
         if (restoredProfile) dispatch(sessionRestored(restoredProfile));
         else dispatch(sessionMissing());
       })
-      .catch(() => {
-        if (active) dispatch(sessionMissing());
+      .catch(async error => {
+        if (!active) return;
+        if (error instanceof AuthServiceError && error.code === 'expired-session') {
+          try {
+            await clearAuthTokens();
+            if (active) dispatch(sessionMissing());
+          } catch {
+            if (active) dispatch(sessionRestoreFailed('service'));
+          }
+          return;
+        }
+
+        const kind: RestoreErrorKind = error instanceof AuthServiceError && error.code === 'network'
+          ? 'network'
+          : 'service';
+        dispatch(sessionRestoreFailed(kind));
       });
 
     return () => {
       active = false;
     };
-  }, [dispatch]);
+  }, [dispatch, retryCount]);
+
+  const retryRestore = () => {
+    dispatch(sessionRestoreStarted());
+    setRetryCount(count => count + 1);
+  };
 
   if (status === 'restoring') return <SessionLoadingScreen />;
   if (status === 'signedIn' && profile) return <SessionReadyScreen profile={profile} />;
+  if (status === 'restoreError' && restoreError) {
+    return <SessionRestoreErrorScreen kind={restoreError} onRetry={retryRestore} />;
+  }
 
   return (
     <NavigationContainer>

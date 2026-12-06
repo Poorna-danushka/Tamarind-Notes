@@ -2,8 +2,9 @@ import type { AuthSession, UserProfile } from '../types';
 
 const LOGIN_URL = 'https://dummyjson.com/auth/login';
 const CURRENT_USER_URL = 'https://dummyjson.com/auth/me';
+const REQUEST_TIMEOUT_MS = 10_000;
 
-export type AuthServiceErrorCode = 'invalid-credentials' | 'network' | 'service';
+export type AuthServiceErrorCode = 'invalid-credentials' | 'expired-session' | 'network' | 'service';
 
 export class AuthServiceError extends Error {
   constructor(readonly code: AuthServiceErrorCode) {
@@ -14,6 +15,18 @@ export class AuthServiceError extends Error {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch {
+    throw new AuthServiceError('network');
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 function parseProfile(value: unknown): UserProfile {
@@ -54,16 +67,11 @@ function parseSession(value: unknown): AuthSession {
 }
 
 export async function loginWithDummyJson(username: string, password: string): Promise<AuthSession> {
-  let response: Response;
-  try {
-    response = await fetch(LOGIN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: username.trim(), password }),
-    });
-  } catch {
-    throw new AuthServiceError('network');
-  }
+  const response = await fetchWithTimeout(LOGIN_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: username.trim(), password }),
+  });
 
   if (response.status === 400 || response.status === 401) {
     throw new AuthServiceError('invalid-credentials');
@@ -81,16 +89,12 @@ export async function loginWithDummyJson(username: string, password: string): Pr
 }
 
 export async function getAuthenticatedUser(accessToken: string): Promise<UserProfile> {
-  let response: Response;
-  try {
-    response = await fetch(CURRENT_USER_URL, {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-  } catch {
-    throw new AuthServiceError('network');
-  }
+  const response = await fetchWithTimeout(CURRENT_USER_URL, {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 
+  if (response.status === 401 || response.status === 403) throw new AuthServiceError('expired-session');
   if (!response.ok) throw new AuthServiceError('service');
 
   let payload: unknown;

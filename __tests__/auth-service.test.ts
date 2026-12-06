@@ -24,11 +24,11 @@ describe('loginWithDummyJson', () => {
 
     const result = await loginWithDummyJson(' emilys ', 'emilyspass');
 
-    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/login', {
+    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/login', expect.objectContaining({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: 'emilys', password: 'emilyspass' }),
-    });
+    }));
     expect(result).toEqual({
       profile: {
         id: 1,
@@ -76,9 +76,15 @@ describe('loginWithDummyJson', () => {
       lastName: 'Johnson',
       email: 'emily@example.com',
     });
-    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', {
+    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', expect.objectContaining({
       method: 'GET',
       headers: { Authorization: 'Bearer access-token' },
-    });
+    }));
+  });
+
+  it('classifies an unauthorized saved token as expired', async () => {
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 401 } as Response);
+
+    await expect(getAuthenticatedUser('expired-token')).rejects.toMatchObject({ code: 'expired-session' });
   });
 });
