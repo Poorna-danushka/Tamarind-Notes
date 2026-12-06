@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { MealDataError, normalizeMealCategories, normalizeMealSummaries } from '../src/features/recipes/services/mealNormalizer';
+import { MealDataError, normalizeMealCategories, normalizeMealDetails, normalizeMealSummaries } from '../src/features/recipes/services/mealNormalizer';
 
 describe('normalizeMealSummaries', () => {
   it('normalizes meals and supplies their requested category', () => {
@@ -44,5 +44,25 @@ describe('normalizeMealSummaries', () => {
       { strCategory: 'Chicken' },
       { strCategory: 'beef' },
     ] })).toEqual(['Beef', 'Chicken']);
+  });
+
+  it('normalizes full recipe details and preserves the selected ID', () => {
+    expect(normalizeMealDetails({ meals: [{
+      idMeal: '52772',
+      strMeal: 'Teriyaki Chicken Casserole',
+      strMealThumb: 'https://example.com/meal.jpg',
+      strCategory: 'Chicken',
+      strInstructions: 'Bake until cooked through.',
+    }] })).toEqual({
+      id: '52772',
+      name: 'Teriyaki Chicken Casserole',
+      thumbnailUrl: 'https://example.com/meal.jpg',
+      category: 'Chicken',
+      instructions: 'Bake until cooked through.',
+    });
+  });
+
+  it('returns null when Details has no matching recipe', () => {
+    expect(normalizeMealDetails({ meals: null })).toBeNull();
   });
 });

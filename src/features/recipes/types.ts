@@ -6,3 +6,7 @@ export type MealSummary = {
 };
 
 export type MealCategory = string;
+
+export type MealDetails = MealSummary & {
+  instructions: string;
+};

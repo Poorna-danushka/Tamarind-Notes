@@ -1,14 +1,57 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { ActionButton } from '../../../components/ActionButton';
+import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
 import type { SignedInStackParamList } from '../../../navigation/signedInTypes';
+import { useGetMealDetailsQuery } from '../services/recipesApi';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
 export function RecipeDetailsScreen({ route }: Props) {
+  const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
+
+  if (isFetching && !meal) {
+    return (
+      <AuthLayout title="Recipe details" description="Loading this recipe...">
+        <ActivityIndicator color={colors.accent} size="large" />
+      </AuthLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <AuthLayout title="Recipe details" description="We couldn't load this recipe right now.">
+        <ActionButton
+          accessibilityHint="Retries loading this recipe"
+          icon="refresh-cw"
+          label="Retry"
+          onPress={() => { void refetch(); }}
+        />
+      </AuthLayout>
+    );
+  }
+
+  if (!meal) {
+    return <AuthLayout title="Recipe not found" description="This recipe is no longer available." />;
+  }
+
   return (
     <AuthLayout
-      title="Recipe details"
-      description={`Recipe ID: ${route.params.recipeId}`}
-    />
+      title={meal.name}
+      description={meal.category}>
+      <Image accessible accessibilityLabel={`${meal.name} recipe`} source={{ uri: meal.thumbnailUrl }} style={styles.image} />
+      <View style={styles.instructions}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Instructions</Text>
+        <Text style={styles.body}>{meal.instructions}</Text>
+      </View>
+    </AuthLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  image: { width: '100%', height: 240, borderRadius: 12, backgroundColor: colors.rule },
+  instructions: { gap: spacing.small },
+  sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
+  body: { color: colors.ink, fontSize: type.body, lineHeight: 25 },
+});
