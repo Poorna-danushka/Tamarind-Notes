@@ -30,7 +30,7 @@ describe('network image quality policy', () => {
 
   it('chooses small images for slow Wi-Fi and large only for responsive unmetered Wi-Fi', () => {
     const wifi = {
-      connectionType: 'wifi',
+      type: 'wifi',
       isConnected: true,
       isInternetReachable: true,
       isConnectionExpensive: false,
@@ -45,7 +45,7 @@ describe('network image quality policy', () => {
 
   it('uses small quality when reachability or connection type is unknown', () => {
     expect(deriveImageQuality({
-      connectionType: 'unknown',
+      type: 'unknown',
       isConnected: null,
       isInternetReachable: null,
       isConnectionExpensive: null,

@@ -8,12 +8,15 @@ import { useGetMealDetailsQuery } from '../services/recipesApi';
 import { isSnapshotStale, MEAL_DETAILS_MAX_AGE_MS } from '../services/recipeCachePolicy';
 import { useAppSelector } from '../../../state/hooks';
 import { useReconnectRefresh } from '../../network/useReconnectRefresh';
+import { deriveImageQuality } from '../../network/networkQualityPolicy';
+import { mealImageVariantUrl } from '../services/mealImageUrl';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
 export function RecipeDetailsScreen({ route }: Props) {
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
   const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
+  const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
   useReconnectRefresh([{
     key: `meal-details:${route.params.recipeId}`,
     isStale: isSnapshotStale(fetchedAt, MEAL_DETAILS_MAX_AGE_MS),
@@ -61,7 +64,7 @@ export function RecipeDetailsScreen({ route }: Props) {
           />
         </View>
       ) : null}
-      <Image accessible accessibilityLabel={`${meal.name} recipe`} source={{ uri: meal.thumbnailUrl }} style={styles.image} />
+      <Image accessible accessibilityLabel={`${meal.name} recipe`} source={{ uri: mealImageVariantUrl(meal.thumbnailUrl, imageQuality) }} style={styles.image} />
       {meal.ingredients.length > 0 ? (
         <View style={styles.ingredients}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Ingredients</Text>

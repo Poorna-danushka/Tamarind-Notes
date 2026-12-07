@@ -14,6 +14,7 @@ import type { SignedInStackParamList, SignedInTabParamList } from '../../navigat
 import { MealCard } from './components/MealCard';
 import { useReconnectRefresh } from '../network/useReconnectRefresh';
 import { isSnapshotStale, MEAL_LIST_MAX_AGE_MS } from '../recipes/services/recipeCachePolicy';
+import { deriveImageQuality } from '../network/networkQualityPolicy';
 
 const DEFAULT_CATEGORY = 'Chicken';
 
@@ -41,6 +42,7 @@ export function HomeScreen({ navigation }: Props) {
     refetch: refetchMeals,
   } = useGetMealsByCategoryQuery(selectedCategory);
   const recipeFreshness = useAppSelector(state => state.recipeCache);
+  const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
   useReconnectRefresh([
     {
       key: 'meal-categories',
@@ -88,7 +90,7 @@ export function HomeScreen({ navigation }: Props) {
         data={meals ?? []}
         keyExtractor={meal => meal.id}
         renderItem={({ item }) => (
-          <MealCard meal={item} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
+          <MealCard imageQuality={imageQuality} meal={item} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
         )}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}

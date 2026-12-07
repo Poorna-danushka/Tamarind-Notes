@@ -8,7 +8,7 @@ export type ReadPerformance = {
 };
 
 export type NetworkQualityInput = ReadPerformance & {
-  connectionType: string;
+  type: string;
   isConnected: boolean | null;
   isInternetReachable: boolean | null;
   isConnectionExpensive: boolean | null;
@@ -57,12 +57,12 @@ export function deriveImageQuality(input: NetworkQualityInput): ImageQuality {
   if (input.isConnected !== true || input.isInternetReachable !== true) return 'small';
   if (input.isConnectionExpensive === true || input.slowConnection) return 'small';
 
-  if (input.connectionType === 'wifi') {
+  if (input.type === 'wifi') {
     if (input.isConnectionExpensive !== false) return 'medium';
     return input.responsiveConnection ? 'large' : 'medium';
   }
 
-  if (input.connectionType === 'cellular') {
+  if (input.type === 'cellular') {
     if (input.cellularGeneration === '2g' || input.cellularGeneration === '3g') return 'small';
     return 'medium';
   }
