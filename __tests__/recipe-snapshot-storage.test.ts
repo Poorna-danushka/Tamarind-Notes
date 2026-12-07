@@ -76,4 +76,12 @@ describe('recipe snapshot storage', () => {
     await expect(AsyncStorage.getItem('@tamarind-notes/public-recipes/v1/details:recipe-0')).resolves.toBeNull();
     await expect(AsyncStorage.getItem(favouriteKey)).resolves.toBe('saved-favourite');
   });
+
+  it('reports storage failures to the caller so callers can keep the recipe experience usable', async () => {
+    jest.mocked(AsyncStorage.getAllKeys).mockRejectedValueOnce(new Error('storage unavailable'));
+    await expect(loadRecipeSnapshots()).rejects.toThrow('storage unavailable');
+
+    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('disk full'));
+    await expect(saveMealListSnapshot('Chicken', [])).rejects.toThrow('disk full');
+  });
 });

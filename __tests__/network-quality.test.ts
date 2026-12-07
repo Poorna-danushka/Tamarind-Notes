@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { deriveImageQuality, INITIAL_READ_PERFORMANCE, observeRecipeRead } from '../src/features/network/networkQualityPolicy';
+import { deriveImageQuality, INITIAL_READ_PERFORMANCE, observeRecipeRead, performanceForTransport } from '../src/features/network/networkQualityPolicy';
 
 describe('network image quality policy', () => {
   it('reduces quality after two slow reads and recovers after two fast reads', () => {
@@ -26,6 +26,15 @@ describe('network image quality policy', () => {
     expect(interruptedFastStreak.slowConnection).toBe(true);
     expect(nextSlow.slowConnection).toBe(true);
     expect(nextSlow.slowReadStreak).toBe(1);
+  });
+
+  it('counts consecutive request failures as slow reads and resets observations on transport change', () => {
+    const firstFailure = observeRecipeRead(INITIAL_READ_PERFORMANCE, 100, true);
+    const slow = observeRecipeRead(firstFailure, 100, true);
+    expect(slow.slowConnection).toBe(true);
+
+    expect(performanceForTransport('wifi', 'wifi', slow)).toEqual(slow);
+    expect(performanceForTransport('wifi', 'cellular', slow)).toEqual(INITIAL_READ_PERFORMANCE);
   });
 
   it('chooses small images for slow Wi-Fi and large only for responsive unmetered Wi-Fi', () => {

@@ -1,5 +1,35 @@
-import { describe, expect, it, jest } from '@jest/globals';
-import { staleReconnectTargets } from '../src/features/network/networkReconnectPolicy';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { createReconnectDebouncer, isNetworkReachable, staleReconnectTargets } from '../src/features/network/networkReconnectPolicy';
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('isNetworkReachable', () => {
+  it('waits for both connection and internet reachability to be confirmed', () => {
+    expect(isNetworkReachable(null, null)).toBe(false);
+    expect(isNetworkReachable(true, null)).toBe(false);
+    expect(isNetworkReachable(true, false)).toBe(false);
+    expect(isNetworkReachable(true, true)).toBe(true);
+  });
+});
+
+describe('createReconnectDebouncer', () => {
+  it('coalesces repeated connectivity events into one refresh', () => {
+    jest.useFakeTimers();
+    const debouncer = createReconnectDebouncer(500);
+    const refresh = jest.fn();
+
+    debouncer.schedule(refresh);
+    jest.advanceTimersByTime(300);
+    debouncer.schedule(refresh);
+    jest.advanceTimersByTime(499);
+    expect(refresh).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe('staleReconnectTargets', () => {
   it('returns each stale, idle active query once', () => {

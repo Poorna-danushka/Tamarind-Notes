@@ -22,6 +22,14 @@ export const INITIAL_READ_PERFORMANCE: ReadPerformance = {
   responsiveConnection: false,
 };
 
+export function performanceForTransport(
+  previousTransport: string,
+  currentTransport: string,
+  performance: ReadPerformance,
+): ReadPerformance {
+  return previousTransport === currentTransport ? performance : INITIAL_READ_PERFORMANCE;
+}
+
 const SLOW_READ_THRESHOLD_MS = 2_500;
 const FAST_READ_THRESHOLD_MS = 1_500;
 

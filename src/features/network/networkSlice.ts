@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { NetInfoStateType } from '@react-native-community/netinfo';
-import { INITIAL_READ_PERFORMANCE, observeRecipeRead, type ReadPerformance } from './networkQualityPolicy';
+import { INITIAL_READ_PERFORMANCE, observeRecipeRead, performanceForTransport, type ReadPerformance } from './networkQualityPolicy';
 
 export type NetworkStatus = ReadPerformance & {
   type: NetInfoStateType;
@@ -24,14 +24,7 @@ const networkSlice = createSlice({
   initialState,
   reducers: {
     networkStatusChanged(state, action: PayloadAction<Omit<NetworkStatus, keyof ReadPerformance>>) {
-      const performance = state.type === action.payload.type
-        ? {
-          slowReadStreak: state.slowReadStreak,
-          fastReadStreak: state.fastReadStreak,
-          slowConnection: state.slowConnection,
-          responsiveConnection: state.responsiveConnection,
-        }
-        : INITIAL_READ_PERFORMANCE;
+      const performance = performanceForTransport(state.type, action.payload.type, state);
       return { ...action.payload, ...performance };
     },
     recipeReadObserved(state, action: PayloadAction<{ durationMs: number; failed: boolean }>) {
