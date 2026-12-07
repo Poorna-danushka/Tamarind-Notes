@@ -13,6 +13,8 @@ import { store } from './src/state/store';
 import { SignedOutNavigator } from './src/navigation/SignedOutNavigator';
 import { SignedInNavigator } from './src/navigation/SignedInNavigator';
 import { NetworkStatusObserver } from './src/features/network/NetworkStatusObserver';
+import { recipesApi } from './src/features/recipes/services/recipesApi';
+import { loadRecipeSnapshots } from './src/features/recipes/services/recipeSnapshotStorage';
 
 export default function App() {
   return (
@@ -29,6 +31,39 @@ function SessionGate() {
   const profile = useAppSelector(state => state.auth.profile);
   const restoreError = useAppSelector(state => state.auth.restoreError);
   const [retryCount, setRetryCount] = useState(0);
+  const [recipeCacheReady, setRecipeCacheReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadRecipeSnapshots()
+      .then(snapshots => {
+        if (!active) return;
+        if (snapshots.lists.length > 0) {
+          dispatch(recipesApi.util.upsertQueryEntries(snapshots.lists.map(snapshot => ({
+            endpointName: 'getMealsByCategory',
+            arg: snapshot.category,
+            value: snapshot.data,
+          }))));
+        }
+        if (snapshots.details.length > 0) {
+          dispatch(recipesApi.util.upsertQueryEntries(snapshots.details.map(snapshot => ({
+            endpointName: 'getMealDetails',
+            arg: snapshot.recipeId,
+            value: snapshot.data,
+          }))));
+        }
+      })
+      .catch(() => {
+        // Continue startup if local public recipe storage is unavailable.
+      })
+      .finally(() => {
+        if (active) setRecipeCacheReady(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
 
   useEffect(() => {
     let active = true;
@@ -66,7 +101,7 @@ function SessionGate() {
     setRetryCount(count => count + 1);
   };
 
-  if (status === 'restoring') return <SessionLoadingScreen />;
+  if (status === 'restoring' || !recipeCacheReady) return <SessionLoadingScreen />;
   if (status === 'restoreError' && restoreError) {
     return <SessionRestoreErrorScreen kind={restoreError} onRetry={retryRestore} />;
   }
