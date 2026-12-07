@@ -1,5 +1,6 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
-import authReducer from '../features/auth/authSlice';
+import authReducer, { sessionMissing, sessionRestored } from '../features/auth/authSlice';
+import favouritesReducer, { favouritesOwnerChanged } from '../features/favourites/favouritesSlice';
 import networkReducer from '../features/network/networkSlice';
 import recipeCacheReducer, {
   recipeDetailsSnapshotFetched,
@@ -10,6 +11,20 @@ import { saveMealDetailsSnapshot, saveMealListSnapshot } from '../features/recip
 import welcomeReducer from '../features/welcome/welcomeSlice';
 
 const recipeSnapshotListener = createListenerMiddleware();
+
+recipeSnapshotListener.startListening({
+  actionCreator: sessionRestored,
+  effect: (action, listenerApi) => {
+    listenerApi.dispatch(favouritesOwnerChanged(action.payload.id));
+  },
+});
+
+recipeSnapshotListener.startListening({
+  actionCreator: sessionMissing,
+  effect: (_action, listenerApi) => {
+    listenerApi.dispatch(favouritesOwnerChanged(null));
+  },
+});
 
 recipeSnapshotListener.startListening({
   matcher: recipesApi.endpoints.getMealsByCategory.matchFulfilled,
@@ -42,6 +57,7 @@ recipeSnapshotListener.startListening({
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    favourites: favouritesReducer,
     network: networkReducer,
     recipeCache: recipeCacheReducer,
     welcome: welcomeReducer,
