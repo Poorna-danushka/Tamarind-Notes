@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
 import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
@@ -10,6 +10,7 @@ import { useAppSelector } from '../../../state/hooks';
 import { useReconnectRefresh } from '../../network/useReconnectRefresh';
 import { deriveImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../services/mealImageUrl';
+import { RecipeImage } from '../../../components/RecipeImage';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
@@ -64,7 +65,11 @@ export function RecipeDetailsScreen({ route }: Props) {
           />
         </View>
       ) : null}
-      <Image accessible accessibilityLabel={`${meal.name} recipe`} source={{ uri: mealImageVariantUrl(meal.thumbnailUrl, imageQuality) }} style={styles.image} />
+      <RecipeImage
+        accessibilityLabel={`${meal.name} recipe`}
+        uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
+        style={styles.image}
+      />
       {meal.ingredients.length > 0 ? (
         <View style={styles.ingredients}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Ingredients</Text>

@@ -14,7 +14,8 @@
       "package": "lk.tamarindnotes.s234095f"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-image"
     ]
   }
 }

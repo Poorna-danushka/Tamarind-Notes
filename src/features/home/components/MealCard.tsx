@@ -1,8 +1,9 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, type } from '../../../theme/tokens';
 import type { MealSummary } from '../../recipes/types';
 import type { ImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../../recipes/services/mealImageUrl';
+import { RecipeImage } from '../../../components/RecipeImage';
 
 type MealCardProps = {
   meal: MealSummary;
@@ -18,7 +19,12 @@ export function MealCard({ meal, imageQuality, onPress }: MealCardProps) {
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
-      <Image accessible={false} resizeMode="cover" source={{ uri: mealImageVariantUrl(meal.thumbnailUrl, imageQuality) }} style={styles.image} />
+      <RecipeImage
+        accessible={false}
+        accessibilityLabel={`${meal.name} image`}
+        uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
+        style={styles.image}
+      />
       <View style={styles.details}>
         <Text style={styles.name}>{meal.name}</Text>
         <Text style={styles.category}>{meal.category}</Text>
