@@ -21,7 +21,13 @@ describe('subscribeToNetworkStatus', () => {
     });
 
     expect(addListener).toHaveBeenCalledTimes(1);
-    expect(onStatus).toHaveBeenCalledWith({ type: NetInfoStateType.wifi, isConnected: true, isInternetReachable: false });
+    expect(onStatus).toHaveBeenCalledWith({
+      type: NetInfoStateType.wifi,
+      isConnected: true,
+      isInternetReachable: false,
+      isConnectionExpensive: false,
+      cellularGeneration: null,
+    });
     unsubscribe();
     expect(cleanup).toHaveBeenCalledTimes(1);
   });

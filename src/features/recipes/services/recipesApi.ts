@@ -1,6 +1,8 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import type { BaseQueryFn, FetchArgs, FetchBaseQueryError, FetchBaseQueryMeta } from '@reduxjs/toolkit/query';
 import { normalizeMealCategories, normalizeMealDetails, normalizeMealSummaries } from './mealNormalizer';
 import { isSnapshotStale, MEAL_DETAILS_MAX_AGE_MS, MEAL_LIST_MAX_AGE_MS } from './recipeCachePolicy';
+import { recipeReadObserved } from '../../network/networkSlice';
 import type { MealCategory, MealDetails, MealSummary } from '../types';
 
 const BASE_URL = 'https://www.themealdb.com/api/json/v1/1/';
@@ -12,9 +14,21 @@ type RecipeCacheRootState = {
   };
 };
 
+const fetchRecipes = fetchBaseQuery({ baseUrl: BASE_URL });
+
+const measuredRecipeQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> =
+  async (args, api, extraOptions) => {
+    const startedAt = Date.now();
+    const result = await fetchRecipes(args, api, extraOptions);
+    const failedNetworkRead = 'error' in result && result.error !== undefined
+      && (result.error.status === 'FETCH_ERROR' || result.error.status === 'TIMEOUT_ERROR');
+    api.dispatch(recipeReadObserved({ durationMs: Date.now() - startedAt, failed: failedNetworkRead }));
+    return result;
+  };
+
 export const recipesApi = createApi({
   reducerPath: 'recipesApi',
-  baseQuery: fetchBaseQuery({ baseUrl: BASE_URL }),
+  baseQuery: measuredRecipeQuery,
   endpoints: builder => ({
     getMealCategories: builder.query<MealCategory[], void>({
       query: () => 'list.php?c=list',
