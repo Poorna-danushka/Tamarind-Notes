@@ -1,12 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Feather from '@expo/vector-icons/Feather';
 import { colors, spacing, type } from '../../../theme/tokens';
 import type { MealSummary } from '../../recipes/types';
 import type { ImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../../recipes/services/mealImageUrl';
 import { RecipeImage } from '../../../components/RecipeImage';
-import { useAppDispatch, useAppSelector } from '../../../state/hooks';
-import { favouriteRemoved, favouriteSaved } from '../../favourites/favouritesSlice';
+import { FavouriteToggleButton } from '../../favourites/components/FavouriteToggleButton';
 
 type MealCardProps = {
   meal: MealSummary;
@@ -15,19 +13,6 @@ type MealCardProps = {
 };
 
 export function MealCard({ meal, imageQuality, onPress }: MealCardProps) {
-  const dispatch = useAppDispatch();
-  const ownerId = useAppSelector(state => state.favourites.ownerId);
-  const isFavourite = useAppSelector(state => Boolean(state.favourites.entities[meal.id]));
-
-  const toggleFavourite = () => {
-    if (ownerId === null) return;
-    if (isFavourite) {
-      dispatch(favouriteRemoved({ ownerId, recipeId: meal.id }));
-    } else {
-      dispatch(favouriteSaved({ ownerId, recipe: meal }));
-    }
-  };
-
   return (
     <View style={styles.card}>
       <Pressable
@@ -47,22 +32,10 @@ export function MealCard({ meal, imageQuality, onPress }: MealCardProps) {
           <Text style={styles.category}>{meal.category}</Text>
         </View>
       </Pressable>
-      <Pressable
-        accessibilityHint={isFavourite ? 'Removes this recipe from your favourites' : 'Saves this recipe to your favourites'}
-        accessibilityLabel={isFavourite ? `Remove ${meal.name} from favourites` : `Save ${meal.name} to favourites`}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: ownerId === null, selected: isFavourite }}
-        disabled={ownerId === null}
-        onPress={toggleFavourite}
-        style={({ pressed }) => [styles.favouriteButton, pressed && styles.pressed, ownerId === null && styles.disabled]}>
-        <Feather
-          accessible={false}
-          name="heart"
-          size={22}
-          color={isFavourite ? colors.accent : colors.muted}
-          fill={isFavourite ? colors.accent : 'transparent'}
-        />
-      </Pressable>
+      <FavouriteToggleButton
+        recipe={meal}
+        style={[styles.favouriteButton, styles.favouriteButtonAppearance]}
+      />
     </View>
   );
 }
@@ -82,7 +55,7 @@ const styles = StyleSheet.create({
   image: { width: 112, minHeight: 112, backgroundColor: colors.rule },
   details: { flex: 1, justifyContent: 'center', gap: spacing.small, padding: spacing.medium },
   favouriteButton: { width: 48, minHeight: 48, alignSelf: 'stretch', justifyContent: 'center', alignItems: 'center', borderLeftWidth: 1, borderLeftColor: colors.rule },
-  disabled: { opacity: 0.5 },
+  favouriteButtonAppearance: { minWidth: 48, paddingHorizontal: 0, borderRadius: 0, borderWidth: 0, backgroundColor: 'transparent' },
   name: { color: colors.ink, fontSize: type.body, fontWeight: '700' },
   category: { color: colors.muted, fontSize: type.caption },
 });

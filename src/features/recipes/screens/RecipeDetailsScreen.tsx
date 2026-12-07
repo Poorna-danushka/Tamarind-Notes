@@ -11,6 +11,7 @@ import { useReconnectRefresh } from '../../network/useReconnectRefresh';
 import { deriveImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../services/mealImageUrl';
 import { RecipeImage } from '../../../components/RecipeImage';
+import { FavouriteToggleButton } from '../../favourites/components/FavouriteToggleButton';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
@@ -65,6 +66,7 @@ export function RecipeDetailsScreen({ route }: Props) {
           />
         </View>
       ) : null}
+      <FavouriteToggleButton recipe={meal} showLabel />
       <RecipeImage
         accessibilityLabel={`${meal.name} recipe`}
         uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
