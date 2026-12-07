@@ -51,4 +51,29 @@ describe('recipe snapshot storage', () => {
 
     await expect(loadRecipeSnapshots()).resolves.toEqual({ lists: [], details: [] });
   });
+
+  it('keeps only the five newest lists and fifty newest details without touching favourites', async () => {
+    const meal = {
+      id: '1',
+      name: 'Recipe',
+      thumbnailUrl: 'https://example.com/meal.jpg',
+      category: 'Chicken',
+    };
+    const favouriteKey = '@tamarind-notes/favourites/user-1/recipe-1';
+    await AsyncStorage.setItem(favouriteKey, 'saved-favourite');
+
+    for (let index = 0; index < 6; index += 1) {
+      await saveMealListSnapshot(`category-${index}`, [meal], index + 1);
+    }
+    for (let index = 0; index < 51; index += 1) {
+      await saveMealDetailsSnapshot(`recipe-${index}`, null, index + 1);
+    }
+
+    const keys = await AsyncStorage.getAllKeys();
+    expect(keys.filter(key => key.startsWith('@tamarind-notes/public-recipes/v1/list:'))).toHaveLength(5);
+    expect(keys.filter(key => key.startsWith('@tamarind-notes/public-recipes/v1/details:'))).toHaveLength(50);
+    await expect(AsyncStorage.getItem('@tamarind-notes/public-recipes/v1/list:category-0')).resolves.toBeNull();
+    await expect(AsyncStorage.getItem('@tamarind-notes/public-recipes/v1/details:recipe-0')).resolves.toBeNull();
+    await expect(AsyncStorage.getItem(favouriteKey)).resolves.toBe('saved-favourite');
+  });
 });
