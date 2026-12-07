@@ -12,6 +12,8 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { SignedInStackParamList, SignedInTabParamList } from '../../navigation/signedInTypes';
 import { MealCard } from './components/MealCard';
+import { useReconnectRefresh } from '../network/useReconnectRefresh';
+import { isSnapshotStale, MEAL_LIST_MAX_AGE_MS } from '../recipes/services/recipeCachePolicy';
 
 const DEFAULT_CATEGORY = 'Chicken';
 
@@ -28,6 +30,7 @@ export function HomeScreen({ navigation }: Props) {
     currentData: categories,
     error: categoriesError,
     isFetching: isFetchingCategories,
+    fulfilledTimeStamp: categoriesFulfilledAt,
     refetch: refetchCategories,
   } = useGetMealCategoriesQuery();
   const {
@@ -37,6 +40,21 @@ export function HomeScreen({ navigation }: Props) {
     isSuccess: mealsRequestSucceeded,
     refetch: refetchMeals,
   } = useGetMealsByCategoryQuery(selectedCategory);
+  const recipeFreshness = useAppSelector(state => state.recipeCache);
+  useReconnectRefresh([
+    {
+      key: 'meal-categories',
+      isStale: isSnapshotStale(categoriesFulfilledAt, MEAL_LIST_MAX_AGE_MS),
+      isFetching: isFetchingCategories,
+      refetch: () => { void refetchCategories(); },
+    },
+    {
+      key: `meal-list:${selectedCategory}`,
+      isStale: isSnapshotStale(recipeFreshness.listFetchedAt[selectedCategory], MEAL_LIST_MAX_AGE_MS),
+      isFetching: isFetchingMeals,
+      refetch: () => { void refetchMeals(); },
+    },
+  ]);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
 

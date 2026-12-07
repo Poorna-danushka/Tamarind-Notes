@@ -5,11 +5,21 @@ import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
 import type { SignedInStackParamList } from '../../../navigation/signedInTypes';
 import { useGetMealDetailsQuery } from '../services/recipesApi';
+import { isSnapshotStale, MEAL_DETAILS_MAX_AGE_MS } from '../services/recipeCachePolicy';
+import { useAppSelector } from '../../../state/hooks';
+import { useReconnectRefresh } from '../../network/useReconnectRefresh';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
 export function RecipeDetailsScreen({ route }: Props) {
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
+  const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
+  useReconnectRefresh([{
+    key: `meal-details:${route.params.recipeId}`,
+    isStale: isSnapshotStale(fetchedAt, MEAL_DETAILS_MAX_AGE_MS),
+    isFetching,
+    refetch: () => { void refetch(); },
+  }]);
 
   if (isFetching && !meal) {
     return (
