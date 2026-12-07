@@ -19,7 +19,7 @@ export function RecipeDetailsScreen({ route }: Props) {
     );
   }
 
-  if (error) {
+  if (error && !meal) {
     return (
       <AuthLayout title="Recipe details" description="We couldn't load this recipe right now.">
         <ActionButton
@@ -40,6 +40,17 @@ export function RecipeDetailsScreen({ route }: Props) {
     <AuthLayout
       title={meal.name}
       description={meal.category}>
+      {error ? (
+        <View style={styles.refreshError}>
+          <Text accessibilityLiveRegion="polite" style={styles.refreshErrorText}>Showing the saved recipe. We couldn&apos;t refresh it.</Text>
+          <ActionButton
+            accessibilityHint="Retries refreshing this saved recipe"
+            icon="refresh-cw"
+            label="Retry"
+            onPress={() => { void refetch(); }}
+          />
+        </View>
+      ) : null}
       <Image accessible accessibilityLabel={`${meal.name} recipe`} source={{ uri: meal.thumbnailUrl }} style={styles.image} />
       {meal.ingredients.length > 0 ? (
         <View style={styles.ingredients}>
@@ -62,6 +73,8 @@ export function RecipeDetailsScreen({ route }: Props) {
 
 const styles = StyleSheet.create({
   image: { width: '100%', height: 240, borderRadius: 12, backgroundColor: colors.rule },
+  refreshError: { gap: spacing.small },
+  refreshErrorText: { color: colors.error, fontSize: type.body },
   ingredients: { gap: spacing.small },
   ingredientRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.medium, paddingVertical: spacing.small, borderBottomWidth: 1, borderBottomColor: colors.rule },
   measure: { color: colors.muted, fontSize: type.body, flexShrink: 0 },

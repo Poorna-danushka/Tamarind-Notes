@@ -7,8 +7,8 @@ const MAX_LIST_SNAPSHOTS = 5;
 const MAX_DETAILS_SNAPSHOTS = 50;
 
 type Snapshot<T> = { version: number; fetchedAt: number; data: T };
-type ListSnapshot = { category: string; data: MealSummary[] };
-type DetailsSnapshot = { recipeId: string; data: MealDetails | null };
+type ListSnapshot = { category: string; fetchedAt: number; data: MealSummary[] };
+type DetailsSnapshot = { recipeId: string; fetchedAt: number; data: MealDetails | null };
 
 export type RecipeSnapshots = { lists: ListSnapshot[]; details: DetailsSnapshot[] };
 
@@ -139,10 +139,10 @@ export async function loadRecipeSnapshots(): Promise<RecipeSnapshots> {
 
     if (kind === 'list') {
       const snapshot = readSnapshot(raw, (value): value is MealSummary[] => Array.isArray(value) && value.every(isMealSummary));
-      if (snapshot) snapshots.lists.push({ category: identifier, data: snapshot.data });
+      if (snapshot) snapshots.lists.push({ category: identifier, fetchedAt: snapshot.fetchedAt, data: snapshot.data });
     } else if (kind === 'details') {
       const snapshot = readSnapshot(raw, (value): value is MealDetails | null => value === null || isMealDetails(value));
-      if (snapshot) snapshots.details.push({ recipeId: identifier, data: snapshot.data });
+      if (snapshot) snapshots.details.push({ recipeId: identifier, fetchedAt: snapshot.fetchedAt, data: snapshot.data });
     }
   }
 

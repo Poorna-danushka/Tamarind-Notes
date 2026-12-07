@@ -24,15 +24,15 @@ describe('recipe snapshot storage', () => {
       ingredients: [{ name: 'Chicken', measure: '2 pounds' }],
     };
 
-    await saveMealListSnapshot('Chicken & Beef', meals);
-    await saveMealDetailsSnapshot('52772', details);
-    await saveMealDetailsSnapshot('missing', null);
+    await saveMealListSnapshot('Chicken & Beef', meals, 1234);
+    await saveMealDetailsSnapshot('52772', details, 2345);
+    await saveMealDetailsSnapshot('missing', null, 3456);
 
     await expect(loadRecipeSnapshots()).resolves.toEqual({
-      lists: [{ category: 'Chicken & Beef', data: meals }],
+      lists: [{ category: 'Chicken & Beef', fetchedAt: 1234, data: meals }],
       details: [
-        { recipeId: '52772', data: details },
-        { recipeId: 'missing', data: null },
+        { recipeId: '52772', fetchedAt: 2345, data: details },
+        { recipeId: 'missing', fetchedAt: 3456, data: null },
       ],
     });
   });

@@ -14,6 +14,7 @@ import { SignedOutNavigator } from './src/navigation/SignedOutNavigator';
 import { SignedInNavigator } from './src/navigation/SignedInNavigator';
 import { NetworkStatusObserver } from './src/features/network/NetworkStatusObserver';
 import { recipesApi } from './src/features/recipes/services/recipesApi';
+import { recipeDetailsSnapshotsRestored, recipeListSnapshotsRestored } from './src/features/recipes/recipeCacheSlice';
 import { loadRecipeSnapshots } from './src/features/recipes/services/recipeSnapshotStorage';
 
 export default function App() {
@@ -52,6 +53,14 @@ function SessionGate() {
             value: snapshot.data,
           }))));
         }
+        dispatch(recipeListSnapshotsRestored(snapshots.lists.map(({ category, fetchedAt }) => ({
+          key: category,
+          fetchedAt,
+        }))));
+        dispatch(recipeDetailsSnapshotsRestored(snapshots.details.map(({ recipeId, fetchedAt }) => ({
+          key: recipeId,
+          fetchedAt,
+        }))));
       })
       .catch(() => {
         // Continue startup if local public recipe storage is unavailable.
