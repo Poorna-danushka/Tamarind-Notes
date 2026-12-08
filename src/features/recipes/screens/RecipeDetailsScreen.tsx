@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'expo-image';
 import { ActionButton } from '../../../components/ActionButton';
 import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
@@ -128,6 +129,14 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
   return (
     <View style={styles.noteEditor}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>My cooking note</Text>
+      {savedPhotoUri ? (
+        <Image
+          accessibilityLabel={`Personal photo for ${recipe.name}`}
+          contentFit="cover"
+          source={{ uri: savedPhotoUri }}
+          style={styles.personalPhoto}
+        />
+      ) : null}
       <TextInput
         accessibilityLabel="My cooking note"
         accessibilityHint="Add a personal cooking note to this saved recipe"
@@ -218,6 +227,7 @@ const styles = StyleSheet.create({
   measure: { color: colors.muted, fontSize: type.body, flexShrink: 0 },
   instructions: { gap: spacing.small },
   noteEditor: { gap: spacing.small },
+  personalPhoto: { width: '100%', height: 220, borderRadius: 12, backgroundColor: colors.rule },
   noteCounter: { color: colors.muted, fontSize: type.caption, textAlign: 'right' },
   noteInput: { minHeight: 120, padding: spacing.medium, borderWidth: 1, borderColor: colors.rule, borderRadius: 8, backgroundColor: colors.surface, color: colors.ink, fontSize: type.body, lineHeight: 24 },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
