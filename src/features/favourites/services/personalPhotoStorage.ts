@@ -1,4 +1,5 @@
 import { Directory, File, Paths } from 'expo-file-system';
+import { replaceOwnedPhoto } from './photoReplacement';
 
 const photoDirectory = new Directory(Paths.document, 'favourite-photos');
 
@@ -16,3 +17,13 @@ export async function deleteFavouritePhotoFromDocuments(uri: string): Promise<vo
   const file = new File(uri);
   if (file.exists) await file.delete();
 }
+
+export const replaceFavouritePhoto = (
+  sourceUri: string,
+  recipeId: string,
+  previousUri: string | undefined,
+  persist: (ownedUri: string) => Promise<void>,
+) => replaceOwnedPhoto(sourceUri, recipeId, previousUri, persist, {
+  copy: copyFavouritePhotoToDocuments,
+  remove: deleteFavouritePhotoFromDocuments,
+});
