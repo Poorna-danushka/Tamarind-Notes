@@ -48,9 +48,15 @@ export const persistFavouriteChange = createAsyncThunk<
       ? [...currentRecipes, recipe]
       : operation === 'remove'
         ? currentRecipes.filter(current => current.id !== recipe.id)
-        : currentRecipes.map(current => current.id === recipe.id
-          ? { ...current, note: note?.trim() ?? '' }
-          : current);
+        : currentRecipes.map(current => {
+          if (current.id !== recipe.id) return current;
+          const savedNote = note?.trim() ?? '';
+          if (savedNote.length === 0) {
+            const { note: _note, ...withoutNote } = current;
+            return withoutNote;
+          }
+          return { ...current, note: savedNote };
+        });
 
     try {
       await saveFavouriteRecipes(ownerId, nextRecipes);

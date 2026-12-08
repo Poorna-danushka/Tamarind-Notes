@@ -92,4 +92,14 @@ describe('persistFavouriteChange', () => {
       note: 'Toast the spices before adding the lentils.',
     }]);
   });
+
+  it('clears only the note when an empty note is saved', async () => {
+    const store = makeStore();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'save' })).unwrap();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'updateNote', note: 'Keep the sauce warm.' })).unwrap();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'updateNote', note: '   ' })).unwrap();
+
+    expect(favouritesSelectors.selectAll(store.getState())).toEqual([recipe]);
+    await expect(loadFavouriteRecipes(1)).resolves.toEqual([recipe]);
+  });
 });

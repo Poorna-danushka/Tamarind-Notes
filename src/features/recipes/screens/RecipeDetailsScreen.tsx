@@ -17,6 +17,7 @@ import { persistFavouriteChange } from '../../favourites/favouritesSlice';
 import type { MealSummary } from '../types';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
+const NOTE_MAX_LENGTH = 500;
 
 export function RecipeDetailsScreen({ route }: Props) {
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
@@ -125,6 +126,7 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote }: FavouriteN
       <TextInput
         accessibilityLabel="My cooking note"
         accessibilityHint="Add a personal cooking note to this saved recipe"
+        maxLength={NOTE_MAX_LENGTH}
         multiline
         onChangeText={setNoteDraft}
         placeholder="Add a note about how you made this dish"
@@ -133,6 +135,7 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote }: FavouriteN
         textAlignVertical="top"
         value={noteDraft}
       />
+      <Text style={styles.noteCounter}>{noteDraft.length}/{NOTE_MAX_LENGTH} characters</Text>
       <ActionButton
         accessibilityHint="Saves this note with your favourite recipe"
         disabled={ownerId === null || pending}
@@ -157,6 +160,7 @@ const styles = StyleSheet.create({
   measure: { color: colors.muted, fontSize: type.body, flexShrink: 0 },
   instructions: { gap: spacing.small },
   noteEditor: { gap: spacing.small },
+  noteCounter: { color: colors.muted, fontSize: type.caption, textAlign: 'right' },
   noteInput: { minHeight: 120, padding: spacing.medium, borderWidth: 1, borderColor: colors.rule, borderRadius: 8, backgroundColor: colors.surface, color: colors.ink, fontSize: type.body, lineHeight: 24 },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
   body: { color: colors.ink, fontSize: type.body, lineHeight: 25 },
