@@ -1,6 +1,12 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 import authReducer, { sessionMissing, sessionRestored } from '../features/auth/authSlice';
-import favouritesReducer, { favouritesOwnerChanged } from '../features/favourites/favouritesSlice';
+import favouritesReducer, {
+  favouritesHydrated,
+  favouritesHydrationFailed,
+  favouritesHydrationRequested,
+  favouritesOwnerChanged,
+} from '../features/favourites/favouritesSlice';
+import { loadFavouriteRecipes } from '../features/favourites/services/favouriteStorage';
 import networkReducer from '../features/network/networkSlice';
 import recipeCacheReducer, {
   recipeDetailsSnapshotFetched,
@@ -16,6 +22,20 @@ recipeSnapshotListener.startListening({
   actionCreator: sessionRestored,
   effect: (action, listenerApi) => {
     listenerApi.dispatch(favouritesOwnerChanged(action.payload.id));
+    listenerApi.dispatch(favouritesHydrationRequested(action.payload.id));
+  },
+});
+
+recipeSnapshotListener.startListening({
+  actionCreator: favouritesHydrationRequested,
+  effect: async (action, listenerApi) => {
+    const ownerId = action.payload;
+    try {
+      const recipes = await loadFavouriteRecipes(ownerId);
+      listenerApi.dispatch(favouritesHydrated({ ownerId, recipes }));
+    } catch {
+      listenerApi.dispatch(favouritesHydrationFailed(ownerId));
+    }
   },
 });
 

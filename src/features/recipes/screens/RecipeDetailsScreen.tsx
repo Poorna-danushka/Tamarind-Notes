@@ -19,6 +19,7 @@ export function RecipeDetailsScreen({ route }: Props) {
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
   const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
+  const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
   useReconnectRefresh([{
     key: `meal-details:${route.params.recipeId}`,
     isStale: isSnapshotStale(fetchedAt, MEAL_DETAILS_MAX_AGE_MS),
@@ -66,6 +67,7 @@ export function RecipeDetailsScreen({ route }: Props) {
           />
         </View>
       ) : null}
+      {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.refreshErrorText}>{favouriteWriteError}</Text> : null}
       <FavouriteToggleButton recipe={meal} showLabel />
       <RecipeImage
         accessibilityLabel={`${meal.name} recipe`}

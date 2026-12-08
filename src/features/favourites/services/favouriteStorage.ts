@@ -1,0 +1,76 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import type { MealSummary } from '../../recipes/types';
+
+const STORAGE_PREFIX = '@tamarind-notes/favourites/v1/';
+const SCHEMA_VERSION = 1;
+const ownerWriteQueues = new Map<number, Promise<void>>();
+
+type FavouriteCollectionSnapshot = {
+  version: number;
+  recipes: MealSummary[];
+};
+
+export class FavouriteStorageError extends Error {
+  constructor(message = 'Saved favourites are stored in an unsupported or invalid format.') {
+    super(message);
+    this.name = 'FavouriteStorageError';
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isMealSummary(value: unknown): value is MealSummary {
+  return isRecord(value)
+    && typeof value.id === 'string'
+    && typeof value.name === 'string'
+    && typeof value.thumbnailUrl === 'string'
+    && typeof value.category === 'string';
+}
+
+function storageKey(ownerId: number) {
+  return `${STORAGE_PREFIX}${ownerId}`;
+}
+
+export async function loadFavouriteRecipes(ownerId: number): Promise<MealSummary[]> {
+  const raw = await AsyncStorage.getItem(storageKey(ownerId));
+  if (raw === null) return [];
+
+  let snapshot: unknown;
+  try {
+    snapshot = JSON.parse(raw);
+  } catch {
+    throw new FavouriteStorageError('Saved favourites could not be read because the data is malformed.');
+  }
+
+  if (!isRecord(snapshot)
+    || snapshot.version !== SCHEMA_VERSION
+    || !Array.isArray(snapshot.recipes)
+    || !snapshot.recipes.every(isMealSummary)) {
+    throw new FavouriteStorageError();
+  }
+
+  const seenIds = new Set<string>();
+  return snapshot.recipes.filter(recipe => {
+    if (seenIds.has(recipe.id)) return false;
+    seenIds.add(recipe.id);
+    return true;
+  });
+}
+
+export async function saveFavouriteRecipes(ownerId: number, recipes: MealSummary[]): Promise<void> {
+  const snapshot: FavouriteCollectionSnapshot = { version: SCHEMA_VERSION, recipes };
+  await AsyncStorage.setItem(storageKey(ownerId), JSON.stringify(snapshot));
+}
+
+export function enqueueFavouriteWrite<T>(ownerId: number, write: () => Promise<T>): Promise<T> {
+  const previous = ownerWriteQueues.get(ownerId) ?? Promise.resolve();
+  const current = previous.then(write, write);
+  const settled = current.then(() => undefined, () => undefined);
+  ownerWriteQueues.set(ownerId, settled);
+  void settled.finally(() => {
+    if (ownerWriteQueues.get(ownerId) === settled) ownerWriteQueues.delete(ownerId);
+  });
+  return current;
+}

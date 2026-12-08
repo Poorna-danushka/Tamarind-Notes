@@ -26,6 +26,7 @@ type Props = CompositeScreenProps<
 export function HomeScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
   const profile = useAppSelector(state => state.auth.profile);
+  const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const {
     currentData: categories,
@@ -104,6 +105,7 @@ export function HomeScreen({ navigation }: Props) {
             </Text>
             <Text style={styles.description}>Discover recipes to cook and save your favourites with personal notes.</Text>
             {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
+            {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
             <ActionButton
               accessibilityHint="Clears your saved sign-in session and returns to Login"
               disabled={isSigningOut}
