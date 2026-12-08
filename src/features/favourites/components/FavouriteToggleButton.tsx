@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, spacing, type } from '../../../theme/tokens';
+import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
+import { spacing, type } from '../../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import type { MealSummary } from '../../recipes/types';
 import { persistFavouriteChange } from '../favouritesSlice';
@@ -13,6 +14,8 @@ type FavouriteToggleButtonProps = {
 };
 
 export function FavouriteToggleButton({ recipe, style, showLabel = false }: FavouriteToggleButtonProps) {
+  const { colors } = useAppTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const ownerId = useAppSelector(state => state.favourites.ownerId);
   const isReady = useAppSelector(state => state.favourites.hydrationStatus === 'ready');
@@ -70,7 +73,7 @@ export function FavouriteToggleButton({ recipe, style, showLabel = false }: Favo
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   button: {
     minWidth: 48,
     minHeight: 48,
@@ -87,4 +90,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.5 },
   label: { color: colors.ink, fontSize: type.body, fontWeight: '600' },
-});
+}));

@@ -4,7 +4,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionButton } from '../../../components/ActionButton';
 import { FormField } from '../../../components/FormField';
 import type { AuthStackParamList } from '../../../navigation/types';
-import { colors, type } from '../../../theme/tokens';
+import { createThemedStyles } from '../../../theme/AppTheme';
+import { type } from '../../../theme/tokens';
 import { AuthLayout } from '../components/AuthLayout';
 import { createSimulatedAccount } from '../services/registrationService';
 import { validateRegistration, type RegistrationErrors, type RegistrationValues } from '../validation/registration';
@@ -12,6 +13,7 @@ import { validateRegistration, type RegistrationErrors, type RegistrationValues 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
+  const styles = useStyles();
   const [values, setValues] = useState<RegistrationValues>({ name: '', username: '', email: '', password: '' });
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [isValid, setIsValid] = useState(false);
@@ -119,7 +121,7 @@ export function RegisterScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   success: { color: colors.accent, fontSize: type.body, fontWeight: '600' },
   error: { color: colors.error, fontSize: type.body },
-});
+}));

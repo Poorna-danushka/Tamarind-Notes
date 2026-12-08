@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, type ImageStyle, type StyleProp } from 'react-native';
 import { Image, type ImageRef } from 'expo-image';
-import { colors, type as typography } from '../theme/tokens';
+import { createThemedStyles } from '../theme/AppTheme';
+import { type as typography } from '../theme/tokens';
 import { useAppSelector } from '../state/hooks';
 import { recipeImageMode } from '../features/recipes/services/recipeImagePolicy';
 
@@ -63,6 +64,7 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
 }
 
 function Placeholder({ accessible, label, style }: { accessible: boolean; label: string; style: StyleProp<ImageStyle> }) {
+  const styles = useStyles();
   return (
     <View accessible={accessible} accessibilityLabel={`${label} unavailable`} style={[style, styles.placeholder]}>
       <Text accessible={false} style={styles.placeholderText}>Image unavailable</Text>
@@ -70,7 +72,7 @@ function Placeholder({ accessible, label, style }: { accessible: boolean; label:
   );
 }
 
-const styles = StyleSheet.create({
-  placeholder: { backgroundColor: colors.rule, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+const useStyles = createThemedStyles(colors => StyleSheet.create({
+  placeholder: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   placeholderText: { color: colors.muted, fontSize: typography.caption, textAlign: 'center' },
-});
+}));

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, type } from '../../../theme/tokens';
+import { createThemedStyles } from '../../../theme/AppTheme';
+import { spacing, type } from '../../../theme/tokens';
 import type { MealSummary } from '../../recipes/types';
 import type { ImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../../recipes/services/mealImageUrl';
@@ -13,6 +14,7 @@ type MealCardProps = {
 };
 
 export function MealCard({ meal, imageQuality, onPress }: MealCardProps) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <Pressable
@@ -40,7 +42,7 @@ export function MealCard({ meal, imageQuality, onPress }: MealCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   card: {
     flexDirection: 'row',
     overflow: 'hidden',
@@ -58,4 +60,4 @@ const styles = StyleSheet.create({
   favouriteButtonAppearance: { minWidth: 48, paddingHorizontal: 0, borderRadius: 0, borderWidth: 0, backgroundColor: 'transparent' },
   name: { color: colors.ink, fontSize: type.body, fontWeight: '700' },
   category: { color: colors.muted, fontSize: type.caption },
-});
+}));

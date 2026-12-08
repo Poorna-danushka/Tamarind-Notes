@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { colors } from '../theme/tokens';
+import { useAppTheme } from '../theme/AppTheme';
 import { FavouritesScreen } from '../features/favourites/FavouritesScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { SignedInTabParamList } from './signedInTypes';
@@ -8,6 +8,7 @@ import type { SignedInTabParamList } from './signedInTypes';
 const Tabs = createBottomTabNavigator<SignedInTabParamList>();
 
 export function SignedInTabs() {
+  const { colors } = useAppTheme();
   return (
     <Tabs.Navigator
       initialRouteName="Home"

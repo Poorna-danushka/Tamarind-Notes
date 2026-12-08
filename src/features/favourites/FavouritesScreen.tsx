@@ -1,11 +1,13 @@
+import { AppearanceSwitch } from '../../components/AppearanceSwitch';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ActivityIndicator, FlatList, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
-import { colors, spacing, type } from '../../theme/tokens';
+import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
+import { spacing, type } from '../../theme/tokens';
 import { deriveImageQuality } from '../network/networkQualityPolicy';
 import type { SignedInStackParamList, SignedInTabParamList } from '../../navigation/signedInTypes';
 import { favouritesHydrationRequested, favouritesSelectors } from './favouritesSlice';
@@ -17,6 +19,8 @@ type Props = CompositeScreenProps<
 >;
 
 export function FavouritesScreen({ navigation }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useStyles();
   const favourites = useAppSelector(favouritesSelectors.selectAll);
   const ownerId = useAppSelector(state => state.favourites.ownerId);
   const hydrationStatus = useAppSelector(state => state.favourites.hydrationStatus);
@@ -57,7 +61,6 @@ export function FavouritesScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="dark-content" />
       <FlatList
         data={favourites}
         keyExtractor={recipe => recipe.id}
@@ -70,6 +73,7 @@ export function FavouritesScreen({ navigation }: Props) {
           <View style={styles.header}>
             <Text accessibilityRole="header" style={styles.title}>Favourites</Text>
             <Text style={styles.description}>Recipes you have saved for another day.</Text>
+            <AppearanceSwitch />
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.writeError}>{favouriteWriteError}</Text> : null}
           </View>
         )}
@@ -87,10 +91,11 @@ export function FavouritesScreen({ navigation }: Props) {
 }
 
 function Separator() {
+  const styles = useStyles();
   return <View style={styles.separator} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
@@ -101,4 +106,4 @@ const styles = StyleSheet.create({
   emptyTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700', textAlign: 'center' },
   emptyDescription: { color: colors.muted, fontSize: type.body, lineHeight: 24, textAlign: 'center' },
   writeError: { color: colors.error, fontSize: type.body },
-});
+}));

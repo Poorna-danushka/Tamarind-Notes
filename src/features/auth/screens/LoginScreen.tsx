@@ -5,7 +5,8 @@ import { ActionButton } from '../../../components/ActionButton';
 import { FormField } from '../../../components/FormField';
 import { AuthLayout } from '../components/AuthLayout';
 import type { AuthStackParamList } from '../../../navigation/types';
-import { colors, spacing, type } from '../../../theme/tokens';
+import { createThemedStyles } from '../../../theme/AppTheme';
+import { spacing, type } from '../../../theme/tokens';
 import { AuthServiceError } from '../services/authService';
 import { SecureSessionError, signInAndStoreSession } from '../services/authSessionService';
 import { validateLogin, type LoginErrors, type LoginValues } from '../validation/login';
@@ -15,6 +16,7 @@ import { sessionRestored } from '../authSlice';
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation, route }: Props) {
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const [values, setValues] = useState<LoginValues>({ username: '', password: '' });
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -100,7 +102,7 @@ export function LoginScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   notice: {
     color: colors.ink,
     backgroundColor: colors.surface,
@@ -111,4 +113,4 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   error: { color: colors.error, fontSize: type.body },
-});
+}));

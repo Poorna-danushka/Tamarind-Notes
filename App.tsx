@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
-import { NavigationContainer } from '@react-navigation/native';
+import { StatusBar } from 'react-native';
+import { AppThemeProvider, useAppTheme } from './src/theme/AppTheme';
+import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { SessionLoadingScreen } from './src/features/auth/components/SessionLoadingScreen';
 import { SessionRestoreErrorScreen } from './src/features/auth/components/SessionRestoreErrorScreen';
 import { sessionMissing, sessionRestoreFailed, sessionRestoreStarted, sessionRestored } from './src/features/auth/authSlice';
@@ -21,12 +23,26 @@ export default function App() {
   return (
     <Provider store={store}>
       <NetworkStatusObserver />
-      <SessionGate />
+      <AppThemeProvider>
+        <ThemedApp />
+      </AppThemeProvider>
     </Provider>
   );
 }
 
+function ThemedApp() {
+  const { mode } = useAppTheme();
+  return (
+    <>
+      <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
+      <SessionGate />
+    </>
+  );
+}
+
 function SessionGate() {
+  const { colors, mode } = useAppTheme();
+  const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   const dispatch = useAppDispatch();
   const status = useAppSelector(state => state.auth.status);
   const profile = useAppSelector(state => state.auth.profile);
@@ -116,7 +132,17 @@ function SessionGate() {
   }
 
   return (
-    <NavigationContainer>
+    <NavigationContainer theme={{
+      ...base,
+      colors: {
+        primary: colors.accent,
+        background: colors.paper,
+        card: colors.surface,
+        text: colors.ink,
+        border: colors.rule,
+        notification: colors.error,
+      },
+    }}>
       {status === 'signedIn' && profile ? <SignedInNavigator /> : <SignedOutNavigator />}
     </NavigationContainer>
   );

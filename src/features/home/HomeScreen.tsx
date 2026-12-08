@@ -1,10 +1,12 @@
+import { AppearanceSwitch } from '../../components/AppearanceSwitch';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { sessionMissing } from '../auth/authSlice';
 import { clearAuthTokens } from '../auth/services/secureTokenStorage';
-import { colors, spacing, type } from '../../theme/tokens';
+import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
+import { spacing, type } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { useGetMealCategoriesQuery, useGetMealsByCategoryQuery } from '../recipes/services/recipesApi';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -24,6 +26,8 @@ type Props = CompositeScreenProps<
 >;
 
 export function HomeScreen({ navigation }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const profile = useAppSelector(state => state.auth.profile);
   const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
@@ -86,7 +90,6 @@ export function HomeScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <StatusBar barStyle="dark-content" />
       <FlatList
         data={meals ?? []}
         keyExtractor={meal => meal.id}
@@ -104,6 +107,7 @@ export function HomeScreen({ navigation }: Props) {
               Welcome back{profile ? `, ${[profile.firstName, profile.lastName].filter(Boolean).join(' ')}` : ''}
             </Text>
             <Text style={styles.description}>Discover recipes to cook and save your favourites with personal notes.</Text>
+            <AppearanceSwitch />
             {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
             <ActionButton
@@ -162,7 +166,7 @@ export function HomeScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
@@ -189,9 +193,10 @@ const styles = StyleSheet.create({
   requestFailure: { gap: spacing.small, paddingVertical: spacing.small },
   feedbackText: { color: colors.ink, fontSize: type.body },
   emptyMessage: { color: colors.muted, fontSize: type.body, lineHeight: 24, paddingVertical: spacing.section, textAlign: 'center' },
-});
+}));
 
 function Separator() {
+  const styles = useStyles();
   return <View style={styles.separator} />;
 }
 
@@ -202,6 +207,7 @@ type RequestFailureProps = {
 };
 
 function RequestFailure({ message, isRetrying, onRetry }: RequestFailureProps) {
+  const styles = useStyles();
   return (
     <View style={styles.requestFailure}>
       <Text accessibilityLiveRegion="assertive" style={styles.error}>{message}</Text>

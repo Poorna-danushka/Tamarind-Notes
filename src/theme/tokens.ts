@@ -16,6 +16,5 @@ export const darkColors = {
   surface: '#26211D',
   error: '#FF9B91',
 };
-export const colors = lightColors;
 export const spacing = { small: 8, medium: 16, page: 24, section: 32 };
 export const type = { title: 38, lead: 19, body: 16, caption: 14 };

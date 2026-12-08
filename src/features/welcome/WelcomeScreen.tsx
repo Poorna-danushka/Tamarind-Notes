@@ -1,15 +1,16 @@
-import { Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { toggleSampleNote } from './welcomeSlice';
 import { ActionButton } from '../../components/ActionButton';
-import { colors, spacing, type } from '../../theme/tokens';
+import { createThemedStyles } from '../../theme/AppTheme';
+import { spacing, type } from '../../theme/tokens';
 
 export function WelcomeScreen() {
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const expanded = useAppSelector(state => state.welcome.sampleNoteExpanded);
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <StatusBar barStyle="dark-content" />
       <View style={styles.page}>
         <Text accessibilityRole="header" style={styles.title}>Tamarind Notes</Text>
         <Text style={styles.lead}>A recipe journal for the little changes worth remembering.</Text>
@@ -30,7 +31,7 @@ export function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { flexGrow: 1, justifyContent: 'center', padding: spacing.page, paddingVertical: 64 },
   page: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: spacing.medium },
@@ -39,4 +40,4 @@ const styles = StyleSheet.create({
   note: { borderLeftWidth: 2, borderColor: colors.rule, paddingLeft: spacing.medium, gap: spacing.small },
   noteTitle: { color: colors.ink, fontWeight: '700', fontSize: type.lead },
   body: { color: colors.ink, fontSize: type.body },
-});
+}));

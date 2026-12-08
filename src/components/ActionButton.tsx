@@ -1,7 +1,8 @@
 import Feather from '@expo/vector-icons/Feather';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, type PressableProps, View } from 'react-native';
-import { colors, spacing, type } from '../theme/tokens';
+import { createThemedStyles, useAppTheme } from '../theme/AppTheme';
+import { spacing, type } from '../theme/tokens';
 
 type ActionButtonProps = Pick<PressableProps, 'disabled' | 'onPress' | 'accessibilityHint'> & {
   label: string;
@@ -9,6 +10,8 @@ type ActionButtonProps = Pick<PressableProps, 'disabled' | 'onPress' | 'accessib
 };
 
 export function ActionButton({ label, icon, disabled, onPress, accessibilityHint }: ActionButtonProps) {
+  const { colors } = useAppTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityHint={accessibilityHint}
@@ -26,7 +29,7 @@ export function ActionButton({ label, icon, disabled, onPress, accessibilityHint
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   button: {
     minHeight: 48,
     alignSelf: 'flex-start',
@@ -39,5 +42,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
   label: { color: colors.paper, fontSize: type.body, fontWeight: '600' },
-});
+}));
 

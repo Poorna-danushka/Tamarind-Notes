@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
-import { colors, spacing, type } from '../theme/tokens';
+import { createThemedStyles, useAppTheme } from '../theme/AppTheme';
+import { spacing, type } from '../theme/tokens';
 
 type FormFieldProps = Pick<
   TextInputProps,
@@ -12,6 +13,8 @@ type FormFieldProps = Pick<
 };
 
 export function FormField({ label, error, placeholder, ...inputProps }: FormFieldProps) {
+  const { colors, mode } = useAppTheme();
+  const styles = useStyles();
   const inputId = useId();
 
   return (
@@ -25,6 +28,8 @@ export function FormField({ label, error, placeholder, ...inputProps }: FormFiel
         aria-invalid={Boolean(error)}
         aria-labelledby={`${inputId}-label`}
         placeholder={placeholder}
+        keyboardAppearance={mode}
+        selectionColor={colors.accent}
         placeholderTextColor={colors.muted}
         style={[styles.input, error && styles.invalid]}
       />
@@ -35,7 +40,7 @@ export function FormField({ label, error, placeholder, ...inputProps }: FormFiel
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   container: { width: '100%', gap: spacing.small },
   label: { color: colors.ink, fontSize: type.body, fontWeight: '600' },
   input: {
@@ -50,4 +55,4 @@ const styles = StyleSheet.create({
   },
   invalid: { borderColor: colors.error },
   error: { color: colors.error, fontSize: type.caption },
-});
+}));

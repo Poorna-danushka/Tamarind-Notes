@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
-import { colors, spacing, type } from '../../../theme/tokens';
+import { createThemedStyles } from '../../../theme/AppTheme';
+import { spacing, type } from '../../../theme/tokens';
 import type { RestoreErrorKind } from '../authSlice';
 
 type SessionRestoreErrorScreenProps = {
@@ -9,6 +10,7 @@ type SessionRestoreErrorScreenProps = {
 };
 
 export function SessionRestoreErrorScreen({ kind, onRetry }: SessionRestoreErrorScreenProps) {
+  const styles = useStyles();
   const message = kind === 'network'
     ? 'We could not reach the account service. Your saved session is still on this device.'
     : 'We could not verify your account right now. Your saved session is still on this device.';
@@ -27,8 +29,8 @@ export function SessionRestoreErrorScreen({ kind, onRetry }: SessionRestoreError
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, justifyContent: 'center', gap: spacing.medium, padding: spacing.page, backgroundColor: colors.paper },
   title: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
   message: { color: colors.ink, fontSize: type.body, lineHeight: 24, marginBottom: spacing.small },
-});
+}));

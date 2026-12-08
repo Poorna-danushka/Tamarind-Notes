@@ -4,7 +4,8 @@ import { useState } from 'react';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { ActionButton } from '../../../components/ActionButton';
-import { colors, spacing, type } from '../../../theme/tokens';
+import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
+import { spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
 import type { SignedInStackParamList } from '../../../navigation/signedInTypes';
 import { useGetMealDetailsQuery } from '../services/recipesApi';
@@ -23,6 +24,8 @@ type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 const NOTE_MAX_LENGTH = 500;
 
 export function RecipeDetailsScreen({ route }: Props) {
+  const { colors } = useAppTheme();
+  const styles = useStyles();
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
   const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
@@ -122,6 +125,8 @@ type FavouriteNoteEditorProps = {
 };
 
 function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUri }: FavouriteNoteEditorProps) {
+  const { colors, mode } = useAppTheme();
+  const styles = useStyles();
   const dispatch = useAppDispatch();
   const [noteDraft, setNoteDraft] = useState(savedNote);
   const [pickerError, setPickerError] = useState<string | null>(null);
@@ -144,6 +149,8 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
         multiline
         onChangeText={setNoteDraft}
         placeholder="Add a note about how you made this dish"
+        keyboardAppearance={mode}
+        selectionColor={colors.accent}
         placeholderTextColor={colors.muted}
         style={styles.noteInput}
         textAlignVertical="top"
@@ -237,7 +244,7 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(colors => StyleSheet.create({
   image: { width: '100%', height: 240, borderRadius: 12, backgroundColor: colors.rule },
   refreshError: { gap: spacing.small },
   refreshErrorText: { color: colors.error, fontSize: type.body },
@@ -251,4 +258,4 @@ const styles = StyleSheet.create({
   noteInput: { minHeight: 120, padding: spacing.medium, borderWidth: 1, borderColor: colors.rule, borderRadius: 8, backgroundColor: colors.surface, color: colors.ink, fontSize: type.body, lineHeight: 24 },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
   body: { color: colors.ink, fontSize: type.body, lineHeight: 25 },
-});
+}));
