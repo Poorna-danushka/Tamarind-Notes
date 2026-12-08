@@ -5,6 +5,10 @@ export type MealSummary = {
   category: string;
 };
 
+export type FavouriteMeal = MealSummary & {
+  note?: string;
+};
+
 export type MealCategory = string;
 
 export type MealIngredient = {

@@ -76,4 +76,20 @@ describe('persistFavouriteChange', () => {
     expect(favouritesSelectors.selectAll(store.getState())).toEqual([recipe]);
     expect(store.getState().favourites.writeError).toBeNull();
   });
+
+  it('persists a personal note with its favourite so it can be reopened', async () => {
+    const store = makeStore();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'save' })).unwrap();
+    await store.dispatch(persistFavouriteChange({
+      ownerId: 1,
+      recipe,
+      operation: 'updateNote',
+      note: 'Toast the spices before adding the lentils.',
+    })).unwrap();
+
+    await expect(loadFavouriteRecipes(1)).resolves.toEqual([{
+      ...recipe,
+      note: 'Toast the spices before adding the lentils.',
+    }]);
+  });
 });

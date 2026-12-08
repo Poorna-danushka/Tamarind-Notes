@@ -1,17 +1,20 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
 import { ActionButton } from '../../../components/ActionButton';
 import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
 import type { SignedInStackParamList } from '../../../navigation/signedInTypes';
 import { useGetMealDetailsQuery } from '../services/recipesApi';
 import { isSnapshotStale, MEAL_DETAILS_MAX_AGE_MS } from '../services/recipeCachePolicy';
-import { useAppSelector } from '../../../state/hooks';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import { useReconnectRefresh } from '../../network/useReconnectRefresh';
 import { deriveImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../services/mealImageUrl';
 import { RecipeImage } from '../../../components/RecipeImage';
 import { FavouriteToggleButton } from '../../favourites/components/FavouriteToggleButton';
+import { persistFavouriteChange } from '../../favourites/favouritesSlice';
+import type { MealSummary } from '../types';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
@@ -20,6 +23,9 @@ export function RecipeDetailsScreen({ route }: Props) {
   const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
   const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
+  const favourite = useAppSelector(state => state.favourites.entities[route.params.recipeId]);
+  const ownerId = useAppSelector(state => state.favourites.ownerId);
+  const isFavouriteWritePending = useAppSelector(state => (state.favourites.pendingWritesById[route.params.recipeId] ?? 0) > 0);
   useReconnectRefresh([{
     key: `meal-details:${route.params.recipeId}`,
     isStale: isSnapshotStale(fetchedAt, MEAL_DETAILS_MAX_AGE_MS),
@@ -69,6 +75,15 @@ export function RecipeDetailsScreen({ route }: Props) {
       ) : null}
       {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.refreshErrorText}>{favouriteWriteError}</Text> : null}
       <FavouriteToggleButton recipe={meal} showLabel />
+      {favourite ? (
+        <FavouriteNoteEditor
+          key={meal.id}
+          ownerId={ownerId}
+          pending={isFavouriteWritePending}
+          recipe={meal}
+          savedNote={favourite.note ?? ''}
+        />
+      ) : null}
       <RecipeImage
         accessibilityLabel={`${meal.name} recipe`}
         uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
@@ -93,6 +108,46 @@ export function RecipeDetailsScreen({ route }: Props) {
   );
 }
 
+type FavouriteNoteEditorProps = {
+  ownerId: number | null;
+  pending: boolean;
+  recipe: MealSummary;
+  savedNote: string;
+};
+
+function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote }: FavouriteNoteEditorProps) {
+  const dispatch = useAppDispatch();
+  const [noteDraft, setNoteDraft] = useState(savedNote);
+
+  return (
+    <View style={styles.noteEditor}>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>My cooking note</Text>
+      <TextInput
+        accessibilityLabel="My cooking note"
+        accessibilityHint="Add a personal cooking note to this saved recipe"
+        multiline
+        onChangeText={setNoteDraft}
+        placeholder="Add a note about how you made this dish"
+        placeholderTextColor={colors.muted}
+        style={styles.noteInput}
+        textAlignVertical="top"
+        value={noteDraft}
+      />
+      <ActionButton
+        accessibilityHint="Saves this note with your favourite recipe"
+        disabled={ownerId === null || pending}
+        icon="save"
+        label={pending ? 'Saving note...' : 'Save note'}
+        onPress={() => {
+          if (ownerId !== null) {
+            dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updateNote', note: noteDraft }));
+          }
+        }}
+      />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   image: { width: '100%', height: 240, borderRadius: 12, backgroundColor: colors.rule },
   refreshError: { gap: spacing.small },
@@ -101,6 +156,8 @@ const styles = StyleSheet.create({
   ingredientRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.medium, paddingVertical: spacing.small, borderBottomWidth: 1, borderBottomColor: colors.rule },
   measure: { color: colors.muted, fontSize: type.body, flexShrink: 0 },
   instructions: { gap: spacing.small },
+  noteEditor: { gap: spacing.small },
+  noteInput: { minHeight: 120, padding: spacing.medium, borderWidth: 1, borderColor: colors.rule, borderRadius: 8, backgroundColor: colors.surface, color: colors.ink, fontSize: type.body, lineHeight: 24 },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
   body: { color: colors.ink, fontSize: type.body, lineHeight: 25 },
 });

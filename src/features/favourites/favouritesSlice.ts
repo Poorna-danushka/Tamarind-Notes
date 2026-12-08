@@ -1,8 +1,8 @@
 import { createAsyncThunk, createEntityAdapter, createSlice, type EntityState, type PayloadAction } from '@reduxjs/toolkit';
 import { enqueueFavouriteWrite, saveFavouriteRecipes } from './services/favouriteStorage';
-import type { MealSummary } from '../recipes/types';
+import type { FavouriteMeal, MealSummary } from '../recipes/types';
 
-export type FavouritesState = EntityState<MealSummary, string> & {
+export type FavouritesState = EntityState<FavouriteMeal, string> & {
   ownerId: number | null;
   hydrationStatus: 'idle' | 'loading' | 'ready' | 'error';
   pendingWritesById: Record<string, number>;
@@ -12,10 +12,11 @@ export type FavouritesState = EntityState<MealSummary, string> & {
 export type FavouriteWriteRequest = {
   ownerId: number;
   recipe: MealSummary;
-  operation: 'save' | 'remove';
+  operation: 'save' | 'remove' | 'updateNote';
+  note?: string;
 };
 
-export const favouritesAdapter = createEntityAdapter<MealSummary>();
+export const favouritesAdapter = createEntityAdapter<FavouriteMeal>();
 
 const initialState: FavouritesState = favouritesAdapter.getInitialState({
   ownerId: null,
@@ -30,7 +31,7 @@ export const persistFavouriteChange = createAsyncThunk<
   { state: { favourites: FavouritesState } }
 >(
   'favourites/persistChange',
-  async ({ ownerId, recipe, operation }, thunkApi) => enqueueFavouriteWrite(ownerId, async () => {
+  async ({ ownerId, recipe, operation, note }, thunkApi) => enqueueFavouriteWrite(ownerId, async () => {
     const favouritesState = thunkApi.getState().favourites;
     if (favouritesState.ownerId !== ownerId || favouritesState.hydrationStatus !== 'ready') {
       throw new Error('The active favourites collection changed before this update was saved.');
@@ -38,13 +39,18 @@ export const persistFavouriteChange = createAsyncThunk<
 
     const currentRecipes = favouritesSelectors.selectAll({ favourites: favouritesState });
     const alreadySaved = Boolean(favouritesState.entities[recipe.id]);
-    if ((operation === 'save' && alreadySaved) || (operation === 'remove' && !alreadySaved)) {
+    if ((operation === 'save' && alreadySaved) || (operation === 'remove' && !alreadySaved)
+      || (operation === 'updateNote' && !alreadySaved)) {
       return { ownerId, recipeId: recipe.id };
     }
 
     const nextRecipes = operation === 'save'
       ? [...currentRecipes, recipe]
-      : currentRecipes.filter(current => current.id !== recipe.id);
+      : operation === 'remove'
+        ? currentRecipes.filter(current => current.id !== recipe.id)
+        : currentRecipes.map(current => current.id === recipe.id
+          ? { ...current, note: note?.trim() ?? '' }
+          : current);
 
     try {
       await saveFavouriteRecipes(ownerId, nextRecipes);
@@ -73,7 +79,7 @@ const favouritesSlice = createSlice({
       if (state.ownerId !== action.payload) return;
       state.hydrationStatus = 'loading';
     },
-    favouritesHydrated(state, action: PayloadAction<{ ownerId: number; recipes: MealSummary[] }>) {
+    favouritesHydrated(state, action: PayloadAction<{ ownerId: number; recipes: FavouriteMeal[] }>) {
       if (state.ownerId !== action.payload.ownerId || state.hydrationStatus !== 'loading') return;
       favouritesAdapter.setAll(state, action.payload.recipes);
       state.hydrationStatus = 'ready';
@@ -82,7 +88,7 @@ const favouritesSlice = createSlice({
       if (state.ownerId !== action.payload) return;
       state.hydrationStatus = 'error';
     },
-    favouritesCollectionCommitted(state, action: PayloadAction<{ ownerId: number; recipes: MealSummary[] }>) {
+    favouritesCollectionCommitted(state, action: PayloadAction<{ ownerId: number; recipes: FavouriteMeal[] }>) {
       if (state.ownerId !== action.payload.ownerId || state.hydrationStatus !== 'ready') return;
       favouritesAdapter.setAll(state, action.payload.recipes);
       state.writeError = null;

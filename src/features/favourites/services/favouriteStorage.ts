@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { MealSummary } from '../../recipes/types';
+import type { FavouriteMeal } from '../../recipes/types';
 
 const STORAGE_PREFIX = '@tamarind-notes/favourites/v1/';
 const SCHEMA_VERSION = 1;
@@ -7,7 +7,7 @@ const ownerWriteQueues = new Map<number, Promise<void>>();
 
 type FavouriteCollectionSnapshot = {
   version: number;
-  recipes: MealSummary[];
+  recipes: FavouriteMeal[];
 };
 
 export class FavouriteStorageError extends Error {
@@ -21,19 +21,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isMealSummary(value: unknown): value is MealSummary {
+function isFavouriteMeal(value: unknown): value is FavouriteMeal {
   return isRecord(value)
     && typeof value.id === 'string'
     && typeof value.name === 'string'
     && typeof value.thumbnailUrl === 'string'
-    && typeof value.category === 'string';
+    && typeof value.category === 'string'
+    && (value.note === undefined || typeof value.note === 'string');
 }
 
 function storageKey(ownerId: number) {
   return `${STORAGE_PREFIX}${ownerId}`;
 }
 
-export async function loadFavouriteRecipes(ownerId: number): Promise<MealSummary[]> {
+export async function loadFavouriteRecipes(ownerId: number): Promise<FavouriteMeal[]> {
   const raw = await AsyncStorage.getItem(storageKey(ownerId));
   if (raw === null) return [];
 
@@ -47,7 +48,7 @@ export async function loadFavouriteRecipes(ownerId: number): Promise<MealSummary
   if (!isRecord(snapshot)
     || snapshot.version !== SCHEMA_VERSION
     || !Array.isArray(snapshot.recipes)
-    || !snapshot.recipes.every(isMealSummary)) {
+    || !snapshot.recipes.every(isFavouriteMeal)) {
     throw new FavouriteStorageError();
   }
 
@@ -59,7 +60,7 @@ export async function loadFavouriteRecipes(ownerId: number): Promise<MealSummary
   });
 }
 
-export async function saveFavouriteRecipes(ownerId: number, recipes: MealSummary[]): Promise<void> {
+export async function saveFavouriteRecipes(ownerId: number, recipes: FavouriteMeal[]): Promise<void> {
   const snapshot: FavouriteCollectionSnapshot = { version: SCHEMA_VERSION, recipes };
   await AsyncStorage.setItem(storageKey(ownerId), JSON.stringify(snapshot));
 }
