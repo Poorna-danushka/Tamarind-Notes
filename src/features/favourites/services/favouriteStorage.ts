@@ -27,7 +27,8 @@ function isFavouriteMeal(value: unknown): value is FavouriteMeal {
     && typeof value.name === 'string'
     && typeof value.thumbnailUrl === 'string'
     && typeof value.category === 'string'
-    && (value.note === undefined || typeof value.note === 'string');
+    && (value.note === undefined || typeof value.note === 'string')
+    && (value.photoUri === undefined || typeof value.photoUri === 'string');
 }
 
 function storageKey(ownerId: number) {

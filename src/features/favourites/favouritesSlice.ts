@@ -12,8 +12,9 @@ export type FavouritesState = EntityState<FavouriteMeal, string> & {
 export type FavouriteWriteRequest = {
   ownerId: number;
   recipe: MealSummary;
-  operation: 'save' | 'remove' | 'updateNote';
+  operation: 'save' | 'remove' | 'updateNote' | 'updatePhoto';
   note?: string;
+  photoUri?: string;
 };
 
 export const favouritesAdapter = createEntityAdapter<FavouriteMeal>();
@@ -31,7 +32,7 @@ export const persistFavouriteChange = createAsyncThunk<
   { state: { favourites: FavouritesState } }
 >(
   'favourites/persistChange',
-  async ({ ownerId, recipe, operation, note }, thunkApi) => enqueueFavouriteWrite(ownerId, async () => {
+  async ({ ownerId, recipe, operation, note, photoUri }, thunkApi) => enqueueFavouriteWrite(ownerId, async () => {
     const favouritesState = thunkApi.getState().favourites;
     if (favouritesState.ownerId !== ownerId || favouritesState.hydrationStatus !== 'ready') {
       throw new Error('The active favourites collection changed before this update was saved.');
@@ -40,7 +41,7 @@ export const persistFavouriteChange = createAsyncThunk<
     const currentRecipes = favouritesSelectors.selectAll({ favourites: favouritesState });
     const alreadySaved = Boolean(favouritesState.entities[recipe.id]);
     if ((operation === 'save' && alreadySaved) || (operation === 'remove' && !alreadySaved)
-      || (operation === 'updateNote' && !alreadySaved)) {
+      || ((operation === 'updateNote' || operation === 'updatePhoto') && !alreadySaved)) {
       return { ownerId, recipeId: recipe.id };
     }
 
@@ -50,6 +51,13 @@ export const persistFavouriteChange = createAsyncThunk<
         ? currentRecipes.filter(current => current.id !== recipe.id)
         : currentRecipes.map(current => {
           if (current.id !== recipe.id) return current;
+          if (operation === 'updatePhoto') {
+            if (!photoUri) {
+              const { photoUri: _photoUri, ...withoutPhoto } = current;
+              return withoutPhoto;
+            }
+            return { ...current, photoUri };
+          }
           const savedNote = note?.trim() ?? '';
           if (savedNote.length === 0) {
             const { note: _note, ...withoutNote } = current;

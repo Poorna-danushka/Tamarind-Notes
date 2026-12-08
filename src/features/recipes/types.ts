@@ -7,6 +7,7 @@ export type MealSummary = {
 
 export type FavouriteMeal = MealSummary & {
   note?: string;
+  photoUri?: string;
 };
 
 export type MealCategory = string;

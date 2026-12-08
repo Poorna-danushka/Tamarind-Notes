@@ -1,6 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import { ActionButton } from '../../../components/ActionButton';
 import { colors, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
@@ -83,6 +84,7 @@ export function RecipeDetailsScreen({ route }: Props) {
           pending={isFavouriteWritePending}
           recipe={meal}
           savedNote={favourite.note ?? ''}
+          savedPhotoUri={favourite.photoUri}
         />
       ) : null}
       <RecipeImage
@@ -114,11 +116,13 @@ type FavouriteNoteEditorProps = {
   pending: boolean;
   recipe: MealSummary;
   savedNote: string;
+  savedPhotoUri?: string;
 };
 
-function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote }: FavouriteNoteEditorProps) {
+function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUri }: FavouriteNoteEditorProps) {
   const dispatch = useAppDispatch();
   const [noteDraft, setNoteDraft] = useState(savedNote);
+  const [pickerError, setPickerError] = useState<string | null>(null);
 
   return (
     <View style={styles.noteEditor}>
@@ -144,6 +148,27 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote }: FavouriteN
         onPress={() => {
           if (ownerId !== null) {
             dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updateNote', note: noteDraft }));
+          }
+        }}
+      />
+      <ActionButton
+        accessibilityHint="Opens your photo library to choose an image for this favourite"
+        disabled={ownerId === null || pending}
+        icon="image"
+        label={pickerError ?? (savedPhotoUri ? 'Replace gallery image' : 'Choose gallery image')}
+        onPress={async () => {
+          setPickerError(null);
+          try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ['images'],
+              allowsEditing: true,
+              quality: 0.85,
+            });
+            const uri = result.canceled ? undefined : result.assets[0]?.uri;
+            if (!uri || ownerId === null) return;
+            await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: uri })).unwrap();
+          } catch {
+            setPickerError('Could not select image. Try again.');
           }
         }}
       />
