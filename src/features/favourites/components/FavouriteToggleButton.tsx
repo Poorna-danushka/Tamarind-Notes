@@ -1,9 +1,10 @@
 import Feather from '@expo/vector-icons/Feather';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, spacing, type } from '../../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import type { MealSummary } from '../../recipes/types';
 import { persistFavouriteChange } from '../favouritesSlice';
+import { deleteFavouritePhotoFromDocuments } from '../services/personalPhotoStorage';
 
 type FavouriteToggleButtonProps = {
   recipe: MealSummary;
@@ -16,11 +17,34 @@ export function FavouriteToggleButton({ recipe, style, showLabel = false }: Favo
   const ownerId = useAppSelector(state => state.favourites.ownerId);
   const isReady = useAppSelector(state => state.favourites.hydrationStatus === 'ready');
   const isFavourite = useAppSelector(state => Boolean(state.favourites.entities[recipe.id]));
+  const savedFavourite = useAppSelector(state => state.favourites.entities[recipe.id]);
   const isPending = useAppSelector(state => (state.favourites.pendingWritesById[recipe.id] ?? 0) > 0);
 
   const toggleFavourite = () => {
     if (ownerId === null) return;
-    dispatch(persistFavouriteChange({ ownerId, recipe, operation: isFavourite ? 'remove' : 'save' }));
+    const remove = () => {
+      void dispatch(persistFavouriteChange({ ownerId, recipe, operation: isFavourite ? 'remove' : 'save' }))
+        .unwrap()
+        .then(async () => {
+          if (isFavourite && savedFavourite?.photoUri) {
+            await deleteFavouritePhotoFromDocuments(savedFavourite.photoUri);
+          }
+        });
+    };
+
+    if (isFavourite && (savedFavourite?.note || savedFavourite?.photoUri)) {
+      Alert.alert(
+        'Remove saved recipe?',
+        'This recipe has a personal note or photo. Removing it will delete both from this device.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Remove', style: 'destructive', onPress: remove },
+        ],
+      );
+      return;
+    }
+
+    remove();
   };
 
   return (
