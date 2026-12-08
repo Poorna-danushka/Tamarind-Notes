@@ -15,7 +15,14 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Tamarind Notes to choose a photo for a saved recipe.",
+          "cameraPermission": "Allow Tamarind Notes to take a photo for a saved recipe."
+        }
+      ]
     ]
   }
 }

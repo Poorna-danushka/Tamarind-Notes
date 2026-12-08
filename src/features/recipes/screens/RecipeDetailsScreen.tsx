@@ -172,6 +172,29 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
           }
         }}
       />
+      <ActionButton
+        accessibilityHint="Opens the camera so you can take a photo for this favourite"
+        disabled={ownerId === null || pending}
+        icon="camera"
+        label={savedPhotoUri ? 'Replace with camera photo' : 'Take a photo'}
+        onPress={async () => {
+          setPickerError(null);
+          try {
+            const permission = await ImagePicker.requestCameraPermissionsAsync();
+            if (!permission.granted) {
+              setPickerError('Camera permission is required to take a photo.');
+              return;
+            }
+            const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85 });
+            const uri = result.canceled ? undefined : result.assets[0]?.uri;
+            if (!uri || ownerId === null) return;
+            await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: uri })).unwrap();
+          } catch {
+            setPickerError('Could not take photo. Try again.');
+          }
+        }}
+      />
+      {pickerError ? <Text accessibilityLiveRegion="polite" style={styles.refreshErrorText}>{pickerError}</Text> : null}
     </View>
   );
 }
