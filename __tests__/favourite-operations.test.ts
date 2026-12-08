@@ -102,4 +102,18 @@ describe('persistFavouriteChange', () => {
     expect(favouritesSelectors.selectAll(store.getState())).toEqual([recipe]);
     await expect(loadFavouriteRecipes(1)).resolves.toEqual([recipe]);
   });
+
+  it('replaces and removes a photo without changing the personal note', async () => {
+    const store = makeStore();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'save' })).unwrap();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'updateNote', note: 'Keep the sauce warm.' })).unwrap();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'updatePhoto', photoUri: 'file:///documents/first.jpg' })).unwrap();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'updatePhoto', photoUri: 'file:///documents/second.jpg' })).unwrap();
+    await store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation: 'updatePhoto' })).unwrap();
+
+    await expect(loadFavouriteRecipes(1)).resolves.toEqual([{
+      ...recipe,
+      note: 'Keep the sauce warm.',
+    }]);
+  });
 });

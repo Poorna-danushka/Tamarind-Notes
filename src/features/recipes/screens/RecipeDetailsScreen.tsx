@@ -16,7 +16,7 @@ import { mealImageVariantUrl } from '../services/mealImageUrl';
 import { RecipeImage } from '../../../components/RecipeImage';
 import { FavouriteToggleButton } from '../../favourites/components/FavouriteToggleButton';
 import { persistFavouriteChange } from '../../favourites/favouritesSlice';
-import { copyFavouritePhotoToDocuments } from '../../favourites/services/personalPhotoStorage';
+import { copyFavouritePhotoToDocuments, deleteFavouritePhotoFromDocuments } from '../../favourites/services/personalPhotoStorage';
 import type { MealSummary } from '../types';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
@@ -185,6 +185,7 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             if (!uri || ownerId === null) return;
             const ownedUri = await copyFavouritePhotoToDocuments(uri, recipe.id);
             await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: ownedUri })).unwrap();
+            if (savedPhotoUri) await deleteFavouritePhotoFromDocuments(savedPhotoUri);
           } catch {
             setPickerError('Could not select image. Try again.');
           }
@@ -208,11 +209,29 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             if (!uri || ownerId === null) return;
             const ownedUri = await copyFavouritePhotoToDocuments(uri, recipe.id);
             await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: ownedUri })).unwrap();
+            if (savedPhotoUri) await deleteFavouritePhotoFromDocuments(savedPhotoUri);
           } catch {
             setPickerError('Could not take photo. Try again.');
           }
         }}
       />
+      {savedPhotoUri ? (
+        <ActionButton
+          accessibilityHint="Removes the personal photo while keeping your cooking note"
+          disabled={ownerId === null || pending}
+          icon="trash-2"
+          label="Remove personal photo"
+          onPress={async () => {
+            if (ownerId === null) return;
+            try {
+              await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto' })).unwrap();
+              await deleteFavouritePhotoFromDocuments(savedPhotoUri);
+            } catch {
+              setPickerError('Could not remove photo. Try again.');
+            }
+          }}
+        />
+      ) : null}
       {pickerError ? <Text accessibilityLiveRegion="polite" style={styles.refreshErrorText}>{pickerError}</Text> : null}
     </View>
   );

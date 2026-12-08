@@ -10,3 +10,9 @@ export async function copyFavouritePhotoToDocuments(sourceUri: string, recipeId:
   await source.copy(destination);
   return destination.uri;
 }
+
+export async function deleteFavouritePhotoFromDocuments(uri: string): Promise<void> {
+  if (!uri.startsWith(photoDirectory.uri)) return;
+  const file = new File(uri);
+  if (file.exists) await file.delete();
+}
