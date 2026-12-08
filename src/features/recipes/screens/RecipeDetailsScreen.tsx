@@ -155,10 +155,17 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
         accessibilityHint="Opens your photo library to choose an image for this favourite"
         disabled={ownerId === null || pending}
         icon="image"
-        label={pickerError ?? (savedPhotoUri ? 'Replace gallery image' : 'Choose gallery image')}
+        label={savedPhotoUri ? 'Replace gallery image' : 'Choose gallery image'}
         onPress={async () => {
           setPickerError(null);
           try {
+            const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (!permission.granted) {
+              setPickerError(permission.canAskAgain
+                ? 'Photo library access is needed to choose an image.'
+                : 'Allow photo library access in Settings to choose an image.');
+              return;
+            }
             const result = await ImagePicker.launchImageLibraryAsync({
               mediaTypes: ['images'],
               allowsEditing: true,
