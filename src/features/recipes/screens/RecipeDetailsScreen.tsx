@@ -15,6 +15,7 @@ import { mealImageVariantUrl } from '../services/mealImageUrl';
 import { RecipeImage } from '../../../components/RecipeImage';
 import { FavouriteToggleButton } from '../../favourites/components/FavouriteToggleButton';
 import { persistFavouriteChange } from '../../favourites/favouritesSlice';
+import { copyFavouritePhotoToDocuments } from '../../favourites/services/personalPhotoStorage';
 import type { MealSummary } from '../types';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
@@ -173,7 +174,8 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             });
             const uri = result.canceled ? undefined : result.assets[0]?.uri;
             if (!uri || ownerId === null) return;
-            await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: uri })).unwrap();
+            const ownedUri = await copyFavouritePhotoToDocuments(uri, recipe.id);
+            await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: ownedUri })).unwrap();
           } catch {
             setPickerError('Could not select image. Try again.');
           }
@@ -195,7 +197,8 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85 });
             const uri = result.canceled ? undefined : result.assets[0]?.uri;
             if (!uri || ownerId === null) return;
-            await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: uri })).unwrap();
+            const ownedUri = await copyFavouritePhotoToDocuments(uri, recipe.id);
+            await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: ownedUri })).unwrap();
           } catch {
             setPickerError('Could not take photo. Try again.');
           }
