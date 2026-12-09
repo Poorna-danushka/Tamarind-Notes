@@ -7,9 +7,8 @@ import { SignedInTabs } from './SignedInTabs';
 const Stack = createNativeStackNavigator<SignedInStackParamList>();
 
 export function SignedInNavigator() {
-  const { mode } = useAppTheme();
   return (
-    <Stack.Navigator initialRouteName="Tabs" screenOptions={{ statusBarStyle: mode === 'dark' ? 'light' : 'dark' }}>
+    <Stack.Navigator initialRouteName="Tabs">
       <Stack.Screen name="Tabs" component={SignedInTabs} options={{ headerShown: false }} />
       <Stack.Screen name="RecipeDetails" component={RecipeDetailsScreen} options={{ title: 'Recipe details' }} />
     </Stack.Navigator>
