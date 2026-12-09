@@ -7,6 +7,10 @@ export type RegistrationValues = {
 
 export type RegistrationErrors = Partial<Record<keyof RegistrationValues, string>>;
 
+export function firstRegistrationErrorField(errors: RegistrationErrors): keyof RegistrationValues | undefined {
+  return (['name', 'username', 'email', 'password'] as const).find(field => Boolean(errors[field]));
+}
+
 export function validateRegistration(values: RegistrationValues): RegistrationErrors {
   const errors: RegistrationErrors = {};
   const name = values.name.trim();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { validateRegistration, type RegistrationValues } from '../src/features/auth/validation/registration';
+import { firstRegistrationErrorField, validateRegistration, type RegistrationValues } from '../src/features/auth/validation/registration';
 
 const validValues: RegistrationValues = {
   name: 'Tamarind Cook',
@@ -29,5 +29,21 @@ describe('validateRegistration', () => {
       email: '  cook@example.com  ',
       password: validValues.password,
     })).toEqual({});
+  });
+});
+
+describe('firstRegistrationErrorField', () => {
+  it('returns the earliest invalid field in the form order', () => {
+    expect(firstRegistrationErrorField({
+      username: 'Enter a username.',
+      email: 'Enter a valid email address.',
+      password: 'Use at least 8 characters for your password.',
+      name: 'Enter your name.',
+    })).toBe('name');
+  });
+
+  it('returns the first remaining invalid field or undefined', () => {
+    expect(firstRegistrationErrorField({ email: 'Enter a valid email address.', password: 'Use at least 8 characters.' })).toBe('email');
+    expect(firstRegistrationErrorField({})).toBeUndefined();
   });
 });

@@ -1,19 +1,20 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionButton } from '../../../components/ActionButton';
 import { FormField, type FormFieldInput } from '../../../components/FormField';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { createThemedStyles } from '../../../theme/AppTheme';
-import { type } from '../../../theme/tokens';
+import { spacing, type } from '../../../theme/tokens';
 import { AccountPage } from '../components/AccountPage';
 import { createSimulatedAccount } from '../services/registrationService';
-import { validateRegistration, type RegistrationErrors, type RegistrationValues } from '../validation/registration';
+import { firstRegistrationErrorField, validateRegistration, type RegistrationErrors, type RegistrationValues } from '../validation/registration';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
   const styles = useStyles();
+  const nameRef = useRef<FormFieldInput>(null);
   const usernameRef = useRef<FormFieldInput>(null);
   const emailRef = useRef<FormFieldInput>(null);
   const passwordRef = useRef<FormFieldInput>(null);
@@ -35,6 +36,15 @@ export function RegisterScreen({ navigation }: Props) {
     setErrors(nextErrors);
     const valid = Object.keys(nextErrors).length === 0;
     setIsValid(valid);
+    const firstInvalid = firstRegistrationErrorField(nextErrors);
+    if (firstInvalid) {
+      requestAnimationFrame(() => {
+        if (firstInvalid === 'name') nameRef.current?.focus();
+        else if (firstInvalid === 'username') usernameRef.current?.focus();
+        else if (firstInvalid === 'email') emailRef.current?.focus();
+        else passwordRef.current?.focus();
+      });
+    }
     return valid;
   };
 
@@ -61,6 +71,7 @@ export function RegisterScreen({ navigation }: Props) {
         autoCapitalize="words"
         autoComplete="name"
         error={errors.name}
+        inputRef={nameRef}
         onSubmitEditing={() => usernameRef.current?.focus()}
         label="Name"
         onChangeText={value => updateField('name', value)}
@@ -119,6 +130,10 @@ export function RegisterScreen({ navigation }: Props) {
         label={isSubmitting ? 'Creating account…' : 'Create account'}
         onPress={submitRegistration}
       />
+      <View style={styles.demoGuidance}>
+        <Text style={styles.demoText}>Registration is a practice flow. To sign in, use the demo account:</Text>
+        <Text selectable style={styles.credentials}>Username: emilys  ·  Password: emilyspass</Text>
+      </View>
     </AccountPage>
   );
 }
@@ -126,4 +141,7 @@ export function RegisterScreen({ navigation }: Props) {
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   success: { color: colors.accent, fontSize: type.body, fontWeight: '600' },
   error: { color: colors.error, fontSize: type.body },
+  demoGuidance: { gap: spacing.small, padding: spacing.medium, borderRadius: 12, backgroundColor: colors.wash },
+  demoText: { color: colors.muted, fontSize: type.caption, lineHeight: 21 },
+  credentials: { color: colors.ink, fontSize: type.caption, fontWeight: '600' },
 }));
