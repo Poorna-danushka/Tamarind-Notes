@@ -3,6 +3,7 @@ import { NetInfoStateType } from '@react-native-community/netinfo';
 import { INITIAL_READ_PERFORMANCE, observeRecipeRead, performanceForTransport, type ReadPerformance } from './networkQualityPolicy';
 
 export type NetworkStatus = ReadPerformance & {
+  connectionRevision: number;
   type: NetInfoStateType;
   isConnected: boolean | null;
   isInternetReachable: boolean | null;
@@ -11,6 +12,7 @@ export type NetworkStatus = ReadPerformance & {
 };
 
 const initialState: NetworkStatus = {
+  connectionRevision: 0,
   type: NetInfoStateType.unknown,
   isConnected: null,
   isInternetReachable: null,
@@ -23,9 +25,18 @@ const networkSlice = createSlice({
   name: 'network',
   initialState,
   reducers: {
-    networkStatusChanged(state, action: PayloadAction<Omit<NetworkStatus, keyof ReadPerformance>>) {
+    networkStatusChanged(state, action: PayloadAction<Omit<NetworkStatus, keyof ReadPerformance | 'connectionRevision'>>) {
       const performance = performanceForTransport(state.type, action.payload.type, state);
-      return { ...action.payload, ...performance };
+      const connectionChanged = state.type !== action.payload.type
+        || state.isConnected !== action.payload.isConnected
+        || state.isInternetReachable !== action.payload.isInternetReachable
+        || state.isConnectionExpensive !== action.payload.isConnectionExpensive
+        || state.cellularGeneration !== action.payload.cellularGeneration;
+      return {
+        ...action.payload,
+        ...performance,
+        connectionRevision: state.connectionRevision + Number(connectionChanged),
+      };
     },
     recipeReadObserved(state, action: PayloadAction<{ durationMs: number; failed: boolean }>) {
       Object.assign(state, observeRecipeRead(state, action.payload.durationMs, action.payload.failed));

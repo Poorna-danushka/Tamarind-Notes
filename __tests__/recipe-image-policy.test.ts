@@ -1,5 +1,32 @@
 import { describe, expect, it } from '@jest/globals';
-import { recipeImageMode } from '../src/features/recipes/services/recipeImagePolicy';
+import { canFetchRecipeImage, recipeImageCacheCandidates, recipeImageMode } from '../src/features/recipes/services/recipeImagePolicy';
+
+describe('canFetchRecipeImage', () => {
+  it('allows a low-quality remote image while reachability is unknown', () => {
+    expect(canFetchRecipeImage(null, null)).toBe(true);
+    expect(canFetchRecipeImage(true, null)).toBe(true);
+  });
+
+  it('blocks remote images when either network signal confirms offline', () => {
+    expect(canFetchRecipeImage(false, null)).toBe(false);
+    expect(canFetchRecipeImage(true, false)).toBe(false);
+  });
+});
+
+describe('recipeImageCacheCandidates', () => {
+  it('checks the selected thumbnail size, alternate sizes and original URL', () => {
+    expect(recipeImageCacheCandidates('https://images.example/dish.jpg/medium?key=1')).toEqual([
+      'https://images.example/dish.jpg/medium?key=1',
+      'https://images.example/dish.jpg/small?key=1',
+      'https://images.example/dish.jpg/large?key=1',
+      'https://images.example/dish.jpg?key=1',
+    ]);
+  });
+
+  it('leaves non-variant sources unchanged', () => {
+    expect(recipeImageCacheCandidates('file:///photos/dish.jpg')).toEqual(['file:///photos/dish.jpg']);
+  });
+});
 
 describe('recipeImageMode', () => {
   it('uses the disk-cached image when offline and it exists', () => {
