@@ -6,7 +6,7 @@ export type FavouritesState = EntityState<FavouriteMeal, string> & {
   ownerId: number | null;
   hydrationStatus: 'idle' | 'loading' | 'ready' | 'error';
   pendingWritesById: Record<string, number>;
-  writeError: { recipeId: string; message: string } | null;
+  writeError: { recipeId: string; operation: FavouriteWriteRequest['operation']; message: string } | null;
 };
 
 export type FavouriteWriteRequest = {
@@ -126,6 +126,7 @@ const favouritesSlice = createSlice({
         decrementPendingWrite(state, recipeId);
         state.writeError = {
           recipeId,
+          operation: action.meta.arg.operation,
           message: action.error.message ?? 'Could not save this favourite on this device. Try again.',
         };
       });
