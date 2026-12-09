@@ -96,7 +96,7 @@ export function HomeScreen({ navigation }: Props) {
         data={meals ?? []}
         keyExtractor={meal => meal.id}
         renderItem={({ item, index }) => (
-          <MealCard featured={index === 0} imageQuality={imageQuality} meal={item} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
+          <MealCard featured={index === 0} imageQuality={imageQuality} meal={item} showCategory={false} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
         )}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}

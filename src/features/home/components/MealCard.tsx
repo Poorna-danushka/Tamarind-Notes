@@ -10,12 +10,13 @@ import { FavouriteToggleButton } from '../../favourites/components/FavouriteTogg
 type MealCardProps = {
   meal: MealSummary;
   featured?: boolean;
+  showCategory?: boolean;
   cookingNote?: string;
   imageQuality: ImageQuality;
   onPress: () => void;
 };
 
-export function MealCard({ meal, imageQuality, onPress, cookingNote, featured = false }: MealCardProps) {
+export function MealCard({ meal, imageQuality, onPress, cookingNote, featured = false, showCategory = true }: MealCardProps) {
   const styles = useStyles();
   return (
     <View style={[styles.card, featured && styles.feature]}>
@@ -32,7 +33,7 @@ export function MealCard({ meal, imageQuality, onPress, cookingNote, featured = 
           style={featured ? styles.cover : styles.image}
         />
         <View style={styles.details}>
-          <Text style={styles.category}>{meal.category}</Text>
+          {showCategory ? <Text style={styles.category}>{meal.category}</Text> : null}
           <Text style={[styles.name, featured && styles.featureName]}>{meal.name}</Text>
           {cookingNote ? <Text numberOfLines={2} style={styles.note}>{cookingNote}</Text> : null}
         </View>
@@ -52,8 +53,8 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   image: { width: 88, height: 88, borderRadius: 12, backgroundColor: colors.wash },
   note: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
   category: { color: colors.muted, fontWeight: '600', fontSize: type.caption },
-  name: { color: colors.ink, fontFamily: editorial, fontSize: 22 },
-  favouriteButton: { borderWidth: 0, paddingHorizontal: 0, backgroundColor: 'transparent' },
+  name: { color: colors.ink, fontFamily: editorial, fontSize: 22, flexShrink: 1, minWidth: 0 },
+  favouriteButton: { width: 48, borderRadius: 24, paddingHorizontal: 0, backgroundColor: colors.surface },
   feature: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', paddingBottom: spacing.medium },
   featureMain: { flex: 0, flexDirection: 'column', alignItems: 'stretch' },
   cover: { width: '100%', aspectRatio: 1.9, borderRadius: 16, backgroundColor: colors.wash },
