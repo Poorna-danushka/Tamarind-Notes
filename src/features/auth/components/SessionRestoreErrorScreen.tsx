@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
 import { createThemedStyles } from '../../../theme/AppTheme';
-import { spacing, type } from '../../../theme/tokens';
+import { editorial, spacing, type } from '../../../theme/tokens';
 import type { RestoreErrorKind } from '../authSlice';
 
 type SessionRestoreErrorScreenProps = {
@@ -31,6 +31,6 @@ export function SessionRestoreErrorScreen({ kind, onRetry }: SessionRestoreError
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, justifyContent: 'center', gap: spacing.medium, padding: spacing.page, backgroundColor: colors.paper },
-  title: { color: colors.ink, fontSize: type.lead, fontWeight: '700' },
+  title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
   message: { color: colors.ink, fontSize: type.body, lineHeight: 24, marginBottom: spacing.small },
 }));

@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionButton } from '../../../components/ActionButton';
-import { FormField } from '../../../components/FormField';
+import { FormField, type FormFieldInput } from '../../../components/FormField';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { createThemedStyles } from '../../../theme/AppTheme';
 import { type } from '../../../theme/tokens';
-import { AuthLayout } from '../components/AuthLayout';
+import { AccountPage } from '../components/AccountPage';
 import { createSimulatedAccount } from '../services/registrationService';
 import { validateRegistration, type RegistrationErrors, type RegistrationValues } from '../validation/registration';
 
@@ -14,6 +14,9 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
   const styles = useStyles();
+  const usernameRef = useRef<FormFieldInput>(null);
+  const emailRef = useRef<FormFieldInput>(null);
+  const passwordRef = useRef<FormFieldInput>(null);
   const [values, setValues] = useState<RegistrationValues>({ name: '', username: '', email: '', password: '' });
   const [errors, setErrors] = useState<RegistrationErrors>({});
   const [isValid, setIsValid] = useState(false);
@@ -53,13 +56,12 @@ export function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <AuthLayout
-      title="Create your account"
-      description="Start a personal collection of recipes and cooking notes.">
+    <AccountPage register onChangePage={() => navigation.goBack()}>
       <FormField
         autoCapitalize="words"
         autoComplete="name"
         error={errors.name}
+        onSubmitEditing={() => usernameRef.current?.focus()}
         label="Name"
         onChangeText={value => updateField('name', value)}
         placeholder="Your name"
@@ -71,6 +73,8 @@ export function RegisterScreen({ navigation }: Props) {
         autoCapitalize="none"
         autoComplete="username"
         error={errors.username}
+        inputRef={usernameRef}
+        onSubmitEditing={() => emailRef.current?.focus()}
         label="Username"
         onChangeText={value => updateField('username', value)}
         placeholder="Choose a username"
@@ -83,6 +87,8 @@ export function RegisterScreen({ navigation }: Props) {
         autoComplete="email"
         error={errors.email}
         keyboardType="email-address"
+        inputRef={emailRef}
+        onSubmitEditing={() => passwordRef.current?.focus()}
         label="Email"
         onChangeText={value => updateField('email', value)}
         placeholder="you@example.com"
@@ -94,10 +100,12 @@ export function RegisterScreen({ navigation }: Props) {
         autoCapitalize="none"
         autoComplete="new-password"
         error={errors.password}
+        inputRef={passwordRef}
         label="Password"
         onChangeText={value => updateField('password', value)}
         placeholder="At least 8 characters"
         returnKeyType="done"
+        onSubmitEditing={() => { if (!isSubmitting) void submitRegistration(); }}
         secureTextEntry
         textContentType="newPassword"
         value={values.password}
@@ -111,13 +119,7 @@ export function RegisterScreen({ navigation }: Props) {
         label={isSubmitting ? 'Creating account…' : 'Create account'}
         onPress={submitRegistration}
       />
-      <ActionButton
-        accessibilityHint="Returns to the sign-in screen"
-        icon="arrow-left"
-        label="Back to sign in"
-        onPress={() => navigation.goBack()}
-      />
-    </AuthLayout>
+    </AccountPage>
   );
 }
 

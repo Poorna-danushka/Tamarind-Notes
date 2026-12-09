@@ -1,29 +1,23 @@
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
+import { Pressable, StyleSheet } from 'react-native';
 import { useAppTheme } from '../theme/AppTheme';
-import { spacing, type } from '../theme/tokens';
 
 export function AppearanceSwitch() {
   const { colors, mode, setMode } = useAppTheme();
+  const dark = mode === 'dark';
   return (
-    <View style={styles.row}>
-      <Text accessible={false} style={[styles.label, { color: colors.ink }]}>Dark mode</Text>
-      <Switch
-        accessibilityRole="switch"
-        accessibilityState={{ checked: mode === 'dark' }}
-        accessibilityLabel="Dark mode"
-        accessibilityHint="Changes the appearance throughout the app"
-        value={mode === 'dark'}
-        onValueChange={enabled => setMode(enabled ? 'dark' : 'light')}
-        trackColor={{ false: colors.muted, true: colors.accent }}
-        ios_backgroundColor={colors.muted}
-        thumbColor={colors.paper}
-        hitSlop={8}
-      />
-    </View>
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Dark mode"
+      accessibilityState={{ checked: dark }}
+      accessibilityHint="Changes the appearance throughout the app"
+      onPress={() => setMode(dark ? 'light' : 'dark')}
+      style={({ pressed }) => [styles.control, pressed && styles.pressed]}>
+      <Feather accessible={false} name={dark ? 'sun' : 'moon'} color={colors.ink} size={21} />
+    </Pressable>
   );
 }
-
 const styles = StyleSheet.create({
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.medium },
-  label: { flexShrink: 1, fontSize: type.body },
+  control: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.65 },
 });

@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { darkColors, lightColors } from './tokens';
 
 export type AppearanceMode = 'light' | 'dark';
@@ -8,8 +9,26 @@ const ThemeContext = createContext<{
   setMode: (value: AppearanceMode) => void;
 } | null>(null);
 
+const preferenceKey = 'tamarind:appearance:v1';
+let pendingWrite = Promise.resolve();
+
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<AppearanceMode>('light');
+  const [mode, updateMode] = useState<AppearanceMode>('light');
+  const userSelected = useRef(false);
+  useEffect(() => {
+    let active = true;
+    pendingWrite.then(() => AsyncStorage.getItem(preferenceKey)).then(saved => {
+      if (active && !userSelected.current && (saved === 'light' || saved === 'dark')) updateMode(saved);
+    }).catch(() => { /* The default remains usable when storage is unavailable. */ });
+    return () => { active = false; };
+  }, []);
+
+  function setMode(value: AppearanceMode) {
+    userSelected.current = true;
+    updateMode(value);
+    pendingWrite = pendingWrite.then(() => AsyncStorage.setItem(preferenceKey, value))
+      .catch(() => { /* Retain the user's selection for this session. */ });
+  }
   return <ThemeContext.Provider value={{ mode, setMode }}>{children}</ThemeContext.Provider>;
 }
 

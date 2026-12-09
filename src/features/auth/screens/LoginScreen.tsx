@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
-import { FormField } from '../../../components/FormField';
-import { AuthLayout } from '../components/AuthLayout';
+import { FormField, type FormFieldInput } from '../../../components/FormField';
+import { AccountPage } from '../components/AccountPage';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { createThemedStyles } from '../../../theme/AppTheme';
 import { spacing, type } from '../../../theme/tokens';
@@ -17,6 +17,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation, route }: Props) {
   const styles = useStyles();
+  const passwordRef = useRef<FormFieldInput>(null);
   const dispatch = useAppDispatch();
   const [values, setValues] = useState<LoginValues>({ username: '', password: '' });
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -55,9 +56,7 @@ export function LoginScreen({ navigation, route }: Props) {
   };
 
   return (
-    <AuthLayout
-      title="Tamarind Notes"
-      description="Save your favourite recipes and keep the changes you want to remember.">
+    <AccountPage onChangePage={() => navigation.navigate('Register')}>
       {route.params?.registrationNotice ? (
         <Text accessibilityLiveRegion="polite" style={styles.notice}>{route.params.registrationNotice}</Text>
       ) : null}
@@ -65,6 +64,7 @@ export function LoginScreen({ navigation, route }: Props) {
         autoCapitalize="none"
         autoComplete="username"
         error={errors.username}
+        onSubmitEditing={() => passwordRef.current?.focus()}
         label="Username"
         onChangeText={value => updateField('username', value)}
         placeholder="Your username"
@@ -76,10 +76,12 @@ export function LoginScreen({ navigation, route }: Props) {
         autoCapitalize="none"
         autoComplete="current-password"
         error={errors.password}
+        inputRef={passwordRef}
         label="Password"
         onChangeText={value => updateField('password', value)}
         placeholder="Your password"
         returnKeyType="done"
+        onSubmitEditing={() => { if (!isSubmitting) void signIn(); }}
         secureTextEntry
         textContentType="password"
         value={values.password}
@@ -92,17 +94,21 @@ export function LoginScreen({ navigation, route }: Props) {
         label={isSubmitting ? 'Signing in…' : 'Sign in'}
         onPress={signIn}
       />
-      <ActionButton
-        accessibilityHint="Opens the account registration screen"
-        icon="user-plus"
-        label="Create an account"
-        onPress={() => navigation.navigate('Register')}
-      />
-    </AuthLayout>
+      <Pressable accessibilityRole="button" disabled={isSubmitting} style={styles.demo}
+        onPress={() => {
+          setValues({ username: 'emilys', password: 'emilyspass' });
+          setErrors({});
+          setAuthError(undefined);
+        }}>
+        <Text style={styles.demoLabel}>Use demo credentials</Text>
+      </Pressable>
+    </AccountPage>
   );
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
+  demo: { minHeight: 44, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: spacing.small },
+  demoLabel: { color: colors.muted, fontSize: type.caption, textDecorationLine: 'underline' },
   notice: {
     color: colors.ink,
     backgroundColor: colors.surface,

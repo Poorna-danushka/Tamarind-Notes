@@ -1,5 +1,11 @@
+import { Platform } from 'react-native';
+
+export const editorial = Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
+export const coverScrim = 'rgba(25, 19, 11, 0.54)';
+export const coverInk = '#FFFBEC';
 export const lightColors = {
-  paper: '#FAF4E9',
+  paper: '#FAF7F0',
+  wash: '#F2E8D8',
   ink: '#33251F',
   accent: '#783B27',
   rule: '#B99A83',
@@ -9,6 +15,7 @@ export const lightColors = {
 };
 export const darkColors = {
   paper: '#171411',
+  wash: '#342B25',
   ink: '#F4EBDD',
   accent: '#D89A75',
   rule: '#665447',
