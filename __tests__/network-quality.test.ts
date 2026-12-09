@@ -1,5 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
-import { deriveImageQuality, INITIAL_READ_PERFORMANCE, observeRecipeRead, performanceForTransport } from '../src/features/network/networkQualityPolicy';
+import { deriveImageQuality, INITIAL_READ_PERFORMANCE, observeRecipeRead, performanceForTransport, type ImageQuality, type NetworkQualityInput } from '../src/features/network/networkQualityPolicy';
+import { mealImageVariantUrl } from '../src/features/recipes/services/mealImageUrl';
+
+const knownWifi: NetworkQualityInput = {
+  type: 'wifi',
+  isConnected: true,
+  isInternetReachable: true,
+  isConnectionExpensive: false,
+  cellularGeneration: null,
+  ...INITIAL_READ_PERFORMANCE,
+};
 
 describe('network image quality policy', () => {
   it('reduces quality after two slow reads and recovers after two fast reads', () => {
@@ -61,5 +71,53 @@ describe('network image quality policy', () => {
       cellularGeneration: null,
       ...INITIAL_READ_PERFORMANCE,
     })).toBe('small');
+  });
+
+  it('maps the Wi-Fi quality decision to the requested server image URL', () => {
+    const url = 'https://www.themealdb.com/images/media/meals/sample.jpg';
+    const firstChoice = deriveImageQuality(knownWifi);
+    const firstFastRead = observeRecipeRead(INITIAL_READ_PERFORMANCE, 1_499, false);
+    const responsive = observeRecipeRead(firstFastRead, 1_499, false);
+    const largeChoice = deriveImageQuality({ ...knownWifi, ...responsive });
+
+    expect(firstChoice).toBe('medium');
+    expect(mealImageVariantUrl(url, firstChoice)).toBe(`${url}/medium`);
+    expect(largeChoice).toBe('large');
+    expect(mealImageVariantUrl(url, largeChoice)).toBe(`${url}/large`);
+  });
+
+  it.each([
+    ['2g', 'small'],
+    ['3g', 'small'],
+    ['4g', 'medium'],
+    ['5g', 'medium'],
+    [null, 'medium'],
+  ] as [NetworkQualityInput['cellularGeneration'], ImageQuality][]) (
+    'selects %s quality for that cellular generation', (cellularGeneration, expected) => {
+      expect(deriveImageQuality({
+        ...knownWifi,
+        type: 'cellular',
+        isConnectionExpensive: false,
+        cellularGeneration,
+      })).toBe(expected);
+    },
+  );
+
+  it('uses a small image until reachability is confirmed or when offline', () => {
+    expect(deriveImageQuality({ ...knownWifi, isInternetReachable: null })).toBe('small');
+    expect(deriveImageQuality({ ...knownWifi, isConnected: false })).toBe('small');
+  });
+
+  it('requires two fast reads again after each transport change', () => {
+    const responsive = observeRecipeRead(observeRecipeRead(INITIAL_READ_PERFORMANCE, 1_200, false), 1_000, false);
+    expect(deriveImageQuality({ ...knownWifi, ...responsive })).toBe('large');
+
+    const onCellular = performanceForTransport('wifi', 'cellular', responsive);
+    expect(onCellular).toEqual(INITIAL_READ_PERFORMANCE);
+    expect(deriveImageQuality({ ...knownWifi, ...onCellular, type: 'cellular', cellularGeneration: '4g' })).toBe('medium');
+
+    const backOnWifi = performanceForTransport('cellular', 'wifi', onCellular);
+    expect(backOnWifi).toEqual(INITIAL_READ_PERFORMANCE);
+    expect(deriveImageQuality({ ...knownWifi, ...backOnWifi })).toBe('medium');
   });
 });

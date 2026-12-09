@@ -11,18 +11,17 @@ type MealCardProps = {
   meal: MealSummary;
   featured?: boolean;
   showCategory?: boolean;
-  cookingNote?: string;
   imageQuality: ImageQuality;
   onPress: () => void;
 };
 
-export function MealCard({ meal, imageQuality, onPress, cookingNote, featured = false, showCategory = true }: MealCardProps) {
+export function MealCard({ meal, imageQuality, onPress, featured = false, showCategory = true }: MealCardProps) {
   const styles = useStyles();
   return (
     <View style={[styles.card, featured && styles.feature]}>
       <Pressable
         accessibilityHint="Opens recipe details"
-        accessibilityLabel={cookingNote ? `Open ${meal.name}. Your note: ${cookingNote}` : `Open ${meal.name}`}
+        accessibilityLabel={`Open ${meal.name}`}
         accessibilityRole="button"
         onPress={onPress}
         style={({ pressed }) => [styles.main, featured && styles.featureMain, pressed && styles.pressed]}>
@@ -35,7 +34,6 @@ export function MealCard({ meal, imageQuality, onPress, cookingNote, featured = 
         <View style={styles.details}>
           {showCategory ? <Text style={styles.category}>{meal.category}</Text> : null}
           <Text style={[styles.name, featured && styles.featureName]}>{meal.name}</Text>
-          {cookingNote ? <Text numberOfLines={2} style={styles.note}>{cookingNote}</Text> : null}
         </View>
       </Pressable>
       <FavouriteToggleButton
@@ -51,7 +49,6 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.medium, minWidth: 0 },
   details: { flexShrink: 1, gap: 4 },
   image: { width: 88, height: 88, borderRadius: 12, backgroundColor: colors.wash },
-  note: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
   category: { color: colors.muted, fontWeight: '600', fontSize: type.caption },
   name: { color: colors.ink, fontFamily: editorial, fontSize: 22, flexShrink: 1, minWidth: 0 },
   favouriteButton: { width: 48, borderRadius: 24, paddingHorizontal: 0, backgroundColor: colors.surface },

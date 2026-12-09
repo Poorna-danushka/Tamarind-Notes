@@ -2,7 +2,7 @@ import { JournalHeader } from '../../components/JournalHeader';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
@@ -80,14 +80,23 @@ export function FavouritesScreen({ navigation }: Props) {
         renderItem={({ item }) => (
           <View style={styles.entry}>
             <MealCard
-            imageQuality={imageQuality}
-            meal={item}
-            cookingNote={item.note}
-            onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })}
+              imageQuality={imageQuality}
+              meal={item}
+              onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })}
             />
-            <ActionButton variant="secondary" icon="edit-3" label={item.note || item.photoUri ? 'Edit note & photo' : 'Add note & photo'}
-              accessibilityHint={`Opens your journal for ${item.name}`}
-              onPress={() => navigation.navigate('CookingJournal', { recipeId: item.id })} />
+            <View style={styles.journalPreview}>
+              <View style={styles.journalContent}>
+                <Text numberOfLines={2} style={styles.notePreview}>
+                  {item.note || (item.photoUri ? 'Photo saved in your journal' : 'No note or photo yet')}
+                </Text>
+                {item.photoUri ? (
+                  <Image accessibilityLabel={`Personal photo for ${item.name}`} source={{ uri: item.photoUri }} style={styles.personalPhoto} />
+                ) : null}
+              </View>
+              <ActionButton variant="secondary" icon="edit-3" label={item.note || item.photoUri ? 'Edit note & photo' : 'Add note & photo'}
+                accessibilityHint={`Opens your journal for ${item.name}`}
+                onPress={() => navigation.navigate('CookingJournal', { recipeId: item.id })} />
+            </View>
           </View>
         )}
         ListEmptyComponent={emptyState}
@@ -103,6 +112,10 @@ function Separator() {
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   entry: { gap: spacing.small },
+  journalPreview: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
+  journalContent: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.small },
+  notePreview: { flex: 1, minWidth: 0, color: colors.muted, fontSize: type.caption, lineHeight: 20 },
+  personalPhoto: { width: 60, height: 60, borderRadius: 10, backgroundColor: colors.wash },
   screen: { flex: 1, backgroundColor: colors.paper },
   list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
