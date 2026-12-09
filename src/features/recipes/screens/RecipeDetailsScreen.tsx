@@ -1,5 +1,5 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { ActionButton } from '../../../components/ActionButton';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
@@ -14,12 +14,15 @@ import { deriveImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../services/mealImageUrl';
 import { RecipeImage } from '../../../components/RecipeImage';
 import { FavouriteToggleButton } from '../../favourites/components/FavouriteToggleButton';
+import { shouldStackIngredients } from '../services/ingredientLayoutPolicy';
 
 type Props = NativeStackScreenProps<SignedInStackParamList, 'RecipeDetails'>;
 
 export function RecipeDetailsScreen({ navigation, route }: Props) {
   const { colors } = useAppTheme();
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
+  const stackIngredients = shouldStackIngredients(fontScale);
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
   const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
@@ -95,9 +98,9 @@ export function RecipeDetailsScreen({ navigation, route }: Props) {
         <View style={styles.ingredients}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Ingredients</Text>
           {meal.ingredients.map((ingredient, index) => (
-            <View key={`${meal.id}-${ingredient.name}-${index}`} style={styles.ingredientRow}>
+            <View key={`${meal.id}-${ingredient.name}-${index}`} style={[styles.ingredientRow, stackIngredients && styles.stackedIngredientRow]}>
               <Text style={[styles.body, styles.ingredientName]}>{ingredient.name}</Text>
-              {ingredient.measure ? <Text style={styles.measure}>{ingredient.measure}</Text> : null}
+              {ingredient.measure ? <Text style={[styles.measure, stackIngredients && styles.stackedMeasure]}>{ingredient.measure}</Text> : null}
             </View>
           ))}
         </View>
@@ -118,9 +121,11 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   refreshErrorText: { color: colors.error, fontSize: type.body },
   hint: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
   ingredients: { gap: spacing.small },
-  ingredientName: { flex: 1 },
-  ingredientRow: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.medium, paddingVertical: spacing.small, borderBottomWidth: 1, borderBottomColor: colors.rule },
-  measure: { color: colors.muted, fontSize: type.body, flexShrink: 1, textAlign: 'right' },
+  ingredientName: { flex: 1, minWidth: 0 },
+  ingredientRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.medium, paddingVertical: spacing.small, borderBottomWidth: 1, borderBottomColor: colors.rule },
+  stackedIngredientRow: { flexDirection: 'column', gap: spacing.small },
+  measure: { color: colors.muted, fontSize: type.body, flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
+  stackedMeasure: { maxWidth: '100%', textAlign: 'left' },
   instructions: { gap: spacing.small },
   noteEditor: { gap: spacing.medium, backgroundColor: colors.wash, borderRadius: 16, padding: spacing.medium },
   personalPhoto: { width: '100%', height: 220, borderRadius: 12, backgroundColor: colors.rule },
