@@ -1,6 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import type { ReactNode } from 'react';
-import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ImageBackground, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppearanceSwitch } from '../../../components/AppearanceSwitch';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
@@ -15,7 +16,18 @@ type Props = {
 export function AccountPage({ register = false, onChangePage, children }: Props) {
   const styles = useStyles();
   const { height } = useWindowDimensions();
-  const compact = height < 720;
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const show = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
+    const hide = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  const compact = height < 720 || (!register && keyboardVisible);
   const { colors } = useAppTheme();
   return (
     <SafeAreaView style={styles.screen}>
