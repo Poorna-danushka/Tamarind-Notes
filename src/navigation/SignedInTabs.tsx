@@ -14,16 +14,16 @@ export function SignedInTabs() {
       initialRouteName="Home"
       screenOptions={{
         headerShown: false,
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           minHeight: 60,
           paddingTop: 6,
-          paddingBottom: 8,
           backgroundColor: colors.surface,
           borderTopColor: colors.rule,
         },
-        tabBarItemStyle: { minHeight: 44 },
+        tabBarItemStyle: { minHeight: 48 },
       }}>
       <Tabs.Screen
         name="Home"

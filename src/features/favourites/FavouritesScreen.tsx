@@ -1,4 +1,4 @@
-import { AppearanceSwitch } from '../../components/AppearanceSwitch';
+import { JournalHeader } from '../../components/JournalHeader';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
-import { spacing, type } from '../../theme/tokens';
+import { editorial, spacing, type } from '../../theme/tokens';
 import { deriveImageQuality } from '../network/networkQualityPolicy';
 import type { SignedInStackParamList, SignedInTabParamList } from '../../navigation/signedInTypes';
 import { favouritesHydrationRequested, favouritesSelectors } from './favouritesSlice';
@@ -60,7 +60,7 @@ export function FavouritesScreen({ navigation }: Props) {
   );
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <FlatList
         data={favourites}
         keyExtractor={recipe => recipe.id}
@@ -71,18 +71,24 @@ export function FavouritesScreen({ navigation }: Props) {
         windowSize={5}
         ListHeaderComponent={(
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>Favourites</Text>
-            <Text style={styles.description}>Recipes you have saved for another day.</Text>
-            <AppearanceSwitch />
+            <JournalHeader />
+            <Text accessibilityRole="header" style={styles.title}>My cookbook</Text>
+            <Text style={styles.description}>{hydrationStatus === 'ready' ? `${favourites.length} saved ${favourites.length === 1 ? 'recipe' : 'recipes'}` : 'Saved recipes'}</Text>
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.writeError}>{favouriteWriteError}</Text> : null}
           </View>
         )}
         renderItem={({ item }) => (
-          <MealCard
+          <View style={styles.entry}>
+            <MealCard
             imageQuality={imageQuality}
             meal={item}
+            cookingNote={item.note}
             onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })}
-          />
+            />
+            <ActionButton variant="secondary" icon="edit-3" label={item.note || item.photoUri ? 'Edit note & photo' : 'Add note & photo'}
+              accessibilityHint={`Opens your journal for ${item.name}`}
+              onPress={() => navigation.navigate('CookingJournal', { recipeId: item.id })} />
+          </View>
         )}
         ListEmptyComponent={emptyState}
       />
@@ -96,13 +102,14 @@ function Separator() {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
+  entry: { gap: spacing.small },
   screen: { flex: 1, backgroundColor: colors.paper },
-  list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section },
+  list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
-  title: { color: colors.ink, fontSize: type.title, fontWeight: '700' },
-  description: { color: colors.ink, fontSize: type.lead, lineHeight: 28 },
+  title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
+  description: { color: colors.muted, fontSize: type.body },
   separator: { height: spacing.medium },
-  emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.medium, paddingVertical: spacing.section },
+  emptyState: { backgroundColor: colors.wash, borderRadius: 16, paddingHorizontal: spacing.page, alignItems: 'center', justifyContent: 'center', gap: spacing.medium, paddingVertical: spacing.section },
   emptyTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700', textAlign: 'center' },
   emptyDescription: { color: colors.muted, fontSize: type.body, lineHeight: 24, textAlign: 'center' },
   writeError: { color: colors.error, fontSize: type.body },

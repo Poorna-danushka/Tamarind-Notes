@@ -1,4 +1,5 @@
-import { AppearanceSwitch } from '../../components/AppearanceSwitch';
+import Feather from '@expo/vector-icons/Feather';
+import { JournalHeader } from '../../components/JournalHeader';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,7 +7,7 @@ import { ActionButton } from '../../components/ActionButton';
 import { sessionMissing } from '../auth/authSlice';
 import { clearAuthTokens } from '../auth/services/secureTokenStorage';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
-import { spacing, type } from '../../theme/tokens';
+import { editorial, spacing, type } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { useGetMealCategoriesQuery, useGetMealsByCategoryQuery } from '../recipes/services/recipesApi';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -29,6 +30,7 @@ export function HomeScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const styles = useStyles();
   const dispatch = useAppDispatch();
+  const offline = useAppSelector(state => state.network.isConnected === false || state.network.isInternetReachable === false);
   const profile = useAppSelector(state => state.auth.profile);
   const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
@@ -89,12 +91,12 @@ export function HomeScreen({ navigation }: Props) {
   ) : undefined;
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <FlatList
         data={meals ?? []}
         keyExtractor={meal => meal.id}
-        renderItem={({ item }) => (
-          <MealCard imageQuality={imageQuality} meal={item} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
+        renderItem={({ item, index }) => (
+          <MealCard featured={index === 0} imageQuality={imageQuality} meal={item} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
         )}
         contentContainerStyle={styles.list}
         ItemSeparatorComponent={Separator}
@@ -103,21 +105,17 @@ export function HomeScreen({ navigation }: Props) {
         windowSize={5}
         ListHeaderComponent={(
           <View style={styles.header}>
-            <Text accessibilityRole="header" style={styles.title}>
-              Welcome back{profile ? `, ${[profile.firstName, profile.lastName].filter(Boolean).join(' ')}` : ''}
-            </Text>
-            <Text style={styles.description}>Discover recipes to cook and save your favourites with personal notes.</Text>
-            <AppearanceSwitch />
+            <JournalHeader>
+              <Pressable accessibilityRole="button" accessibilityLabel="Sign out" disabled={isSigningOut}
+                accessibilityState={{ disabled: isSigningOut }} onPress={signOut} style={styles.accountButton}>
+                <Feather name="log-out" accessible={false} color={colors.muted} size={20} />
+              </Pressable>
+            </JournalHeader>
+            {profile ? <Text style={styles.description}>Welcome, {profile.firstName}</Text> : null}
+            <Text accessibilityRole="header" style={styles.title}>Discover recipes</Text>
+            {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Showing available recipes on this device.</Text> : null}
             {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
-            <ActionButton
-              accessibilityHint="Clears your saved sign-in session and returns to Login"
-              disabled={isSigningOut}
-              icon="log-out"
-              label={isSigningOut ? 'Signing out...' : 'Sign out'}
-              onPress={signOut}
-            />
-            <Text accessibilityRole="header" style={styles.sectionTitle}>Browse by category</Text>
             {categoriesError ? (
               <RequestFailure
                 message="Could not load recipe categories."
@@ -167,18 +165,20 @@ export function HomeScreen({ navigation }: Props) {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
+  offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 10, padding: spacing.medium, fontSize: type.caption },
+  accountButton: { minWidth: 48, minHeight: 48, justifyContent: 'center', alignItems: 'center' },
   screen: { flex: 1, backgroundColor: colors.paper },
-  list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section },
+  list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
-  title: { color: colors.ink, fontSize: type.title, fontWeight: '700' },
-  description: { color: colors.ink, fontSize: type.lead, lineHeight: 28 },
+  title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
+  description: { color: colors.muted, fontSize: type.caption, fontWeight: '600' },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700', marginTop: spacing.small },
   error: { color: colors.error, fontSize: type.body },
   separator: { height: spacing.medium },
   categoryLoading: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.small },
   categoryList: { gap: spacing.small, paddingRight: spacing.page },
   categoryChip: {
-    minHeight: 44,
+    minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: spacing.medium,
     borderRadius: 22,

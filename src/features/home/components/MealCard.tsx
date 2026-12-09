@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { createThemedStyles } from '../../../theme/AppTheme';
-import { spacing, type } from '../../../theme/tokens';
+import { editorial, spacing, type } from '../../../theme/tokens';
 import type { MealSummary } from '../../recipes/types';
 import type { ImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../../recipes/services/mealImageUrl';
@@ -9,55 +9,55 @@ import { FavouriteToggleButton } from '../../favourites/components/FavouriteTogg
 
 type MealCardProps = {
   meal: MealSummary;
+  featured?: boolean;
+  cookingNote?: string;
   imageQuality: ImageQuality;
   onPress: () => void;
 };
 
-export function MealCard({ meal, imageQuality, onPress }: MealCardProps) {
+export function MealCard({ meal, imageQuality, onPress, cookingNote, featured = false }: MealCardProps) {
   const styles = useStyles();
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, featured && styles.feature]}>
       <Pressable
         accessibilityHint="Opens recipe details"
-        accessibilityLabel={`Open ${meal.name}`}
+        accessibilityLabel={cookingNote ? `Open ${meal.name}. Your note: ${cookingNote}` : `Open ${meal.name}`}
         accessibilityRole="button"
         onPress={onPress}
-        style={({ pressed }) => [styles.main, pressed && styles.pressed]}>
+        style={({ pressed }) => [styles.main, featured && styles.featureMain, pressed && styles.pressed]}>
         <RecipeImage
           accessible={false}
           accessibilityLabel={`${meal.name} image`}
           uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
-          style={styles.image}
+          style={featured ? styles.cover : styles.image}
         />
         <View style={styles.details}>
-          <Text style={styles.name}>{meal.name}</Text>
           <Text style={styles.category}>{meal.category}</Text>
+          <Text style={[styles.name, featured && styles.featureName]}>{meal.name}</Text>
+          {cookingNote ? <Text numberOfLines={2} style={styles.note}>{cookingNote}</Text> : null}
         </View>
       </Pressable>
       <FavouriteToggleButton
         recipe={meal}
-        style={[styles.favouriteButton, styles.favouriteButtonAppearance]}
+        style={featured ? styles.coverHeart : styles.favouriteButton}
       />
     </View>
   );
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    overflow: 'hidden',
-    minHeight: 112,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.rule,
-  },
-  main: { flex: 1, flexDirection: 'row', minWidth: 0 },
-  pressed: { opacity: 0.85 },
-  image: { width: 112, minHeight: 112, backgroundColor: colors.rule },
-  details: { flex: 1, justifyContent: 'center', gap: spacing.small, padding: spacing.medium },
-  favouriteButton: { width: 48, minHeight: 48, alignSelf: 'stretch', justifyContent: 'center', alignItems: 'center', borderLeftWidth: 1, borderLeftColor: colors.rule },
-  favouriteButtonAppearance: { minWidth: 48, paddingHorizontal: 0, borderRadius: 0, borderWidth: 0, backgroundColor: 'transparent' },
-  name: { color: colors.ink, fontSize: type.body, fontWeight: '700' },
-  category: { color: colors.muted, fontSize: type.caption },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.rule, paddingBottom: spacing.medium },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.medium, minWidth: 0 },
+  details: { flexShrink: 1, gap: 4 },
+  image: { width: 88, height: 88, borderRadius: 12, backgroundColor: colors.wash },
+  note: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
+  category: { color: colors.muted, fontWeight: '600', fontSize: type.caption },
+  name: { color: colors.ink, fontFamily: editorial, fontSize: 22 },
+  favouriteButton: { borderWidth: 0, paddingHorizontal: 0, backgroundColor: 'transparent' },
+  feature: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', paddingBottom: spacing.medium },
+  featureMain: { flex: 0, flexDirection: 'column', alignItems: 'stretch' },
+  cover: { width: '100%', aspectRatio: 1.9, borderRadius: 16, backgroundColor: colors.wash },
+  featureName: { fontSize: 30 },
+  coverHeart: { position: 'absolute', top: spacing.small, right: spacing.small, borderRadius: 24, width: 48, height: 48, paddingHorizontal: 0, borderWidth: 0, backgroundColor: colors.surface },
+  pressed: { opacity: 0.8 },
 }));

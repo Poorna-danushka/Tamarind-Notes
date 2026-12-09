@@ -27,10 +27,13 @@ export function FavouriteToggleButton({ recipe, style, showLabel = false }: Favo
     if (ownerId === null) return;
     const remove = () => {
       void dispatch(persistFavouriteChange({ ownerId, recipe, operation: isFavourite ? 'remove' : 'save' }))
-        .unwrap()
-        .then(async () => {
-          if (isFavourite && savedFavourite?.photoUri) {
-            await deleteFavouritePhotoFromDocuments(savedFavourite.photoUri);
+        .then(async result => {
+          if (persistFavouriteChange.fulfilled.match(result) && isFavourite && savedFavourite?.photoUri) {
+            try {
+              await deleteFavouritePhotoFromDocuments(savedFavourite.photoUri);
+            } catch {
+              Alert.alert('Recipe removed', 'The saved recipe was removed, but its photo file could not be cleared from this device.');
+            }
           }
         });
     };
@@ -62,10 +65,9 @@ export function FavouriteToggleButton({ recipe, style, showLabel = false }: Favo
       {isPending ? <ActivityIndicator accessible={false} color={colors.accent} size="small" /> : (
         <Feather
           accessible={false}
-          name="heart"
+          name={isFavourite ? 'check' : 'heart'}
           size={22}
           color={isFavourite ? colors.accent : colors.muted}
-          fill={isFavourite ? colors.accent : 'transparent'}
         />
       )}
       {showLabel ? <Text style={styles.label}>{isFavourite ? 'Saved' : 'Save recipe'}</Text> : null}

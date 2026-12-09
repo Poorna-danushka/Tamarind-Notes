@@ -7,5 +7,6 @@ export type SignedInTabParamList = {
 
 export type SignedInStackParamList = {
   Tabs: NavigatorScreenParams<SignedInTabParamList> | undefined;
+  CookingJournal: { recipeId: string };
   RecipeDetails: { recipeId: string };
 };
