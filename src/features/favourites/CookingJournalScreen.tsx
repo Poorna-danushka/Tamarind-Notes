@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
@@ -56,6 +56,23 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
   const dispatch = useAppDispatch();
   const [noteDraft, setNoteDraft] = useState(savedNote);
   const [photoFeedback, setPhotoFeedback] = useState<PhotoFeedback | null>(null);
+  const noteStatus = pending ? 'Saving…' : noteDraft.trim() !== savedNote ? 'Unsaved changes' : savedNote ? 'Saved on this device' : '';
+  const lastNoteStatus = useRef(noteStatus);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && noteStatus && lastNoteStatus.current !== noteStatus) {
+      AccessibilityInfo.announceForAccessibility(noteStatus);
+    }
+    lastNoteStatus.current = noteStatus;
+  }, [noteStatus]);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && photoFeedback) AccessibilityInfo.announceForAccessibility(photoFeedback.message);
+  }, [photoFeedback]);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios' && writeError) AccessibilityInfo.announceForAccessibility(writeError);
+  }, [writeError]);
 
   return (
     <View style={styles.noteEditor}>
@@ -75,8 +92,10 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
         value={noteDraft}
       />
       <View style={styles.noteStatus}>
-        <Text accessibilityLiveRegion="polite" style={styles.noteCounter}>{pending ? 'Saving…' : noteDraft.trim() !== savedNote ? 'Unsaved changes' : savedNote ? 'Saved on this device' : ''}</Text>
-        <Text style={styles.noteCounter}>{noteDraft.length}/{NOTE_MAX_LENGTH}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.noteCounter}>{noteStatus}</Text>
+        <Text accessibilityLabel={`Note length ${noteDraft.length} of ${NOTE_MAX_LENGTH} characters`} style={styles.noteCounter}>
+          {noteDraft.length}/{NOTE_MAX_LENGTH}
+        </Text>
       </View>
       <View style={styles.actionFeedback}>
         <ActionButton
@@ -90,7 +109,7 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             }
           }}
         />
-        {writeError ? <Text accessibilityRole="alert" style={styles.refreshErrorText}>{writeError}</Text> : null}
+        {writeError ? <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.refreshErrorText}>{writeError}</Text> : null}
       </View>
       <Text accessibilityRole="header" style={styles.sectionTitle}>Kitchen photo</Text>
       {savedPhotoUri ? (
@@ -141,7 +160,11 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             }
           }}
         />
-        {photoFeedback?.action === 'gallery' ? <Text accessibilityLiveRegion="polite" style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text> : null}
+        {photoFeedback?.action === 'gallery' ? (
+          <Text accessibilityRole={photoFeedback.tone === 'error' ? 'alert' : undefined}
+            accessibilityLiveRegion={photoFeedback.tone === 'error' ? 'assertive' : 'polite'}
+            style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text>
+        ) : null}
       </View>
       <View style={styles.actionFeedback}>
         <ActionButton
@@ -179,7 +202,11 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
             }
           }}
         />
-        {photoFeedback?.action === 'camera' ? <Text accessibilityLiveRegion="polite" style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text> : null}
+        {photoFeedback?.action === 'camera' ? (
+          <Text accessibilityRole={photoFeedback.tone === 'error' ? 'alert' : undefined}
+            accessibilityLiveRegion={photoFeedback.tone === 'error' ? 'assertive' : 'polite'}
+            style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text>
+        ) : null}
       </View>
       {savedPhotoUri ? (
         <ActionButton
@@ -201,7 +228,11 @@ function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUr
           }}
         />
       ) : null}
-      {photoFeedback?.action === 'remove' ? <Text accessibilityLiveRegion="polite" style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text> : null}
+      {photoFeedback?.action === 'remove' ? (
+        <Text accessibilityRole={photoFeedback.tone === 'error' ? 'alert' : undefined}
+          accessibilityLiveRegion={photoFeedback.tone === 'error' ? 'assertive' : 'polite'}
+          style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text>
+      ) : null}
     </View>
   );
 }

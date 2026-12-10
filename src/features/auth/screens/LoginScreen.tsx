@@ -107,7 +107,7 @@ export function LoginScreen({ navigation, route }: Props) {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  demo: { minHeight: 44, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: spacing.small },
+  demo: { minHeight: 48, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: spacing.small },
   demoLabel: { color: colors.muted, fontSize: type.caption, textDecorationLine: 'underline' },
   notice: {
     color: colors.ink,
