@@ -23,10 +23,10 @@ export function ActionButton({ label, icon, disabled, onPress, accessibilityHint
   );
 }
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  button: { minHeight: 50, paddingVertical: spacing.small, paddingHorizontal: spacing.medium, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small },
+  button: { minHeight: 52, paddingVertical: spacing.small, paddingHorizontal: spacing.medium, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small },
   primary: { backgroundColor: colors.accent },
   secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.rule },
-  danger: { alignSelf: 'flex-start' },
+  danger: { alignSelf: 'flex-start', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.error },
   muted: { opacity: 0.65 },
   label: { fontSize: type.body, fontWeight: '600', flexShrink: 1 },
 }));

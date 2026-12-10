@@ -3,6 +3,7 @@
     "name": "Tamarind Notes",
     "slug": "tamarind-notes",
     "version": "0.1.0",
+    "icon": "./assets/app-icon.png",
     "platforms": [
       "ios",
       "android"
@@ -11,7 +12,11 @@
       "bundleIdentifier": "lk.tamarindnotes.s234095f"
     },
     "android": {
-      "package": "lk.tamarindnotes.s234095f"
+      "package": "lk.tamarindnotes.s234095f",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icon.png",
+        "backgroundColor": "#173E32"
+      }
     },
     "plugins": [
       "expo-secure-store",

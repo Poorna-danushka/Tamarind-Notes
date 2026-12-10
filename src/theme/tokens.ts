@@ -1,27 +1,29 @@
 import { Platform } from 'react-native';
 
-export const editorial = Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' });
-export const coverScrim = 'rgba(25, 19, 11, 0.54)';
-export const coverInk = '#FFFBEC';
+export const editorial = Platform.select({ ios: 'Avenir Next', android: 'sans-serif', default: 'sans-serif' });
+export const coverScrim = '#173E32';
+export const coverInk = '#F5F8EF';
 export const lightColors = {
-  paper: '#FAF7F0',
-  wash: '#F2E8D8',
-  ink: '#33251F',
-  accent: '#783B27',
-  rule: '#B99A83',
-  muted: '#75665E',
-  surface: '#FFFDF8',
-  error: '#A52A2A',
+  paper: '#F3F6F0',
+  wash: '#E4ECE1',
+  ink: '#19342B',
+  accent: '#176149',
+  rule: '#CCD8CD',
+  muted: '#62766A',
+  surface: '#FFFFFF',
+  error: '#A63838',
+  highlight: '#D9EF7A',
 };
 export const darkColors = {
-  paper: '#171411',
-  wash: '#342B25',
-  ink: '#F4EBDD',
-  accent: '#D89A75',
-  rule: '#665447',
-  muted: '#C0B1A3',
-  surface: '#26211D',
+  paper: '#101A16',
+  wash: '#1F3027',
+  ink: '#F0F5EC',
+  accent: '#9BD47B',
+  rule: '#3A5144',
+  muted: '#B2C2B5',
+  surface: '#18251E',
   error: '#FF9B91',
+  highlight: '#D9EF7A',
 };
 export const spacing = { small: 8, medium: 16, page: 24, section: 32 };
 export const type = { title: 38, lead: 19, body: 16, caption: 14 };

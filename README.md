@@ -40,7 +40,7 @@ On the same Wi-Fi, scan the QR with the iPhone Camera or the Android Expo Go sca
 | src/features/favourites | Owner-scoped metadata, writes, camera/gallery files and removal |
 | src/features/network | Reachability, reconnect handling and image quality |
 | src/components, src/theme | Controls, images, page identity, light/dark appearance |
-| __tests__, docs | Regression coverage and illustrated design review |
+| __tests__ | Automated regression coverage |
 
 ## Verification
 
@@ -51,6 +51,4 @@ npm test -- --runInBand
 npx expo export --platform all
 ```
 
-For the current flows, iPhone fix, original-recipe roadmap and device checks, see [Future development](FUTURE-DEVELOPMENT.md).
-
-See [the previous illustrated design review](docs/Design-Review.pdf) for the visual changes, rubric mapping and device acceptance checks. Before submission, add five real app screenshots, rewrite at least three key decisions in your own words, and complete AI_USAGE.md with a correction you personally reviewed. The design previews in the report use fixture data.
+Before submission, add five real screenshots from the running app, write at least three design or technical decisions in your own words, and complete AI_USAGE.md with a specific suggestion you changed, why you changed it, and how you verified the result. Finish the device checks in “Try the assignment flow” on both platforms. These checks are not replaced by the automated suite or Expo export.

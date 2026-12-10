@@ -108,11 +108,14 @@ export function HomeScreen({ navigation }: Props) {
             <JournalHeader>
               <Pressable accessibilityRole="button" accessibilityLabel="Sign out" disabled={isSigningOut}
                 accessibilityState={{ disabled: isSigningOut }} onPress={signOut} style={styles.accountButton}>
-                <Feather name="log-out" accessible={false} color={colors.muted} size={20} />
+                <View style={styles.avatar}><Text style={styles.avatarText}>{profile?.firstName?.slice(0, 1).toUpperCase() ?? '?'}</Text></View>
+                {profile ? <Text numberOfLines={1} style={styles.accountName}>{profile.firstName}</Text> : null}
+                <Feather name="log-out" accessible={false} color={colors.muted} size={17} />
               </Pressable>
             </JournalHeader>
             {profile ? <Text style={styles.description}>Welcome, {profile.firstName}</Text> : null}
             <Text accessibilityRole="header" style={styles.title}>Discover recipes</Text>
+            <Text style={styles.intro}>Find something lovely to cook, then save the small changes you want to remember.</Text>
             {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Showing available recipes on this device.</Text> : null}
             {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
@@ -166,11 +169,15 @@ export function HomeScreen({ navigation }: Props) {
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 10, padding: spacing.medium, fontSize: type.caption },
-  accountButton: { minWidth: 48, minHeight: 48, justifyContent: 'center', alignItems: 'center' },
+  accountButton: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small, paddingHorizontal: spacing.small, borderRadius: 18, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
+  avatar: { width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
+  avatarText: { color: colors.ink, fontSize: type.caption, fontWeight: '800' },
+  accountName: { maxWidth: 92, color: colors.ink, fontSize: type.caption, fontWeight: '700' },
   screen: { flex: 1, backgroundColor: colors.paper },
-  list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
+  list: { flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
-  title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
+  title: { color: colors.ink, fontSize: type.title, lineHeight: 46, fontFamily: editorial, fontWeight: '800', letterSpacing: -1.2 },
+  intro: { color: colors.muted, fontSize: type.body, lineHeight: 23, maxWidth: 520 },
   description: { color: colors.muted, fontSize: type.caption, fontWeight: '600' },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700', marginTop: spacing.small },
   error: { color: colors.error, fontSize: type.body },
@@ -181,14 +188,14 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
     minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: spacing.medium,
-    borderRadius: 22,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.rule,
     backgroundColor: colors.surface,
   },
-  selectedCategoryChip: { backgroundColor: colors.accent, borderColor: colors.accent },
+  selectedCategoryChip: { backgroundColor: colors.highlight, borderColor: colors.highlight },
   categoryLabel: { color: colors.ink, fontSize: type.caption, fontWeight: '600' },
-  selectedCategoryLabel: { color: colors.paper },
+  selectedCategoryLabel: { color: colors.ink },
   feedback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.medium, padding: spacing.section },
   requestFailure: { gap: spacing.small, paddingVertical: spacing.small },
   feedbackText: { color: colors.ink, fontSize: type.body },

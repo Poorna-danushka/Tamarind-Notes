@@ -242,7 +242,7 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   photoInfoText: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
   photoSuccessText: { color: colors.accent, fontSize: type.caption, lineHeight: 20 },
   actionFeedback: { gap: spacing.small },
-  noteEditor: { gap: spacing.medium, backgroundColor: colors.wash, borderRadius: 16, padding: spacing.medium },
+  noteEditor: { gap: spacing.medium, backgroundColor: colors.wash, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule, padding: spacing.medium },
   personalPhoto: { width: '100%', height: 220, borderRadius: 12, backgroundColor: colors.rule },
   noteStatus: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.small },
   noteCounter: { color: colors.muted, fontSize: type.caption, textAlign: 'right' },

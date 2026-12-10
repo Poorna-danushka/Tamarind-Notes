@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import type { ReactNode } from 'react';
-import { ImageBackground, Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppearanceSwitch } from '../../../components/AppearanceSwitch';
@@ -34,18 +34,22 @@ export function AccountPage({ register = false, onChangePage, children }: Props)
       <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}>
         <View style={styles.page}>
-          <ImageBackground source={require('../../../../assets/journal-cover.jpg')} resizeMode="cover">
-            <View style={[styles.hero, compact && styles.compactHero, register && styles.shortHero]}>
-              <View style={styles.tools}>
-                {register ? (
-                  <Pressable onPress={onChangePage} accessibilityRole="button" accessibilityLabel="Back to sign in"
-                    style={styles.round}><Feather name="arrow-left" size={20} color={colors.ink} /></Pressable>
-                ) : null}
-                <View style={styles.theme}><AppearanceSwitch /></View>
-              </View>
-              <Text style={[styles.brand, (register || compact) && styles.smallBrand]}>Tamarind Notes</Text>
+          <View style={[styles.hero, compact && styles.compactHero, register && styles.shortHero]}>
+            <View accessible={false} style={styles.decorOne} />
+            <View accessible={false} style={styles.decorTwo} />
+            <View style={styles.tools}>
+              {register ? (
+                <Pressable onPress={onChangePage} accessibilityRole="button" accessibilityLabel="Back to sign in"
+                  style={styles.round}><Feather name="arrow-left" size={20} color={coverInk} /></Pressable>
+              ) : <View style={styles.brandMark}><Feather accessible={false} name="book-open" size={19} color={colors.ink} /></View>}
+              <View style={styles.theme}><AppearanceSwitch /></View>
             </View>
-          </ImageBackground>
+            <View style={styles.heroCopy}>
+              <Text style={styles.eyebrow}>YOUR PERSONAL RECIPE STUDIO</Text>
+              <Text style={[styles.brand, (register || compact) && styles.smallBrand]}>Tamarind Notes</Text>
+              {!compact && !register ? <Text style={styles.heroSubtitle}>Cook, keep notes, make it yours.</Text> : null}
+            </View>
+          </View>
           <View style={styles.sheet}>
             <View style={styles.titleBlock}>
               <Text accessibilityRole="header" style={styles.heading}>{register ? 'Create an account' : 'Welcome back'}</Text>
@@ -73,21 +77,27 @@ export function AccountPage({ register = false, onChangePage, children }: Props)
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { flexGrow: 1 },
-  page: { width: '100%', maxWidth: 620, alignSelf: 'center', flexGrow: 1 },
-  hero: { minHeight: 212, padding: spacing.page, paddingTop: 12, paddingBottom: 44,
-    backgroundColor: coverScrim, justifyContent: 'space-between', gap: spacing.medium },
-  shortHero: { minHeight: 150, paddingBottom: 38 },
-  compactHero: { minHeight: 128, paddingBottom: 34, gap: spacing.small },
-  tools: { flexDirection: 'row', alignItems: 'center' },
-  round: { backgroundColor: colors.paper, width: 48, height: 48, borderRadius: 24,
+  page: { width: '100%', maxWidth: 620, alignSelf: 'center', flexGrow: 1, padding: spacing.medium },
+  hero: { position: 'relative', overflow: 'hidden', minHeight: 230, padding: spacing.page,
+    borderRadius: 28, backgroundColor: coverScrim, justifyContent: 'space-between', gap: spacing.medium },
+  shortHero: { minHeight: 176 },
+  compactHero: { minHeight: 152, gap: spacing.small },
+  decorOne: { position: 'absolute', width: 180, height: 180, borderRadius: 90, right: -54, top: -72, backgroundColor: 'rgba(217,239,122,0.13)' },
+  decorTwo: { position: 'absolute', width: 90, height: 90, borderRadius: 45, right: 42, bottom: -54, backgroundColor: 'rgba(217,239,122,0.10)' },
+  tools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brandMark: { backgroundColor: colors.highlight, width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  round: { backgroundColor: 'rgba(255,255,255,0.12)', width: 48, height: 48, borderRadius: 16,
     alignItems: 'center', justifyContent: 'center' },
-  theme: { marginLeft: 'auto', backgroundColor: colors.paper, borderRadius: 24 },
-  brand: { color: coverInk, fontSize: 46, fontFamily: editorial, letterSpacing: -1.4 },
+  theme: { backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 16 },
+  heroCopy: { gap: spacing.small },
+  eyebrow: { color: colors.highlight, fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
+  brand: { color: coverInk, fontSize: 40, fontFamily: editorial, letterSpacing: -1.2 },
   smallBrand: { fontSize: 30, letterSpacing: -0.6 },
-  sheet: { flexGrow: 1, marginTop: -24, borderTopLeftRadius: 26, borderTopRightRadius: 26,
-    backgroundColor: colors.paper, padding: spacing.page, gap: spacing.medium },
-  titleBlock: { gap: 5, paddingBottom: 4 },
-  heading: { color: colors.ink, fontSize: 32, fontFamily: editorial },
+  heroSubtitle: { color: '#D5E2D7', fontSize: type.body },
+  sheet: { flexGrow: 1, marginTop: spacing.medium, borderRadius: 24,
+    backgroundColor: colors.surface, padding: spacing.page, gap: spacing.medium, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
+  titleBlock: { gap: spacing.small, paddingBottom: 4 },
+  heading: { color: colors.ink, fontSize: 30, lineHeight: 38, fontFamily: editorial },
   subtitle: { color: colors.muted, fontSize: type.body, lineHeight: 23 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap',
     gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },

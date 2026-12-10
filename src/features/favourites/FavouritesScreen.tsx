@@ -2,6 +2,7 @@ import { JournalHeader } from '../../components/JournalHeader';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, FlatList, Image, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
@@ -48,6 +49,7 @@ export function FavouritesScreen({ navigation }: Props) {
     </View>
   ) : (
     <View style={styles.emptyState}>
+      <View style={styles.emptyMark}><Feather accessible={false} name="bookmark" size={23} color={colors.accent} /></View>
       <Text accessibilityRole="header" style={styles.emptyTitle}>No favourites yet</Text>
       <Text style={styles.emptyDescription}>Browse recipes and tap the heart to save one here.</Text>
       <ActionButton
@@ -72,8 +74,16 @@ export function FavouritesScreen({ navigation }: Props) {
         ListHeaderComponent={(
           <View style={styles.header}>
             <JournalHeader />
-            <Text accessibilityRole="header" style={styles.title}>My cookbook</Text>
-            <Text style={styles.description}>{hydrationStatus === 'ready' ? `${favourites.length} saved ${favourites.length === 1 ? 'recipe' : 'recipes'}` : 'Saved recipes'}</Text>
+            <View style={styles.headingRow}>
+              <View style={styles.headingCopy}>
+                <Text style={styles.kicker}>YOUR COLLECTION</Text>
+                <Text accessibilityRole="header" style={styles.title}>My cookbook</Text>
+              </View>
+              <View style={styles.countPill}>
+                <Text style={styles.count}>{hydrationStatus === 'ready' ? favourites.length : '—'}</Text>
+                <Text style={styles.countLabel}>saved</Text>
+              </View>
+            </View>
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.writeError}>{favouriteWriteError}</Text> : null}
           </View>
         )}
@@ -111,18 +121,25 @@ function Separator() {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  entry: { gap: spacing.small },
+  entry: { gap: spacing.medium, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule, borderRadius: 24, padding: spacing.medium },
   journalPreview: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
   journalContent: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.small },
   notePreview: { flex: 1, minWidth: 0, color: colors.muted, fontSize: type.caption, lineHeight: 20 },
-  personalPhoto: { width: 60, height: 60, borderRadius: 10, backgroundColor: colors.wash },
+  personalPhoto: { width: 66, height: 66, borderRadius: 17, backgroundColor: colors.wash },
   screen: { flex: 1, backgroundColor: colors.paper },
-  list: { flexGrow: 1, padding: spacing.page, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
+  list: { flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
-  title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
+  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.medium },
+  headingCopy: { flex: 1, gap: 4 },
+  kicker: { color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1.3 },
+  title: { color: colors.ink, fontSize: 32, fontWeight: '800', letterSpacing: -0.8, fontFamily: editorial },
   description: { color: colors.muted, fontSize: type.body },
+  countPill: { minWidth: 68, minHeight: 68, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
+  count: { color: colors.ink, fontSize: 24, fontWeight: '800' },
+  countLabel: { color: colors.ink, fontSize: 11, fontWeight: '700' },
   separator: { height: spacing.medium },
-  emptyState: { backgroundColor: colors.wash, borderRadius: 16, paddingHorizontal: spacing.page, alignItems: 'center', justifyContent: 'center', gap: spacing.medium, paddingVertical: spacing.section },
+  emptyState: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule, borderRadius: 24, paddingHorizontal: spacing.page, alignItems: 'center', justifyContent: 'center', gap: spacing.medium, paddingVertical: spacing.section },
+  emptyMark: { width: 64, height: 64, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
   emptyTitle: { color: colors.ink, fontSize: type.lead, fontWeight: '700', textAlign: 'center' },
   emptyDescription: { color: colors.muted, fontSize: type.body, lineHeight: 24, textAlign: 'center' },
   writeError: { color: colors.error, fontSize: type.body },
