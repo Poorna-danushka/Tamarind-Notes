@@ -21,8 +21,6 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
   const [failedImage, setFailedImage] = useState<{ uri: string; connectionRevision: number } | null>(null);
 
   useEffect(() => {
-    if (canFetchRemote) return;
-
     let active = true;
     const readCachedVariant = async () => {
       for (const candidate of recipeImageCacheCandidates(uri)) {
@@ -43,7 +41,7 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
     return () => {
       active = false;
     };
-  }, [canFetchRemote, uri]);
+  }, [uri]);
 
   const cachedImage = offlineCache?.uri === uri ? offlineCache.image : null;
   const imageMode = recipeImageMode(canFetchRemote, cachedImage !== null);
@@ -57,6 +55,9 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
   }
 
   if (failedImage?.uri === uri && failedImage.connectionRevision === connectionRevision) {
+    if (cachedImage) {
+      return <Image accessible={accessible} accessibilityLabel={accessibilityLabel} contentFit="cover" source={cachedImage} style={style} />;
+    }
     return <Placeholder accessible={accessible} label={accessibilityLabel} style={style} />;
   }
 
@@ -68,8 +69,11 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
       contentFit="cover"
       onError={() => setFailedImage({ uri, connectionRevision })}
       onLoad={() => setFailedImage(current => current?.uri === uri ? null : current)}
+      placeholder={cachedImage ?? undefined}
+      placeholderContentFit="cover"
       source={{ uri, cacheKey: uri }}
       style={style}
+      transition={180}
     />
   );
 }
