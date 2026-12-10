@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
 import { FormField, type FormFieldInput } from '../../../components/FormField';
 import { AccountPage } from '../components/AccountPage';
 import type { AuthStackParamList } from '../../../navigation/types';
-import { createThemedStyles } from '../../../theme/AppTheme';
+import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
 import { spacing, type } from '../../../theme/tokens';
 import { AuthServiceError } from '../services/authService';
 import { SecureSessionError, signInAndStoreSession } from '../services/authSessionService';
@@ -16,6 +17,7 @@ import { sessionRestored } from '../authSlice';
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation, route }: Props) {
+  const { colors } = useAppTheme();
   const styles = useStyles();
   const passwordRef = useRef<FormFieldInput>(null);
   const dispatch = useAppDispatch();
@@ -94,21 +96,30 @@ export function LoginScreen({ navigation, route }: Props) {
         label={isSubmitting ? 'Signing in…' : 'Sign in'}
         onPress={signIn}
       />
-      <Pressable accessibilityRole="button" disabled={isSubmitting} style={styles.demo}
+      <Pressable accessibilityRole="button" accessibilityLabel="Fill demo sign-in details"
+        accessibilityHint="Fills the username and password fields with the demo account" disabled={isSubmitting} style={styles.demo}
         onPress={() => {
           setValues({ username: 'emilys', password: 'emilyspass' });
           setErrors({});
           setAuthError(undefined);
         }}>
-        <Text style={styles.demoLabel}>Use demo credentials</Text>
+        <View style={styles.demoIcon}><Feather accessible={false} name="key" size={17} color={colors.accent} /></View>
+        <View style={styles.demoCopy}>
+          <Text style={styles.demoLabel}>Try the demo account</Text>
+          <Text style={styles.demoCaption}>Fill in sample sign-in details</Text>
+        </View>
+        <Feather accessible={false} name="arrow-right" size={17} color={colors.accent} />
       </Pressable>
     </AccountPage>
   );
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  demo: { minHeight: 48, justifyContent: 'center', alignSelf: 'center', paddingHorizontal: spacing.small },
-  demoLabel: { color: colors.muted, fontSize: type.caption, textDecorationLine: 'underline' },
+  demo: { minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: spacing.small, padding: spacing.small, paddingHorizontal: spacing.medium, borderRadius: 17, backgroundColor: colors.wash },
+  demoIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
+  demoCopy: { flex: 1, gap: 2 },
+  demoLabel: { color: colors.ink, fontSize: type.caption, fontWeight: '700' },
+  demoCaption: { color: colors.muted, fontSize: 12 },
   notice: {
     color: colors.ink,
     backgroundColor: colors.surface,

@@ -62,12 +62,12 @@ export function FormField({ inputRef, label, error, placeholder, ...inputProps }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   container: { width: '100%', gap: spacing.small },
-  label: { color: colors.ink, fontSize: type.body, fontWeight: '600' },
+  label: { color: colors.ink, fontSize: type.caption, fontWeight: '700' },
   input: {
-    minHeight: 48,
+    minHeight: 54,
     borderWidth: 1,
     borderColor: colors.rule,
-    borderRadius: 12,
+    borderRadius: 15,
     paddingHorizontal: spacing.medium,
     color: colors.ink,
     fontSize: type.body,
