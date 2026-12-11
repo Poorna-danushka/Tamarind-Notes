@@ -28,6 +28,12 @@ jest.mock('../src/features/recipes/services/recipesApi', () => {
     { id: '100', name: 'Chicken curry', category: 'Chicken', thumbnailUrl: 'https://example.com/100.jpg' },
     { id: '101', name: 'Chicken biryani', category: 'Chicken', thumbnailUrl: 'https://example.com/101.jpg' },
     { id: '102', name: 'Chicken roast', category: 'Chicken', thumbnailUrl: 'https://example.com/102.jpg' },
+    ...Array.from({ length: 30 }, (_, index) => ({
+      id: String(103 + index),
+      name: `Chicken recipe ${index + 1}`,
+      category: 'Chicken',
+      thumbnailUrl: `https://example.com/${103 + index}.jpg`,
+    })),
   ];
   const desserts = [
     { id: '200', name: 'Watalappan', category: 'Dessert', thumbnailUrl: 'https://example.com/200.jpg' },
@@ -96,6 +102,15 @@ test('saving a Home row keeps that row attached to its recipe ID', async () => {
   expect(navigation.navigate).toHaveBeenCalledWith('RecipeDetails', { recipeId: '101' });
   expect(screen.getByRole('button', { name: 'Open Chicken curry' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Open Chicken roast' })).toBeTruthy();
+});
+
+test('keeps a long Home list virtualized to its initial render batch', async () => {
+  const store = createTestStore();
+  await renderScreen(store, <HomeScreen navigation={{ navigate: jest.fn() } as never} route={{ key: 'home', name: 'Home' } as never} />);
+
+  expect(screen.getByRole('button', { name: 'Open Chicken recipe 3' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Open Chicken recipe 4' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Open Chicken recipe 30' })).toBeNull();
 });
 
 test('Favourites keeps the remaining recipe and opens each row by its ID after one is removed', async () => {
