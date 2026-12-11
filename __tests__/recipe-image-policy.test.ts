@@ -15,12 +15,14 @@ describe('canFetchRecipeImage', () => {
 
 describe('recipeImageCacheCandidates', () => {
   it('checks the selected thumbnail size, alternate sizes and original URL', () => {
-    expect(recipeImageCacheCandidates('https://images.example/dish.jpg/medium?key=1')).toEqual([
-      'https://images.example/dish.jpg/medium?key=1',
-      'https://images.example/dish.jpg/small?key=1',
-      'https://images.example/dish.jpg/large?key=1',
-      'https://images.example/dish.jpg?key=1',
+    expect(recipeImageCacheCandidates('https://www.themealdb.com/images/media/meals/dish.jpg/medium?key=1')).toEqual([
+      'https://www.themealdb.com/images/media/meals/dish.jpg/medium?key=1',
+      'https://www.themealdb.com/images/media/meals/dish.jpg/small?key=1',
+      'https://www.themealdb.com/images/media/meals/dish.jpg/large?key=1',
+      'https://www.themealdb.com/images/media/meals/dish.jpg?key=1',
     ]);
+    expect(recipeImageCacheCandidates('https://images.example/dish.jpg/medium?key=1'))
+      .toEqual(['https://images.example/dish.jpg/medium?key=1']);
   });
 
   it('leaves non-variant sources unchanged', () => {

@@ -8,6 +8,8 @@ export function recipeImageCacheCandidates(uri: string): string[] {
   const suffixStart = uri.search(/[?#]/);
   const path = suffixStart < 0 ? uri : uri.slice(0, suffixStart);
   const suffix = suffixStart < 0 ? '' : uri.slice(suffixStart);
+  if (!/^https?:\/\/(?:www\.)?themealdb\.com\/images\/media\/meals\//i.test(path)) return [uri];
+
   const basePath = path.replace(/\/(?:small|medium|large)$/i, '');
   if (basePath === path) return [uri];
 

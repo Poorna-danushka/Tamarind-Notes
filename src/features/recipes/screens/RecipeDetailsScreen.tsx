@@ -66,6 +66,7 @@ export function RecipeDetailsScreen({ navigation, route }: Props) {
       cover={(
         <RecipeImage
           accessibilityLabel={`${meal.name} recipe`}
+          localImageKey={meal.localImageKey}
           uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
           style={styles.image}
         />

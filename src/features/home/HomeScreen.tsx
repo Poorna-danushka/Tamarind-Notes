@@ -9,7 +9,7 @@ import { clearAuthTokens } from '../auth/services/secureTokenStorage';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
 import { editorial, spacing, type } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
-import { useGetMealCategoriesQuery, useGetMealsByCategoryQuery } from '../recipes/services/recipesApi';
+import { SRI_LANKAN_AREA, useGetMealCategoriesQuery, useGetMealsByFilterQuery } from '../recipes/services/recipesApi';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -19,7 +19,7 @@ import { useReconnectRefresh } from '../network/useReconnectRefresh';
 import { isSnapshotStale, MEAL_LIST_MAX_AGE_MS } from '../recipes/services/recipeCachePolicy';
 import { deriveImageQuality } from '../network/networkQualityPolicy';
 
-const DEFAULT_CATEGORY = 'Chicken';
+const DEFAULT_FILTER = SRI_LANKAN_AREA;
 
 type Props = CompositeScreenProps<
   BottomTabScreenProps<SignedInTabParamList, 'Home'>,
@@ -33,7 +33,7 @@ export function HomeScreen({ navigation }: Props) {
   const offline = useAppSelector(state => state.network.isConnected === false || state.network.isInternetReachable === false);
   const profile = useAppSelector(state => state.auth.profile);
   const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
-  const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
+  const [selectedFilter, setSelectedFilter] = useState(DEFAULT_FILTER);
   const {
     currentData: categories,
     error: categoriesError,
@@ -47,7 +47,7 @@ export function HomeScreen({ navigation }: Props) {
     isFetching: isFetchingMeals,
     isSuccess: mealsRequestSucceeded,
     refetch: refetchMeals,
-  } = useGetMealsByCategoryQuery(selectedCategory);
+  } = useGetMealsByFilterQuery(selectedFilter);
   const recipeFreshness = useAppSelector(state => state.recipeCache);
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
   useReconnectRefresh([
@@ -58,8 +58,8 @@ export function HomeScreen({ navigation }: Props) {
       refetch: () => { void refetchCategories(); },
     },
     {
-      key: `meal-list:${selectedCategory}`,
-      isStale: isSnapshotStale(recipeFreshness.listFetchedAt[selectedCategory], MEAL_LIST_MAX_AGE_MS),
+      key: `meal-list:${selectedFilter}`,
+      isStale: isSnapshotStale(recipeFreshness.listFetchedAt[selectedFilter], MEAL_LIST_MAX_AGE_MS),
       isFetching: isFetchingMeals,
       refetch: () => { void refetchMeals(); },
     },
@@ -82,11 +82,11 @@ export function HomeScreen({ navigation }: Props) {
   const emptyComponent = isFetchingMeals && !meals ? (
     <View accessibilityLiveRegion="polite" style={styles.feedback}>
       <ActivityIndicator color={colors.accent} />
-      <Text style={styles.feedbackText}>Loading {selectedCategory} recipes...</Text>
+      <Text style={styles.feedbackText}>Loading {selectedFilter} recipes...</Text>
     </View>
   ) : mealsRequestSucceeded ? (
     <Text accessibilityLiveRegion="polite" style={styles.emptyMessage}>
-      No recipes found in {selectedCategory}. Choose another category to browse.
+      No recipes found for {selectedFilter}. Choose another filter to browse.
     </Text>
   ) : undefined;
 
@@ -122,7 +122,7 @@ export function HomeScreen({ navigation }: Props) {
             {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
             <View style={styles.sectionHeading}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Browse by cuisine</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Explore cuisines and categories</Text>
             </View>
             {categoriesError ? (
               <RequestFailure
@@ -139,17 +139,17 @@ export function HomeScreen({ navigation }: Props) {
             ) : categories ? (
               <FlatList
                 horizontal
-                data={categories}
+                data={[SRI_LANKAN_AREA, ...categories.filter(category => category !== SRI_LANKAN_AREA)]}
                 keyExtractor={category => category}
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.categoryList}
                 renderItem={({ item: category }) => (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityState={{ selected: category === selectedCategory }}
-                    onPress={() => setSelectedCategory(category)}
-                    style={[styles.categoryChip, category === selectedCategory && styles.selectedCategoryChip]}>
-                    <Text style={[styles.categoryLabel, category === selectedCategory && styles.selectedCategoryLabel]}>
+                    accessibilityState={{ selected: category === selectedFilter }}
+                    onPress={() => setSelectedFilter(category)}
+                    style={[styles.categoryChip, category === selectedFilter && styles.selectedCategoryChip]}>
+                    <Text style={[styles.categoryLabel, category === selectedFilter && styles.selectedCategoryLabel]}>
                       {category}
                     </Text>
                   </Pressable>
@@ -158,12 +158,12 @@ export function HomeScreen({ navigation }: Props) {
             ) : null}
             {mealsError ? (
               <RequestFailure
-                message={`Could not load ${selectedCategory} recipes.`}
+                message={`Could not load ${selectedFilter} recipes.`}
                 isRetrying={isFetchingMeals}
                 onRetry={() => { void refetchMeals(); }}
               />
             ) : null}
-            <Text accessibilityRole="header" style={styles.resultsTitle}>{selectedCategory} recipes</Text>
+            <Text accessibilityRole="header" style={styles.resultsTitle}>{selectedFilter} recipes</Text>
           </View>
         )}
         ListEmptyComponent={emptyComponent}

@@ -47,7 +47,7 @@ recipeSnapshotListener.startListening({
 });
 
 recipeSnapshotListener.startListening({
-  matcher: recipesApi.endpoints.getMealsByCategory.matchFulfilled,
+  matcher: recipesApi.endpoints.getMealsByFilter.matchFulfilled,
   effect: async (action, listenerApi) => {
     const fetchedAt = Date.now();
     const category = action.meta.arg.originalArgs;

@@ -54,8 +54,10 @@ export function RegisterScreen({ navigation }: Props) {
     setIsSubmitting(true);
     setSubmissionError(undefined);
     try {
-      await createAccount(values);
-      navigation.navigate('Login', { notice: 'Your account has been created. Sign in to continue.' });
+      const result = await createAccount(values);
+      navigation.navigate('Login', { notice: result === 'simulated'
+        ? 'Demo sign-up succeeded, but the sample service does not save accounts. Sign in with a supported demo account.'
+        : 'Your account has been created. Sign in to continue.' });
     } catch (error) {
       if (error instanceof RegistrationServiceError && error.code === 'unavailable') {
         setSubmissionError('Account creation is currently unavailable. Please try again later.');

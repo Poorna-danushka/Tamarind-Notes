@@ -5,27 +5,32 @@ import { createThemedStyles } from '../theme/AppTheme';
 import { type as typography } from '../theme/tokens';
 import { useAppSelector } from '../state/hooks';
 import { canFetchRecipeImage, recipeImageCacheCandidates, recipeImageMode } from '../features/recipes/services/recipeImagePolicy';
+import type { SriLankanRecipeImageKey } from '../features/recipes/types';
 
 type RecipeImageProps = {
   uri: string;
   style: StyleProp<ImageStyle>;
   accessibilityLabel: string;
   accessible?: boolean;
+  localImageKey?: SriLankanRecipeImageKey;
 };
 
-export function RecipeImage({ uri, style, accessibilityLabel, accessible = true }: RecipeImageProps) {
+export function RecipeImage({ uri, style, accessibilityLabel, accessible = true, localImageKey }: RecipeImageProps) {
   const canFetchRemote = useAppSelector(state =>
     canFetchRecipeImage(state.network.isConnected, state.network.isInternetReachable));
   const connectionRevision = useAppSelector(state => state.network.connectionRevision);
   const activeRequest = useRef({ uri, connectionRevision });
   const [offlineCache, setOfflineCache] = useState<{ uri: string; image: ImageRef | null } | null>(null);
   const [failedImage, setFailedImage] = useState<{ uri: string; connectionRevision: number } | null>(null);
+  const [failedLocalImageKey, setFailedLocalImageKey] = useState<SriLankanRecipeImageKey>();
+  const localImage = localImageKey ? sriLankanImages[localImageKey] : undefined;
 
   useLayoutEffect(() => {
     activeRequest.current = { uri, connectionRevision };
   }, [uri, connectionRevision]);
 
   useEffect(() => {
+    if (localImage && failedLocalImageKey !== localImageKey) return;
     let active = true;
     const readCachedVariant = async () => {
       for (const candidate of recipeImageCacheCandidates(uri)) {
@@ -46,7 +51,21 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
     return () => {
       active = false;
     };
-  }, [uri]);
+  }, [uri, localImage, localImageKey, failedLocalImageKey]);
+
+  if (localImage && failedLocalImageKey !== localImageKey) {
+    return (
+      <Image
+        accessible={accessible}
+        accessibilityLabel={accessibilityLabel}
+        contentFit="cover"
+        onError={() => setFailedLocalImageKey(localImageKey)}
+        source={localImage}
+        style={style}
+        transition={180}
+      />
+    );
+  }
 
   const cachedImage = offlineCache?.uri === uri ? offlineCache.image : null;
   const imageMode = recipeImageMode(canFetchRemote, cachedImage !== null);
@@ -90,6 +109,14 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
     />
   );
 }
+
+const sriLankanImages: Record<SriLankanRecipeImageKey, number> = {
+  kottuRoti: require('../../assets/recipes/sri-lankan-kottu.jpg'),
+  parippu: require('../../assets/recipes/sri-lankan-parippu.jpg'),
+  kiribath: require('../../assets/recipes/sri-lankan-kiribath.jpg'),
+  hoppers: require('../../assets/recipes/sri-lankan-hoppers.jpg'),
+  watalappam: require('../../assets/recipes/sri-lankan-watalappam.jpg'),
+};
 
 function Placeholder({ accessible, label, style }: { accessible: boolean; label: string; style: StyleProp<ImageStyle> }) {
   const styles = useStyles();

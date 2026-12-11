@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { FavouriteMeal } from '../../recipes/types';
+import { refreshSriLankanRecipeImage } from '../../recipes/data/sriLankanRecipes';
 
 const STORAGE_PREFIX = '@tamarind-notes/favourites/v1/';
 const SCHEMA_VERSION = 1;
@@ -26,6 +27,7 @@ function isFavouriteMeal(value: unknown): value is FavouriteMeal {
     && typeof value.id === 'string'
     && typeof value.name === 'string'
     && typeof value.thumbnailUrl === 'string'
+    && (value.localImageKey === undefined || typeof value.localImageKey === 'string')
     && typeof value.category === 'string'
     && (value.note === undefined || typeof value.note === 'string')
     && (value.photoUri === undefined || typeof value.photoUri === 'string');
@@ -58,7 +60,7 @@ export async function loadFavouriteRecipes(ownerId: number): Promise<FavouriteMe
     if (seenIds.has(recipe.id)) return false;
     seenIds.add(recipe.id);
     return true;
-  });
+  }).map(refreshSriLankanRecipeImage);
 }
 
 export async function saveFavouriteRecipes(ownerId: number, recipes: FavouriteMeal[]): Promise<void> {

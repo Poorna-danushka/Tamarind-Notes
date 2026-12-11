@@ -40,11 +40,12 @@ jest.mock('../src/features/recipes/services/recipesApi', () => {
     { id: '201', name: 'Milk toffee', category: 'Dessert', thumbnailUrl: 'https://example.com/201.jpg' },
   ];
   return {
+    SRI_LANKAN_AREA: 'Sri Lankan',
     useGetMealCategoriesQuery: () => ({
       currentData: ['Chicken', 'Dessert'], error: undefined, isFetching: false,
       fulfilledTimeStamp: Date.now(), refetch: () => Promise.resolve(),
     }),
-    useGetMealsByCategoryQuery: (category: string) => ({
+    useGetMealsByFilterQuery: (category: string) => ({
       currentData: category === 'Dessert' ? desserts : chicken,
       error: undefined, isFetching: false, isSuccess: true, refetch: () => Promise.resolve(),
     }),

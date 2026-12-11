@@ -33,6 +33,7 @@ function isMealSummary(value: unknown): value is MealSummary {
     && isText(value.id)
     && isText(value.name)
     && isText(value.thumbnailUrl)
+    && (value.localImageKey === undefined || isText(value.localImageKey))
     && isText(value.category);
 }
 
@@ -41,6 +42,7 @@ function isMealDetails(value: unknown): value is MealDetails {
     && isText(value.id)
     && isText(value.name)
     && isText(value.thumbnailUrl)
+    && (value.localImageKey === undefined || isText(value.localImageKey))
     && isText(value.category)
     && isText(value.instructions)
     && Array.isArray(value.ingredients)

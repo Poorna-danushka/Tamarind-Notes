@@ -18,6 +18,7 @@ import { NetworkStatusObserver } from './src/features/network/NetworkStatusObser
 import { recipesApi } from './src/features/recipes/services/recipesApi';
 import { recipeDetailsSnapshotsRestored, recipeListSnapshotsRestored } from './src/features/recipes/recipeCacheSlice';
 import { loadRecipeSnapshots } from './src/features/recipes/services/recipeSnapshotStorage';
+import { refreshSriLankanRecipeImage } from './src/features/recipes/data/sriLankanRecipes';
 
 export default function App() {
   return (
@@ -57,16 +58,16 @@ function SessionGate() {
         if (!active) return;
         if (snapshots.lists.length > 0) {
           dispatch(recipesApi.util.upsertQueryEntries(snapshots.lists.map(snapshot => ({
-            endpointName: 'getMealsByCategory',
+            endpointName: 'getMealsByFilter',
             arg: snapshot.category,
-            value: snapshot.data,
+            value: snapshot.data.map(refreshSriLankanRecipeImage),
           }))));
         }
         if (snapshots.details.length > 0) {
           dispatch(recipesApi.util.upsertQueryEntries(snapshots.details.map(snapshot => ({
             endpointName: 'getMealDetails',
             arg: snapshot.recipeId,
-            value: snapshot.data,
+            value: snapshot.data ? refreshSriLankanRecipeImage(snapshot.data) : null,
           }))));
         }
         dispatch(recipeListSnapshotsRestored(snapshots.lists.map(({ category, fetchedAt }) => ({

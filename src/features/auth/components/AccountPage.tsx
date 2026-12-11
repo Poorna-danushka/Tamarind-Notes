@@ -60,7 +60,7 @@ export function AccountPage({ register = false, onChangePage, children }: Props)
             <View style={styles.titleBlock}>
               <Text accessibilityRole="header" style={styles.heading}>{register ? 'Create an account' : 'Welcome back'}</Text>
               <Text style={styles.subtitle}>{register
-                ? 'Create an account to keep your favourite recipes and cooking notes together.'
+                ? 'Try the demo sign-up flow. The sample service does not save new accounts.'
                 : 'Sign in to your personal cookbook.'}</Text>
             </View>
             {children}

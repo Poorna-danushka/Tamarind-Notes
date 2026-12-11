@@ -1,4 +1,4 @@
-import { getAuthApiEndpoint, getAuthRegisterPath } from '../../../config/apiConfig';
+import { AUTH_API_BASE_URL, getAuthApiEndpoint, getAuthRegisterPath } from '../../../config/apiConfig';
 import type { RegistrationValues } from '../validation/registration';
 
 const REQUEST_TIMEOUT_MS = 10_000;
@@ -12,7 +12,9 @@ export class RegistrationServiceError extends Error {
   }
 }
 
-export async function createAccount(values: RegistrationValues): Promise<void> {
+export type RegistrationResult = 'created' | 'simulated';
+
+export async function createAccount(values: RegistrationValues): Promise<RegistrationResult> {
   const registerPath = getAuthRegisterPath();
   if (!registerPath || !/^\/[a-zA-Z0-9/_-]+$/.test(registerPath)) {
     throw new RegistrationServiceError('unavailable');
@@ -45,4 +47,8 @@ export async function createAccount(values: RegistrationValues): Promise<void> {
   }
 
   if (!response.ok) throw new RegistrationServiceError('service');
+
+  return AUTH_API_BASE_URL === 'https://dummyjson.com' && registerPath === '/users/add'
+    ? 'simulated'
+    : 'created';
 }

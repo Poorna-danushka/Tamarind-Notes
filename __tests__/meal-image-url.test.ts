@@ -11,9 +11,9 @@ describe('mealImageVariantUrl', () => {
       .toBe('https://www.themealdb.com/images/media/meals/llcbn01574260722.jpg/large');
   });
 
-  it('replaces an existing size and keeps URL query parameters intact', () => {
+  it('leaves non-TheMealDB photo URLs unchanged', () => {
     expect(mealImageVariantUrl('https://example.com/meal.jpg/large?token=123', 'small'))
-      .toBe('https://example.com/meal.jpg/small?token=123');
+      .toBe('https://example.com/meal.jpg/large?token=123');
   });
 
   it('leaves local image sources unchanged', () => {

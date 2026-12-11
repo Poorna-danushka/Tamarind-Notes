@@ -25,14 +25,15 @@ jest.mock('../src/components/RecipeImage', () => {
   };
 });
 jest.mock('../src/features/recipes/services/recipesApi', () => ({
+  SRI_LANKAN_AREA: 'Sri Lankan',
   useGetMealCategoriesQuery: () => ({
     currentData: ['Chicken'], error: undefined, isFetching: false,
     fulfilledTimeStamp: Date.now(), refetch: () => Promise.resolve(),
   }),
-  useGetMealsByCategoryQuery: () => ({
+  useGetMealsByFilterQuery: () => ({
     currentData: [{
       id: '100', name: 'Chicken curry', category: 'Chicken',
-      thumbnailUrl: 'https://example.com/100.jpg',
+      thumbnailUrl: 'https://www.themealdb.com/images/media/meals/100.jpg',
     }],
     error: undefined, isFetching: false, isSuccess: true, refetch: () => Promise.resolve(),
   }),
@@ -63,7 +64,7 @@ test('Home sends the network-selected thumbnail URL to the image component', asy
   );
 
   const expectImageVariant = (variant: 'small' | 'medium' | 'large') => {
-    expect(screen.getByTestId('recipe-image-uri').props.children).toBe(`https://example.com/100.jpg/${variant}`);
+    expect(screen.getByTestId('recipe-image-uri').props.children).toBe(`https://www.themealdb.com/images/media/meals/100.jpg/${variant}`);
   };
 
   expectImageVariant('small');

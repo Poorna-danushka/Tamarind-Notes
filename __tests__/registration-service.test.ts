@@ -10,14 +10,14 @@ describe('createAccount', () => {
     else process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH = registerPathBeforeTests;
   });
 
-  it('does not send credentials when no real registration endpoint is configured', async () => {
-    delete process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH;
-    const fetchMock = jest.spyOn(globalThis, 'fetch');
+  it('uses the default simulated account endpoint and identifies its non-persistent result', async () => {
+    process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH = '';
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 201 } as Response);
 
     await expect(createAccount({
       name: 'Ada Lovelace', username: 'ada_lovelace', email: 'ada@example.com', password: 'Cooking123',
-    })).rejects.toMatchObject({ code: 'unavailable' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    })).resolves.toBe('simulated');
+    expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/users/add', expect.objectContaining({ method: 'POST' }));
   });
 
   it('posts normalized fields to the configured HTTPS account endpoint', async () => {

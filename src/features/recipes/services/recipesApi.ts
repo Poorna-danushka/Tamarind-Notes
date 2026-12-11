@@ -4,6 +4,7 @@ import { normalizeMealCategories, normalizeMealDetails, normalizeMealSummaries }
 import { isSnapshotStale, MEAL_DETAILS_MAX_AGE_MS, MEAL_LIST_MAX_AGE_MS } from './recipeCachePolicy';
 import { recipeReadObserved } from '../../network/networkSlice';
 import type { MealCategory, MealDetails, MealSummary } from '../types';
+import { getSriLankanRecipeById, getSriLankanRecipeSummaries } from '../data/sriLankanRecipes';
 import { RECIPE_API_BASE_URL } from '../../../config/apiConfig';
 
 type RecipeCacheRootState = {
@@ -14,6 +15,7 @@ type RecipeCacheRootState = {
 };
 
 const fetchRecipes = fetchBaseQuery({ baseUrl: `${RECIPE_API_BASE_URL}/` });
+export const SRI_LANKAN_AREA = 'Sri Lankan';
 
 const measuredRecipeQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> =
   async (args, api, extraOptions) => {
@@ -33,9 +35,20 @@ export const recipesApi = createApi({
       query: () => 'list.php?c=list',
       transformResponse: normalizeMealCategories,
     }),
-    getMealsByCategory: builder.query<MealSummary[], string>({
-      query: category => ({ url: 'filter.php', params: { c: category } }),
-      transformResponse: (payload, _meta, category) => normalizeMealSummaries(payload, category),
+    getMealsByFilter: builder.query<MealSummary[], string>({
+      query: category => category === SRI_LANKAN_AREA
+        ? ({ url: 'filter.php', params: { a: category } })
+        : ({ url: 'filter.php', params: { c: category } }),
+      transformResponse: (payload, _meta, category) => {
+        const meals = normalizeMealSummaries(payload, category);
+        if (category !== SRI_LANKAN_AREA) return meals;
+
+        const knownIds = new Set(meals.map(meal => meal.id));
+        const knownNames = new Set(meals.map(meal => meal.name.toLocaleLowerCase()));
+        const localPicks = getSriLankanRecipeSummaries().filter(meal =>
+          !knownIds.has(meal.id) && !knownNames.has(meal.name.toLocaleLowerCase()));
+        return [...localPicks, ...meals];
+      },
       forceRefetch: ({ currentArg, state }) => {
         const fetchedAt = currentArg === undefined
           ? undefined
@@ -44,8 +57,23 @@ export const recipesApi = createApi({
       },
     }),
     getMealDetails: builder.query<MealDetails | null, string>({
-      query: recipeId => ({ url: 'lookup.php', params: { i: recipeId } }),
-      transformResponse: normalizeMealDetails,
+      async queryFn(recipeId, _queryApi, _extraOptions, baseQuery) {
+        const localRecipe = getSriLankanRecipeById(recipeId);
+        if (localRecipe) return { data: localRecipe };
+
+        const response = await baseQuery({ url: 'lookup.php', params: { i: recipeId } });
+        if ('error' in response) return { error: response.error };
+        try {
+          return { data: normalizeMealDetails(response.data) };
+        } catch (error) {
+          return {
+            error: {
+              status: 'CUSTOM_ERROR',
+              error: error instanceof Error ? error.message : 'The recipe service returned invalid data.',
+            },
+          };
+        }
+      },
       forceRefetch: ({ currentArg, state }) => {
         const fetchedAt = currentArg === undefined
           ? undefined
@@ -56,4 +84,4 @@ export const recipesApi = createApi({
   }),
 });
 
-export const { useGetMealCategoriesQuery, useGetMealsByCategoryQuery, useGetMealDetailsQuery } = recipesApi;
+export const { useGetMealCategoriesQuery, useGetMealsByFilterQuery, useGetMealDetailsQuery } = recipesApi;
