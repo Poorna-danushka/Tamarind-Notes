@@ -15,3 +15,15 @@ Commit message I plan to use:
 ```text
 fix: move auth configuration to environment variables
 ```
+
+## Profile and Sri Lankan recipe photos
+
+I wanted a profile page and better pictures for the Sri Lankan recipes. With ChatGPT's help, I added Profile to the signed-in tabs, moved sign-out there, and connected the profile to the user's account and saved recipes. I also changed the Sri Lankan recipe photos to direct URLs in `.env` and `.env.example`, removed the old bundled food photos, and updated the image credits in the README.
+
+I checked the changes with `git diff --check` and `npm.cmd run typecheck`. Typechecking passed. I did not run the test suite.
+
+Commit message I plan to use:
+
+```text
+feat: add profile screen and refresh Sri Lankan recipe photos
+```

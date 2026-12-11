@@ -62,7 +62,15 @@ export const recipesApi = createApi({
         if (localRecipe) return { data: localRecipe };
 
         const response = await baseQuery({ url: 'lookup.php', params: { i: recipeId } });
-        if ('error' in response) return { error: response.error };
+        if (response.error !== undefined) return { error: response.error };
+        if (!('data' in response)) {
+          return {
+            error: {
+              status: 'CUSTOM_ERROR',
+              error: 'The recipe service returned an empty response.',
+            },
+          };
+        }
         try {
           return { data: normalizeMealDetails(response.data) };
         } catch (error) {

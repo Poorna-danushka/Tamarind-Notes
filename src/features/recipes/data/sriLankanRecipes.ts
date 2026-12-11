@@ -1,12 +1,11 @@
 import type { MealDetails, MealSummary } from '../types';
-import { SRI_LANKAN_IMAGE_SOURCE, SRI_LANKAN_RECIPE_IMAGE_URLS } from '../../../config/apiConfig';
+import { SRI_LANKAN_RECIPE_IMAGE_URLS } from '../../../config/apiConfig';
 
 export const SRI_LANKAN_RECIPES: MealDetails[] = [
   {
     id: 'lk-kottu-roti',
     name: 'Chicken Kottu Roti',
     thumbnailUrl: SRI_LANKAN_RECIPE_IMAGE_URLS.kottuRoti,
-    localImageKey: SRI_LANKAN_IMAGE_SOURCE === 'local' ? 'kottuRoti' : undefined,
     category: 'Sri Lankan',
     ingredients: [
       { name: 'Cooked godhamba roti, sliced', measure: '4' },
@@ -29,7 +28,6 @@ Push the mixture to one side, scramble the eggs in the pan, then fold them throu
     id: 'lk-parippu',
     name: 'Parippu (Sri Lankan Dhal Curry)',
     thumbnailUrl: SRI_LANKAN_RECIPE_IMAGE_URLS.parippu,
-    localImageKey: SRI_LANKAN_IMAGE_SOURCE === 'local' ? 'parippu' : undefined,
     category: 'Sri Lankan',
     ingredients: [
       { name: 'Red lentils, rinsed', measure: '1 cup' },
@@ -52,7 +50,6 @@ Pour the tempered mixture over the dhal, stir, and serve with rice, string hoppe
     id: 'lk-kiribath',
     name: 'Kiribath (Coconut Milk Rice)',
     thumbnailUrl: SRI_LANKAN_RECIPE_IMAGE_URLS.kiribath,
-    localImageKey: SRI_LANKAN_IMAGE_SOURCE === 'local' ? 'kiribath' : undefined,
     category: 'Sri Lankan',
     ingredients: [
       { name: 'White rice', measure: '2 cups' },
@@ -70,7 +67,6 @@ Spread the rice onto a lightly greased plate or tray. Smooth the top, let it set
     id: 'lk-hoppers',
     name: 'Biththara Appa (Sri Lankan Egg Hoppers)',
     thumbnailUrl: SRI_LANKAN_RECIPE_IMAGE_URLS.hoppers,
-    localImageKey: SRI_LANKAN_IMAGE_SOURCE === 'local' ? 'hoppers' : undefined,
     category: 'Sri Lankan',
     ingredients: [
       { name: 'Rice flour', measure: '2 cups' },
@@ -91,7 +87,6 @@ Warm a small curved pan and lightly oil it. Pour in a small ladle of batter and 
     id: 'lk-watalappam',
     name: 'Watalappam (Jaggery Coconut Custard)',
     thumbnailUrl: SRI_LANKAN_RECIPE_IMAGE_URLS.watalappam,
-    localImageKey: SRI_LANKAN_IMAGE_SOURCE === 'local' ? 'watalappam' : undefined,
     category: 'Sri Lankan',
     ingredients: [
       { name: 'Kithul or dark palm jaggery, grated', measure: '200 g' },
@@ -110,8 +105,8 @@ Cover the dish and steam gently until the custard is just set, about 35 to 45 mi
 ];
 
 export function getSriLankanRecipeSummaries(): MealSummary[] {
-  return SRI_LANKAN_RECIPES.map(({ id, name, thumbnailUrl, category, localImageKey }) => ({
-    id, name, thumbnailUrl, category, localImageKey,
+  return SRI_LANKAN_RECIPES.map(({ id, name, thumbnailUrl, category }) => ({
+    id, name, thumbnailUrl, category,
   }));
 }
 
@@ -122,6 +117,6 @@ export function getSriLankanRecipeById(id: string): MealDetails | undefined {
 export function refreshSriLankanRecipeImage<T extends MealSummary>(recipe: T): T {
   const currentRecipe = getSriLankanRecipeById(recipe.id);
   return currentRecipe
-    ? { ...recipe, thumbnailUrl: currentRecipe.thumbnailUrl, localImageKey: currentRecipe.localImageKey }
+    ? { ...recipe, thumbnailUrl: currentRecipe.thumbnailUrl }
     : recipe;
 }

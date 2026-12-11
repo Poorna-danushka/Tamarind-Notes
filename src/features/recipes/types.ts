@@ -1,11 +1,8 @@
-export type SriLankanRecipeImageKey = 'kottuRoti' | 'parippu' | 'kiribath' | 'hoppers' | 'watalappam';
-
 export type MealSummary = {
   id: string;
   name: string;
   thumbnailUrl: string;
   category: string;
-  localImageKey?: SriLankanRecipeImageKey;
 };
 
 export type FavouriteMeal = MealSummary & {

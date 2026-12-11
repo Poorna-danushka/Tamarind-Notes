@@ -27,7 +27,6 @@ function isFavouriteMeal(value: unknown): value is FavouriteMeal {
     && typeof value.id === 'string'
     && typeof value.name === 'string'
     && typeof value.thumbnailUrl === 'string'
-    && (value.localImageKey === undefined || typeof value.localImageKey === 'string')
     && typeof value.category === 'string'
     && (value.note === undefined || typeof value.note === 'string')
     && (value.photoUri === undefined || typeof value.photoUri === 'string');

@@ -4,11 +4,9 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
-import { sessionMissing } from '../auth/authSlice';
-import { clearAuthTokens } from '../auth/services/secureTokenStorage';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
 import { editorial, spacing, type } from '../../theme/tokens';
-import { useAppDispatch, useAppSelector } from '../../state/hooks';
+import { useAppSelector } from '../../state/hooks';
 import { SRI_LANKAN_AREA, useGetMealCategoriesQuery, useGetMealsByFilterQuery } from '../recipes/services/recipesApi';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -29,7 +27,6 @@ type Props = CompositeScreenProps<
 export function HomeScreen({ navigation }: Props) {
   const { colors } = useAppTheme();
   const styles = useStyles();
-  const dispatch = useAppDispatch();
   const offline = useAppSelector(state => state.network.isConnected === false || state.network.isInternetReachable === false);
   const profile = useAppSelector(state => state.auth.profile);
   const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
@@ -64,21 +61,6 @@ export function HomeScreen({ navigation }: Props) {
       refetch: () => { void refetchMeals(); },
     },
   ]);
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const [signOutError, setSignOutError] = useState<string>();
-
-  const signOut = async () => {
-    setIsSigningOut(true);
-    setSignOutError(undefined);
-    try {
-      await clearAuthTokens();
-      dispatch(sessionMissing());
-    } catch {
-      setSignOutError('Could not securely sign you out. Please try again.');
-      setIsSigningOut(false);
-    }
-  };
-
   const emptyComponent = isFetchingMeals && !meals ? (
     <View accessibilityLiveRegion="polite" style={styles.feedback}>
       <ActivityIndicator color={colors.accent} />
@@ -106,11 +88,11 @@ export function HomeScreen({ navigation }: Props) {
         ListHeaderComponent={(
           <View style={styles.header}>
             <JournalHeader>
-              <Pressable accessibilityRole="button" accessibilityLabel="Sign out" disabled={isSigningOut}
-                accessibilityState={{ disabled: isSigningOut }} onPress={signOut} style={styles.accountButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Open profile"
+                onPress={() => navigation.navigate('Profile')} style={styles.accountButton}>
                 <View style={styles.avatar}><Text style={styles.avatarText}>{profile?.firstName?.slice(0, 1).toUpperCase() ?? '?'}</Text></View>
                 {profile ? <Text numberOfLines={1} style={styles.accountName}>{profile.firstName}</Text> : null}
-                <Feather name="log-out" accessible={false} color={colors.muted} size={17} />
+                <Feather name="user" accessible={false} color={colors.muted} size={17} />
               </Pressable>
             </JournalHeader>
             <View style={styles.welcome}>
@@ -119,7 +101,6 @@ export function HomeScreen({ navigation }: Props) {
               <Text style={styles.intro}>Browse recipes and save the ones you want to make again.</Text>
             </View>
             {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Showing cached recipes.</Text> : null}
-            {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
             <View style={styles.sectionHeading}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>Explore cuisines and categories</Text>

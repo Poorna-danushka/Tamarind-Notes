@@ -32,7 +32,6 @@ export function MealCard({ meal, imageQuality, onPress, featured = false, showCa
             <RecipeImage
               accessible={false}
               accessibilityLabel={`${meal.name} image`}
-              localImageKey={meal.localImageKey}
               uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
               style={styles.cover}
             />
@@ -66,7 +65,6 @@ export function MealCard({ meal, imageQuality, onPress, featured = false, showCa
         <RecipeImage
           accessible={false}
           accessibilityLabel={`${meal.name} image`}
-          localImageKey={meal.localImageKey}
           uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
           style={styles.image}
         />

@@ -3,6 +3,7 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 export type SignedInTabParamList = {
   Home: undefined;
   Favourites: undefined;
+  Profile: undefined;
 };
 
 export type SignedInStackParamList = {
