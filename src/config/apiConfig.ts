@@ -1,16 +1,17 @@
-const AUTH_API_FALLBACK = 'https://dummyjson.com';
 const RECIPE_API_FALLBACK = 'https://www.themealdb.com/api/json/v1/1';
 
-export const AUTH_API_BASE_URL = normalizeBaseUrl(
-  process.env.EXPO_PUBLIC_AUTH_API_BASE_URL,
-  AUTH_API_FALLBACK,
-);
+// The auth service must be explicitly configured. The URL is public client
+// configuration; any private auth credentials belong on the server.
+export const AUTH_API_BASE_URL = normalizeBaseUrl(process.env.EXPO_PUBLIC_AUTH_API_BASE_URL);
 
-export const AUTH_LOGIN_PATH = process.env.EXPO_PUBLIC_AUTH_LOGIN_PATH?.trim() || '/auth/login';
-export const AUTH_CURRENT_USER_PATH = process.env.EXPO_PUBLIC_AUTH_CURRENT_USER_PATH?.trim() || '/auth/me';
+export const AUTH_LOGIN_PATH = process.env.EXPO_PUBLIC_AUTH_LOGIN_PATH?.trim() || '';
+export const AUTH_CURRENT_USER_PATH = process.env.EXPO_PUBLIC_AUTH_CURRENT_USER_PATH?.trim() || '';
+export const AUTH_REGISTRATION_MODE = process.env.EXPO_PUBLIC_AUTH_REGISTRATION_MODE?.trim().toLowerCase() === 'simulated'
+  ? 'simulated'
+  : 'persistent';
 
 export function getAuthRegisterPath(): string {
-  return process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH?.trim() || '/users/add';
+  return process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH?.trim() || '';
 }
 
 export const RECIPE_API_BASE_URL = normalizeBaseUrl(
@@ -48,8 +49,8 @@ function getPublicImageUrl(value: string | undefined, fallback: string): string 
   }
 }
 
-function normalizeBaseUrl(value: string | undefined, fallback: string): string {
-  const candidate = (value?.trim() || fallback).replace(/\/+$/, '');
+function normalizeBaseUrl(value: string | undefined, fallback = ''): string {
+  const candidate = (value?.trim() || '').replace(/\/+$/, '');
   return isHttpsApiUrl(candidate) ? candidate : fallback;
 }
 

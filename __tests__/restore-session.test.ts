@@ -32,19 +32,19 @@ describe('restoreSession', () => {
       ok: true,
       json: async () => ({
         id: 1,
-        username: 'emilys',
-        firstName: 'Emily',
-        lastName: 'Johnson',
-        email: 'emily@example.com',
+        username: 'test_user',
+        firstName: 'Test',
+        lastName: 'Cook',
+        email: 'test@example.com',
       }),
     } as Response);
 
     await expect(restoreSession()).resolves.toEqual({
       id: 1,
-      username: 'emilys',
-      firstName: 'Emily',
-      lastName: 'Johnson',
-      email: 'emily@example.com',
+      username: 'test_user',
+      firstName: 'Test',
+      lastName: 'Cook',
+      email: 'test@example.com',
     });
     expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', expect.objectContaining({
       method: 'GET',

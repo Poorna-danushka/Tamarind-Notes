@@ -17,6 +17,6 @@ describe('validateLogin', () => {
   });
 
   it('accepts populated fields without interpreting credentials', () => {
-    expect(validateLogin({ username: 'emilys', password: 'not-checked-here' })).toEqual({});
+    expect(validateLogin({ username: 'test_user', password: 'not-a-real-password' })).toEqual({});
   });
 });

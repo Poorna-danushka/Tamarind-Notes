@@ -14,7 +14,7 @@ npm ci
 npm start -- --lan
 ```
 
-On the same Wi-Fi, scan the QR with the iPhone Camera or the Android Expo Go scanner. Leave Metro running. Sign-in can use the DummyJSON demo account `emilys` / `emilyspass`. Copy `.env.example` to `.env` to configure the public auth and recipe API URLs, auth routes, and Sri Lankan recipe photo URLs. Restart Expo after changing environment values. Demo signup posts to DummyJSON's simulated `/users/add` endpoint; the service acknowledges the request but does not save a reusable account. The app explains this and returns to Sign in. For persistent signup, set `EXPO_PUBLIC_AUTH_API_BASE_URL` to your HTTPS auth backend and `EXPO_PUBLIC_AUTH_REGISTER_PATH` to its account-creation route.
+On the same Wi-Fi, scan the QR with the iPhone Camera or the Android Expo Go scanner. Leave Metro running. Copy `.env.example` to `.env` to configure the public auth and recipe API URLs, auth routes, registration mode, and Sri Lankan recipe photo URLs. Restart Expo after changing environment values. Sign in using an account accepted by the configured auth service. The sample signup endpoint is simulated and does not save reusable accounts; set `EXPO_PUBLIC_AUTH_API_BASE_URL`, `EXPO_PUBLIC_AUTH_REGISTER_PATH`, and `EXPO_PUBLIC_AUTH_REGISTRATION_MODE=persistent` for a real auth backend.
 
 The Sri Lankan filter combines TheMealDB results with five built-in Sri Lankan recipes. This keeps the cuisine browseable when the public API lists the area but has no matching meals. Their generated food photos are bundled in `assets/recipes`, so they load without an image network request. `EXPO_PUBLIC_SRI_LANKAN_IMAGE_SOURCE=local` uses the bundled photos; set it to `remote` to use the per-dish `EXPO_PUBLIC_SRI_LANKAN_*_IMAGE_URL` values instead.
 
@@ -28,7 +28,7 @@ The optional remote photo URLs in `.env.example` are hosted by Wikimedia Commons
 - Egg hoppers — Dan arndt, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [file page](https://commons.wikimedia.org/wiki/File:Sri_Kanka_egg_hoppers.jpg).
 - Watalappam — Ji-Elle, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [file page](https://commons.wikimedia.org/wiki/File:Watalappan-Sri_Lanka.jpg).
 
-Expo `EXPO_PUBLIC_` variables are included in the client bundle. Store only public URLs and non-sensitive configuration in them. Never put API secrets, private keys, or signing credentials in the app; keep those on a trusted backend. Session tokens are stored with Expo SecureStore.
+Expo `EXPO_PUBLIC_` variables are included in the client bundle. Store only public URLs and non-sensitive configuration in them. Login usernames and passwords are entered by the user and sent to the configured auth service; never put account credentials, API secrets, private keys, or signing credentials in `.env` or the app bundle. Keep private service credentials on a trusted backend. Session tokens are stored with Expo SecureStore.
 
 ## Try the assignment flow
 

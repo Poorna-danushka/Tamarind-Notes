@@ -12,31 +12,31 @@ describe('loginWithAuthApi', () => {
       status: 200,
       json: async () => ({
         id: 1,
-        username: 'emilys',
-        firstName: 'Emily',
-        lastName: 'Johnson',
-        email: 'emily@example.com',
-        image: 'https://example.com/emily.png',
+        username: 'test_user',
+        firstName: 'Test',
+        lastName: 'Cook',
+        email: 'test@example.com',
+        image: 'https://example.com/test-avatar.png',
         accessToken: 'access-token',
         refreshToken: 'refresh-token',
       }),
     } as Response);
 
-    const result = await loginWithAuthApi(' emilys ', 'emilyspass');
+    const result = await loginWithAuthApi(' test_user ', 'not-a-real-password');
 
     expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/login', expect.objectContaining({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: 'emilys', password: 'emilyspass' }),
+      body: JSON.stringify({ username: 'test_user', password: 'not-a-real-password' }),
     }));
     expect(result).toEqual({
       profile: {
         id: 1,
-        username: 'emilys',
-        firstName: 'Emily',
-        lastName: 'Johnson',
-        email: 'emily@example.com',
-        image: 'https://example.com/emily.png',
+        username: 'test_user',
+        firstName: 'Test',
+        lastName: 'Cook',
+        email: 'test@example.com',
+        image: 'https://example.com/test-avatar.png',
       },
       accessToken: 'access-token',
       refreshToken: 'refresh-token',
@@ -54,7 +54,7 @@ describe('loginWithAuthApi', () => {
   it('classifies network failures', async () => {
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
-    await expect(loginWithAuthApi('emilys', 'emilyspass')).rejects.toMatchObject({ code: 'network' });
+    await expect(loginWithAuthApi('test_user', 'not-a-real-password')).rejects.toMatchObject({ code: 'network' });
   });
 
   it('loads and normalizes the current user using a bearer token', async () => {
@@ -62,19 +62,19 @@ describe('loginWithAuthApi', () => {
       ok: true,
       json: async () => ({
         id: 1,
-        username: 'emilys',
-        firstName: 'Emily',
-        lastName: 'Johnson',
-        email: 'emily@example.com',
+        username: 'test_user',
+        firstName: 'Test',
+        lastName: 'Cook',
+        email: 'test@example.com',
       }),
     } as Response);
 
     await expect(getAuthenticatedUser('access-token')).resolves.toEqual({
       id: 1,
-      username: 'emilys',
-      firstName: 'Emily',
-      lastName: 'Johnson',
-      email: 'emily@example.com',
+      username: 'test_user',
+      firstName: 'Test',
+      lastName: 'Cook',
+      email: 'test@example.com',
     });
     expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/me', expect.objectContaining({
       method: 'GET',
