@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { getAuthenticatedUser, loginWithDummyJson } from '../src/features/auth/services/authService';
+import { getAuthenticatedUser, loginWithAuthApi } from '../src/features/auth/services/authService';
 
-describe('loginWithDummyJson', () => {
+describe('loginWithAuthApi', () => {
   afterEach(() => {
     jest.restoreAllMocks();
   });
@@ -22,7 +22,7 @@ describe('loginWithDummyJson', () => {
       }),
     } as Response);
 
-    const result = await loginWithDummyJson(' emilys ', 'emilyspass');
+    const result = await loginWithAuthApi(' emilys ', 'emilyspass');
 
     expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/auth/login', expect.objectContaining({
       method: 'POST',
@@ -46,7 +46,7 @@ describe('loginWithDummyJson', () => {
   it('classifies rejected credentials', async () => {
     jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 400 } as Response);
 
-    await expect(loginWithDummyJson('unknown', 'wrong')).rejects.toMatchObject({
+    await expect(loginWithAuthApi('unknown', 'wrong')).rejects.toMatchObject({
       code: 'invalid-credentials',
     });
   });
@@ -54,7 +54,7 @@ describe('loginWithDummyJson', () => {
   it('classifies network failures', async () => {
     jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
-    await expect(loginWithDummyJson('emilys', 'emilyspass')).rejects.toMatchObject({ code: 'network' });
+    await expect(loginWithAuthApi('emilys', 'emilyspass')).rejects.toMatchObject({ code: 'network' });
   });
 
   it('loads and normalizes the current user using a bearer token', async () => {

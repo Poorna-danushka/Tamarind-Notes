@@ -3,6 +3,7 @@
     "name": "Tamarind Notes",
     "slug": "tamarind-notes",
     "version": "0.1.0",
+    "userInterfaceStyle": "automatic",
     "icon": "./assets/app-icon.png",
     "platforms": [
       "ios",
@@ -19,6 +20,7 @@
       }
     },
     "plugins": [
+      "expo-system-ui",
       "expo-secure-store",
       "expo-image",
       [

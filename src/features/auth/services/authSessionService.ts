@@ -1,4 +1,4 @@
-import { loginWithDummyJson } from './authService';
+import { loginWithAuthApi } from './authService';
 import { saveAuthTokens } from './secureTokenStorage';
 import type { UserProfile } from '../types';
 
@@ -10,7 +10,7 @@ export class SecureSessionError extends Error {
 }
 
 export async function signInAndStoreSession(username: string, password: string): Promise<UserProfile> {
-  const session = await loginWithDummyJson(username, password);
+  const session = await loginWithAuthApi(username, password);
   try {
     await saveAuthTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken });
   } catch {

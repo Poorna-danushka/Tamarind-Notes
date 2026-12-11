@@ -4,8 +4,7 @@ import { normalizeMealCategories, normalizeMealDetails, normalizeMealSummaries }
 import { isSnapshotStale, MEAL_DETAILS_MAX_AGE_MS, MEAL_LIST_MAX_AGE_MS } from './recipeCachePolicy';
 import { recipeReadObserved } from '../../network/networkSlice';
 import type { MealCategory, MealDetails, MealSummary } from '../types';
-
-const BASE_URL = 'https://www.themealdb.com/api/json/v1/1/';
+import { RECIPE_API_BASE_URL } from '../../../config/apiConfig';
 
 type RecipeCacheRootState = {
   recipeCache?: {
@@ -14,7 +13,7 @@ type RecipeCacheRootState = {
   };
 };
 
-const fetchRecipes = fetchBaseQuery({ baseUrl: BASE_URL });
+const fetchRecipes = fetchBaseQuery({ baseUrl: `${RECIPE_API_BASE_URL}/` });
 
 const measuredRecipeQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError, object, FetchBaseQueryMeta> =
   async (args, api, extraOptions) => {

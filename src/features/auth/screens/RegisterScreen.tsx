@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActionButton } from '../../../components/ActionButton';
 import { FormField, type FormFieldInput } from '../../../components/FormField';
 import type { AuthStackParamList } from '../../../navigation/types';
 import { createThemedStyles } from '../../../theme/AppTheme';
-import { spacing, type } from '../../../theme/tokens';
+import { type } from '../../../theme/tokens';
 import { AccountPage } from '../components/AccountPage';
-import { createSimulatedAccount } from '../services/registrationService';
+import { createAccount, RegistrationServiceError } from '../services/registrationService';
 import { firstRegistrationErrorField, validateRegistration, type RegistrationErrors, type RegistrationValues } from '../validation/registration';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
@@ -54,12 +54,16 @@ export function RegisterScreen({ navigation }: Props) {
     setIsSubmitting(true);
     setSubmissionError(undefined);
     try {
-      await createSimulatedAccount(values);
-      navigation.navigate('Login', {
-        registrationNotice: 'Registration is simulated and was not saved as a real account. Use the DummyJSON demo login: username emilys, password emilyspass.',
-      });
-    } catch {
-      setSubmissionError('We could not reach the registration service. Check your connection and try again.');
+      await createAccount(values);
+      navigation.navigate('Login', { notice: 'Your account has been created. Sign in to continue.' });
+    } catch (error) {
+      if (error instanceof RegistrationServiceError && error.code === 'unavailable') {
+        setSubmissionError('Account creation is currently unavailable. Please try again later.');
+      } else if (error instanceof RegistrationServiceError && error.code === 'network') {
+        setSubmissionError('We could not connect. Check your connection and try again.');
+      } else {
+        setSubmissionError('We could not create your account. Check your details and try again.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -124,16 +128,12 @@ export function RegisterScreen({ navigation }: Props) {
       {isValid ? <Text accessibilityLiveRegion="polite" style={styles.success}>Your details look good.</Text> : null}
       {submissionError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{submissionError}</Text> : null}
       <ActionButton
-        accessibilityHint="Submits your details to the simulated registration service"
+        accessibilityHint="Creates your account"
         disabled={isSubmitting}
         icon={isSubmitting ? 'loader' : 'check'}
         label={isSubmitting ? 'Creating account…' : 'Create account'}
         onPress={submitRegistration}
       />
-      <View style={styles.demoGuidance}>
-        <Text style={styles.demoText}>Registration is a practice flow. To sign in, use the demo account:</Text>
-        <Text selectable style={styles.credentials}>Username: emilys  ·  Password: emilyspass</Text>
-      </View>
     </AccountPage>
   );
 }
@@ -141,7 +141,4 @@ export function RegisterScreen({ navigation }: Props) {
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   success: { color: colors.accent, fontSize: type.body, fontWeight: '600' },
   error: { color: colors.error, fontSize: type.body },
-  demoGuidance: { gap: spacing.small, padding: spacing.medium, borderRadius: 12, backgroundColor: colors.wash },
-  demoText: { color: colors.muted, fontSize: type.caption, lineHeight: 21 },
-  credentials: { color: colors.ink, fontSize: type.caption, fontWeight: '600' },
 }));

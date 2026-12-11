@@ -32,8 +32,6 @@ export function HomeScreen({ navigation }: Props) {
   const dispatch = useAppDispatch();
   const offline = useAppSelector(state => state.network.isConnected === false || state.network.isInternetReachable === false);
   const profile = useAppSelector(state => state.auth.profile);
-  const savedRecipeCount = useAppSelector(state => Object.keys(state.favourites.entities).length);
-  const favouritesReady = useAppSelector(state => state.favourites.hydrationStatus === 'ready');
   const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
   const [selectedCategory, setSelectedCategory] = useState(DEFAULT_CATEGORY);
   const {
@@ -116,23 +114,14 @@ export function HomeScreen({ navigation }: Props) {
               </Pressable>
             </JournalHeader>
             <View style={styles.welcome}>
-              <Text style={styles.eyebrow}>GOOD FOOD, GOOD STORIES</Text>
-              <Text accessibilityRole="header" style={styles.title}>{profile ? `Good to see you, ${profile.firstName}.` : 'What sounds good today?'}</Text>
-              <Text style={styles.intro}>Find a recipe to cook, then keep the little changes that make it yours.</Text>
+              <Text style={styles.eyebrow}>WELCOME{profile?.firstName ? `, ${profile.firstName.toUpperCase()}` : ''}</Text>
+              <Text accessibilityRole="header" style={styles.title}>Find something delicious.</Text>
+              <Text style={styles.intro}>Browse recipes and save the ones you want to make again.</Text>
             </View>
-            <Pressable accessibilityRole="button" accessibilityHint="Opens your saved recipes" onPress={() => navigation.navigate('Favourites')} style={styles.journalCard}>
-              <View style={styles.journalIcon}><Feather accessible={false} name="bookmark" size={19} color={colors.ink} /></View>
-              <View style={styles.journalCopy}>
-                <Text style={styles.journalEyebrow}>YOUR COOKING JOURNAL</Text>
-                <Text style={styles.journalTitle}>{favouritesReady ? `${savedRecipeCount} ${savedRecipeCount === 1 ? 'recipe' : 'recipes'} saved` : 'Loading your collection...'}</Text>
-              </View>
-              <Feather accessible={false} name="arrow-up-right" size={19} color={colors.accent} />
-            </Pressable>
-            {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Showing available recipes on this device.</Text> : null}
+            {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Showing cached recipes.</Text> : null}
             {signOutError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{signOutError}</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
             <View style={styles.sectionHeading}>
-              <Text style={styles.sectionEyebrow}>EXPLORE THE COLLECTION</Text>
               <Text accessibilityRole="header" style={styles.sectionTitle}>Browse by cuisine</Text>
             </View>
             {categoriesError ? (
@@ -184,7 +173,7 @@ export function HomeScreen({ navigation }: Props) {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 16, padding: spacing.medium, fontSize: type.caption, lineHeight: 20 },
+  offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 12, paddingHorizontal: spacing.medium, paddingVertical: spacing.small, fontSize: type.caption, lineHeight: 19 },
   accountButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small, paddingHorizontal: spacing.small, borderRadius: 16, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   avatar: { width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
   avatarText: { color: colors.ink, fontSize: type.caption, fontWeight: '800' },
@@ -192,19 +181,13 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   list: { flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
-  welcome: { gap: spacing.small, paddingTop: spacing.small },
-  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
-  title: { color: colors.ink, fontSize: type.title, lineHeight: 44, fontFamily: editorial, fontWeight: '800', letterSpacing: -1.1 },
-  intro: { color: colors.muted, fontSize: type.body, lineHeight: 23, maxWidth: 520 },
-  journalCard: { minHeight: 76, padding: spacing.small, paddingHorizontal: spacing.medium, borderRadius: 20, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule, flexDirection: 'row', alignItems: 'center', gap: spacing.medium },
-  journalIcon: { width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
-  journalCopy: { flex: 1, gap: 3 },
-  journalEyebrow: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1.1 },
-  journalTitle: { color: colors.ink, fontSize: type.caption, fontWeight: '700' },
-  sectionHeading: { gap: 3, marginTop: spacing.small },
-  sectionEyebrow: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  welcome: { gap: 6, paddingTop: spacing.small },
+  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.25 },
+  title: { color: colors.ink, fontSize: 34, lineHeight: 41, fontFamily: editorial, fontWeight: '800', letterSpacing: -0.8 },
+  intro: { color: colors.muted, fontSize: type.caption, lineHeight: 21, maxWidth: 520 },
+  sectionHeading: { marginTop: 2 },
   sectionTitle: { color: colors.ink, fontSize: type.lead, fontFamily: editorial, fontWeight: '700' },
-  resultsTitle: { color: colors.ink, fontSize: type.lead, fontFamily: editorial, fontWeight: '700', marginTop: spacing.small },
+  resultsTitle: { color: colors.ink, fontSize: type.lead, fontFamily: editorial, fontWeight: '700', marginTop: 2 },
   error: { color: colors.error, fontSize: type.body },
   separator: { height: spacing.medium },
   categoryLoading: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.small },

@@ -1,7 +1,6 @@
 import type { AuthSession, UserProfile } from '../types';
+import { AUTH_CURRENT_USER_PATH, AUTH_LOGIN_PATH, getAuthApiEndpoint } from '../../../config/apiConfig';
 
-const LOGIN_URL = 'https://dummyjson.com/auth/login';
-const CURRENT_USER_URL = 'https://dummyjson.com/auth/me';
 const REQUEST_TIMEOUT_MS = 10_000;
 
 export type AuthServiceErrorCode = 'invalid-credentials' | 'expired-session' | 'network' | 'service';
@@ -66,8 +65,10 @@ function parseSession(value: unknown): AuthSession {
   };
 }
 
-export async function loginWithDummyJson(username: string, password: string): Promise<AuthSession> {
-  const response = await fetchWithTimeout(LOGIN_URL, {
+export async function loginWithAuthApi(username: string, password: string): Promise<AuthSession> {
+  const endpoint = getAuthApiEndpoint(AUTH_LOGIN_PATH);
+  if (!endpoint) throw new AuthServiceError('service');
+  const response = await fetchWithTimeout(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username: username.trim(), password }),
@@ -89,7 +90,9 @@ export async function loginWithDummyJson(username: string, password: string): Pr
 }
 
 export async function getAuthenticatedUser(accessToken: string): Promise<UserProfile> {
-  const response = await fetchWithTimeout(CURRENT_USER_URL, {
+  const endpoint = getAuthApiEndpoint(AUTH_CURRENT_USER_PATH);
+  if (!endpoint) throw new AuthServiceError('service');
+  const response = await fetchWithTimeout(endpoint, {
     method: 'GET',
     headers: { Authorization: `Bearer ${accessToken}` },
   });

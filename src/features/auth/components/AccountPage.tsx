@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppearanceSwitch } from '../../../components/AppearanceSwitch';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
 import { coverInk, coverScrim, editorial, spacing, type } from '../../../theme/tokens';
 import { BrandMark } from '../../../components/BrandMark';
@@ -48,7 +47,6 @@ export function AccountPage({ register = false, onChangePage, children }: Props)
                 <Text numberOfLines={1} style={styles.brandCaption}>YOUR RECIPE JOURNAL</Text>
               </View>
             </View>
-            <View style={styles.theme}><AppearanceSwitch /></View>
           </View>
           <View style={[styles.hero, compact && styles.compactHero]}>
             <View accessible={false} style={styles.decor} />
@@ -62,7 +60,7 @@ export function AccountPage({ register = false, onChangePage, children }: Props)
             <View style={styles.titleBlock}>
               <Text accessibilityRole="header" style={styles.heading}>{register ? 'Create an account' : 'Welcome back'}</Text>
               <Text style={styles.subtitle}>{register
-                ? 'Practice registration here, then sign in with the demo account.'
+                ? 'Create an account to keep your favourite recipes and cooking notes together.'
                 : 'Sign in to your personal cookbook.'}</Text>
             </View>
             {children}
@@ -86,7 +84,7 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   content: { flexGrow: 1 },
   page: { width: '100%', maxWidth: 620, alignSelf: 'center', flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, gap: spacing.medium },
-  topBar: { minHeight: 56, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.small },
+  topBar: { minHeight: 56, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: spacing.small },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, flexShrink: 1 },
   identityCopy: { gap: 2, flexShrink: 1 },
   brand: { color: colors.ink, fontSize: type.body, fontFamily: editorial, fontWeight: '700' },
@@ -100,7 +98,6 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   heroTitle: { maxWidth: 440, color: coverInk, fontSize: 30, lineHeight: 36, fontFamily: editorial, fontWeight: '700', letterSpacing: -0.5 },
   compactHeroTitle: { fontSize: 25, lineHeight: 30 },
   heroSubtitle: { maxWidth: 430, color: '#D5E2D7', fontSize: type.caption, lineHeight: 21 },
-  theme: { borderRadius: 15, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.rule },
   sheet: { flexGrow: 1, borderRadius: 24,
     backgroundColor: colors.surface, padding: spacing.page, gap: spacing.medium, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
   titleBlock: { gap: spacing.small, paddingBottom: 4 },

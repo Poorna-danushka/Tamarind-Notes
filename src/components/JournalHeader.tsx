@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { createThemedStyles } from '../theme/AppTheme';
 import { editorial, spacing, type } from '../theme/tokens';
-import { AppearanceSwitch } from './AppearanceSwitch';
 import { BrandMark } from './BrandMark';
 
 export function JournalHeader({ children }: { children?: ReactNode }) {
@@ -13,7 +12,7 @@ export function JournalHeader({ children }: { children?: ReactNode }) {
         <BrandMark size={36} />
         <Text style={styles.brand}>Tamarind Notes</Text>
       </View>
-      <View style={styles.tools}><AppearanceSwitch />{children}</View>
+      {children ? <View style={styles.tools}>{children}</View> : null}
     </View>
   );
 }

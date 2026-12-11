@@ -1,22 +1,48 @@
+import { getAuthApiEndpoint, getAuthRegisterPath } from '../../../config/apiConfig';
 import type { RegistrationValues } from '../validation/registration';
 
-const USERS_URL = 'https://dummyjson.com/users/add';
+const REQUEST_TIMEOUT_MS = 10_000;
 
-export async function createSimulatedAccount(values: RegistrationValues): Promise<void> {
-  const [firstName = '', ...lastNameParts] = values.name.trim().split(/\s+/);
-  const response = await fetch(USERS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      firstName,
-      lastName: lastNameParts.join(' '),
-      username: values.username.trim(),
-      email: values.email.trim(),
-      password: values.password,
-    }),
-  });
+export type RegistrationServiceErrorCode = 'unavailable' | 'network' | 'service';
 
-  if (!response.ok) {
-    throw new Error('The registration request was not accepted. Please try again.');
+export class RegistrationServiceError extends Error {
+  constructor(readonly code: RegistrationServiceErrorCode) {
+    super(code);
+    this.name = 'RegistrationServiceError';
   }
+}
+
+export async function createAccount(values: RegistrationValues): Promise<void> {
+  const registerPath = getAuthRegisterPath();
+  if (!registerPath || !/^\/[a-zA-Z0-9/_-]+$/.test(registerPath)) {
+    throw new RegistrationServiceError('unavailable');
+  }
+
+  const endpoint = getAuthApiEndpoint(registerPath);
+  if (!endpoint) throw new RegistrationServiceError('unavailable');
+
+  const [firstName = '', ...lastNameParts] = values.name.trim().split(/\s+/);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        firstName,
+        lastName: lastNameParts.join(' '),
+        username: values.username.trim(),
+        email: values.email.trim(),
+        password: values.password,
+      }),
+      signal: controller.signal,
+    });
+  } catch {
+    throw new RegistrationServiceError('network');
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) throw new RegistrationServiceError('service');
 }

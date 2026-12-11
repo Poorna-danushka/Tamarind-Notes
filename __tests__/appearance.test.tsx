@@ -1,39 +1,34 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { beforeEach, jest, expect, test } from '@jest/globals';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { afterEach, beforeEach, jest, expect, test } from '@jest/globals';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 import { useState } from 'react';
-import { AppearanceSwitch } from '../src/components/AppearanceSwitch';
 import { FormField } from '../src/components/FormField';
 import { SessionLoadingScreen } from '../src/features/auth/components/SessionLoadingScreen';
 import { AppThemeProvider } from '../src/theme/AppTheme';
 import { darkColors, lightColors } from '../src/theme/tokens';
+import { useSystemAppearance } from '../src/theme/systemAppearance';
 
-// Icon font loading is native; the switch itself and all theme consumers are real.
 jest.mock('@expo/vector-icons/Feather', () => () => null);
-
-jest.mock('@react-native-async-storage/async-storage', () =>
-  // Load inside the hoisted factory so the native module is never initialized.
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-beforeEach(async () => { await AsyncStorage.clear(); });
+jest.mock('../src/theme/systemAppearance', () => ({ useSystemAppearance: jest.fn(() => 'light') }));
+beforeEach(() => { jest.mocked(useSystemAppearance).mockReturnValue('light'); });
+afterEach(() => { jest.restoreAllMocks(); });
 
 function DraftField() {
   const [value, setValue] = useState('');
   return <FormField label="Name" value={value} onChangeText={setValue} />;
 }
 
-test('the switch restyles mounted controls and session UI in both directions without losing input', async () => {
-  await render(
+test('follows system light and dark changes without losing input', async () => {
+  const systemScheme = jest.mocked(useSystemAppearance);
+  const themedTree = () => (
     <AppThemeProvider>
-      <AppearanceSwitch />
       <SessionLoadingScreen />
       <DraftField />
-    </AppThemeProvider>,
+    </AppThemeProvider>
   );
+  const view = await render(themedTree());
 
-  function expectPalette(colors: typeof lightColors, checked: boolean) {
-    expect(screen.getByRole('switch', { name: 'Dark mode', checked })).toBeTruthy();
+  function expectPalette(colors: typeof lightColors) {
     expect(StyleSheet.flatten(screen.getByLabelText('Name').props.style)).toMatchObject({
       color: colors.ink, backgroundColor: colors.surface, borderColor: colors.rule,
     });
@@ -41,25 +36,24 @@ test('the switch restyles mounted controls and session UI in both directions wit
     expect(screen.getByLabelText('Name').props.placeholderTextColor).toBe(colors.muted);
   }
 
-  expectPalette(lightColors, false);
+  expectPalette(lightColors);
   await fireEvent.changeText(screen.getByLabelText('Name'), 'Danu');
-  await fireEvent.press(screen.getByRole('switch'));
-  expectPalette(darkColors, true);
-  await fireEvent.press(screen.getByRole('switch'));
-  expectPalette(lightColors, false);
+  systemScheme.mockReturnValue('dark');
+  await view.rerender(themedTree());
+  expectPalette(darkColors);
+  systemScheme.mockReturnValue('light');
+  await view.rerender(themedTree());
+  expectPalette(lightColors);
   expect(screen.getByDisplayValue('Danu')).toBeTruthy();
 }, 20_000);
 
-test('remembers a selected palette when the provider starts again', async () => {
-  const tree = <AppThemeProvider><AppearanceSwitch /></AppThemeProvider>;
-  const first = await render(tree);
-  await fireEvent.press(screen.getByRole('switch'));
-  await waitFor(async () => {
-    expect(await AsyncStorage.getItem('tamarind:appearance:v1')).toBe('dark');
+test('uses light colors when the system appearance is unavailable', async () => {
+  jest.mocked(useSystemAppearance).mockReturnValue(null);
+  await render(<AppThemeProvider><DraftField /></AppThemeProvider>);
+
+  expect(StyleSheet.flatten(screen.getByLabelText('Name').props.style)).toMatchObject({
+    color: lightColors.ink, backgroundColor: lightColors.surface,
   });
-  await first.unmount();
-  await render(tree);
-  await waitFor(() => expect(screen.getByRole('switch', { checked: true })).toBeTruthy());
 });
 
 test('revealing and hiding a password keeps the entered value', async () => {
