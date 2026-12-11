@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ImageStyle, type StyleProp } from 'react-native';
 import { Image, type ImageRef } from 'expo-image';
 import { createThemedStyles } from '../theme/AppTheme';
@@ -17,8 +17,13 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
   const canFetchRemote = useAppSelector(state =>
     canFetchRecipeImage(state.network.isConnected, state.network.isInternetReachable));
   const connectionRevision = useAppSelector(state => state.network.connectionRevision);
+  const activeRequest = useRef({ uri, connectionRevision });
   const [offlineCache, setOfflineCache] = useState<{ uri: string; image: ImageRef | null } | null>(null);
   const [failedImage, setFailedImage] = useState<{ uri: string; connectionRevision: number } | null>(null);
+
+  useLayoutEffect(() => {
+    activeRequest.current = { uri, connectionRevision };
+  }, [uri, connectionRevision]);
 
   useEffect(() => {
     let active = true;
@@ -67,8 +72,16 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
       accessibilityLabel={accessibilityLabel}
       cachePolicy="disk"
       contentFit="cover"
-      onError={() => setFailedImage({ uri, connectionRevision })}
-      onLoad={() => setFailedImage(current => current?.uri === uri ? null : current)}
+      onError={() => {
+        if (activeRequest.current.uri === uri && activeRequest.current.connectionRevision === connectionRevision) {
+          setFailedImage({ uri, connectionRevision });
+        }
+      }}
+      onLoad={() => {
+        if (activeRequest.current.uri === uri && activeRequest.current.connectionRevision === connectionRevision) {
+          setFailedImage(current => current?.uri === uri && current.connectionRevision === connectionRevision ? null : current);
+        }
+      }}
       placeholder={cachedImage ?? undefined}
       placeholderContentFit="cover"
       source={{ uri, cacheKey: uri }}

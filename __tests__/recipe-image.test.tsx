@@ -23,6 +23,7 @@ jest.mock('expo-image', () => {
     placeholder?: object;
     cachePolicy?: string;
   }) => {
+    if (onError) imageErrorCallbacks.push(onError);
     const isCachedSource = !('uri' in source);
     return (
       <Pressable accessibilityLabel={('uri' in source && source.uri) || 'cached image'} onPress={onError}
@@ -32,10 +33,14 @@ jest.mock('expo-image', () => {
       </Pressable>
     );
   }, { readFromCacheAsync: jest.fn(async () => null) });
-  return { Image: MockImage };
+  const imageErrorCallbacks: (() => void)[] = [];
+  return { Image: MockImage, imageErrorCallbacks };
 });
 
+const imageErrorCallbacks = (jest.requireMock('expo-image') as { imageErrorCallbacks: (() => void)[] }).imageErrorCallbacks;
+
 beforeEach(() => {
+  imageErrorCallbacks.length = 0;
   jest.mocked(Image.readFromCacheAsync).mockReset().mockResolvedValue(null);
 });
 
@@ -43,15 +48,21 @@ function createStore() {
   return configureStore({ reducer: { network: networkReducer } });
 }
 
-function renderRecipeImage(store: ReturnType<typeof createStore>) {
-  return render(
+const firstUri = 'https://www.themealdb.com/images/media/meals/example.jpg/small';
+
+function recipeImageTree(store: ReturnType<typeof createStore>, uri: string) {
+  return (
     <Provider store={store}>
       <AppThemeProvider>
-        <RecipeImage uri="https://www.themealdb.com/images/media/meals/example.jpg/small"
+        <RecipeImage uri={uri}
           style={{ width: 120, height: 90 }} accessibilityLabel="Chicken curry image" />
       </AppThemeProvider>
-    </Provider>,
+    </Provider>
   );
+}
+
+function renderRecipeImage(store: ReturnType<typeof createStore>, uri = firstUri) {
+  return render(recipeImageTree(store, uri));
 }
 
 test('allows remote thumbnails while reachability is unknown', async () => {
@@ -98,6 +109,21 @@ test('retries a failed thumbnail once the device reconnects', async () => {
   });
 
   expect(await screen.findByTestId('remote-recipe-image')).toBeTruthy();
+});
+
+test('ignores a late image error after the row changes to another recipe', async () => {
+  const store = createStore();
+  const nextUri = 'https://www.themealdb.com/images/media/meals/next.jpg/small';
+  const view = await renderRecipeImage(store, firstUri);
+  const staleError = imageErrorCallbacks.at(-1);
+  expect(staleError).toEqual(expect.any(Function));
+
+  await view.rerender(recipeImageTree(store, nextUri));
+  await act(async () => staleError?.());
+  await view.rerender(recipeImageTree(store, firstUri));
+
+  expect(await screen.findByTestId('remote-recipe-image')).toBeTruthy();
+  expect(screen.queryByText('Image unavailable')).toBeNull();
 });
 
 test('shows a cached image while the online image request refreshes it', async () => {
