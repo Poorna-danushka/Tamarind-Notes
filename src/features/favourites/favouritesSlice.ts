@@ -40,8 +40,10 @@ export const persistFavouriteChange = createAsyncThunk<
 
     const currentRecipes = favouritesSelectors.selectAll({ favourites: favouritesState });
     const alreadySaved = Boolean(favouritesState.entities[recipe.id]);
-    if ((operation === 'save' && alreadySaved) || (operation === 'remove' && !alreadySaved)
-      || ((operation === 'updateNote' || operation === 'updatePhoto') && !alreadySaved)) {
+    if (!alreadySaved && (operation === 'updateNote' || operation === 'updatePhoto')) {
+      throw new Error('This recipe is no longer in your cookbook.');
+    }
+    if ((operation === 'save' && alreadySaved) || (operation === 'remove' && !alreadySaved)) {
       return { ownerId, recipeId: recipe.id };
     }
 

@@ -7,7 +7,7 @@ export async function replaceOwnedPhoto(
     copy: (source: string, recipe: string) => Promise<string>;
     remove: (uri: string) => Promise<void>;
   },
-): Promise<void> {
+): Promise<'saved' | 'saved-with-old-file'> {
   const ownedUri = await storage.copy(sourceUri, recipeId);
   try {
     await persist(ownedUri);
@@ -15,5 +15,12 @@ export async function replaceOwnedPhoto(
     await storage.remove(ownedUri).catch(() => undefined);
     throw error;
   }
-  if (previousUri) await storage.remove(previousUri).catch(() => undefined);
+  if (previousUri) {
+    try {
+      await storage.remove(previousUri);
+    } catch {
+      return 'saved-with-old-file';
+    }
+  }
+  return 'saved';
 }

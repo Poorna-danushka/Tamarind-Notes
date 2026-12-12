@@ -1,256 +1,210 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
+import { useRef, useState } from 'react';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { ActionButton } from '../../components/ActionButton';
+import { GlassPanel } from '../../components/GlassPanel';
+import { OperationFeedback, type FeedbackMessage } from '../../components/OperationFeedback';
 import { AuthLayout } from '../auth/components/AuthLayout';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
-import { editorial, spacing, type } from '../../theme/tokens';
+import { bodyFont, editorial, spacing, type } from '../../theme/tokens';
 import type { SignedInStackParamList } from '../../navigation/signedInTypes';
-import type { MealSummary } from '../recipes/types';
+import type { FavouriteMeal } from '../recipes/types';
 import { persistFavouriteChange } from './favouritesSlice';
 import { deleteFavouritePhotoFromDocuments, replaceFavouritePhoto } from './services/personalPhotoStorage';
 
 const NOTE_MAX_LENGTH = 500;
 type Props = NativeStackScreenProps<SignedInStackParamList, 'CookingJournal'>;
+type PhotoAction = 'gallery' | 'camera' | 'remove';
 
 export function CookingJournalScreen({ route }: Pick<Props, 'route'>) {
   const id = route.params.recipeId;
-  const favourite = useAppSelector(state => state.favourites.entities[id]);
+  const recipe = useAppSelector(state => state.favourites.entities[id]);
   const ownerId = useAppSelector(state => state.favourites.ownerId);
   const pending = useAppSelector(state => Boolean(state.favourites.pendingWritesById[id]));
-  const writeError = useAppSelector(state => state.favourites.writeError);
-
-  if (!favourite || ownerId === null) {
+  if (!recipe || ownerId === null) {
     return <AuthLayout hasNativeHeader title="Recipe unavailable" description="Return to your cookbook and open a saved recipe." />;
   }
-  const writeErrorMessage = writeError?.recipeId === id && writeError.operation === 'updateNote' ? writeError.message : undefined;
   return (
-    <AuthLayout hasNativeHeader title={favourite.name} description="Your private cooking journal">
-      <FavouriteNoteEditor key={`${ownerId}-${id}`} recipe={favourite} ownerId={ownerId}
-        pending={pending} savedNote={favourite.note ?? ''} savedPhotoUri={favourite.photoUri} writeError={writeErrorMessage} />
+    <AuthLayout hasNativeHeader title={recipe.name} description="Your private cooking journal">
+      <JournalEditor key={`${ownerId}-${id}`} recipe={recipe} ownerId={ownerId} pending={pending} />
     </AuthLayout>
   );
 }
 
-type FavouriteNoteEditorProps = {
-  ownerId: number | null;
-  pending: boolean;
-  recipe: MealSummary;
-  savedNote: string;
-  savedPhotoUri?: string;
-  writeError?: string;
-};
-
-type PhotoFeedback = {
-  action: 'gallery' | 'camera' | 'remove';
-  tone: 'error' | 'info' | 'success';
-  message: string;
-};
-
-function FavouriteNoteEditor({ ownerId, pending, recipe, savedNote, savedPhotoUri, writeError }: FavouriteNoteEditorProps) {
+function JournalEditor({ ownerId, recipe, pending }: { ownerId: number; recipe: FavouriteMeal; pending: boolean }) {
   const { colors, mode } = useAppTheme();
   const styles = useStyles();
   const dispatch = useAppDispatch();
-  const [noteDraft, setNoteDraft] = useState(savedNote);
-  const [photoFeedback, setPhotoFeedback] = useState<PhotoFeedback | null>(null);
-  const noteStatus = pending ? 'Saving…' : noteDraft.trim() !== savedNote ? 'Unsaved changes' : savedNote ? 'Saved on this device' : '';
-  const lastNoteStatus = useRef(noteStatus);
+  const savedNote = recipe.note ?? '';
+  const [draft, setDraft] = useState(savedNote);
+  const latestDraft = useRef(savedNote);
+  const [noteResult, setNoteResult] = useState<FeedbackMessage | null>(null);
+  const [photoResult, setPhotoResult] = useState<(FeedbackMessage & { action: PhotoAction }) | null>(null);
+  const [active, setActive] = useState<PhotoAction | 'note' | null>(null);
+  const locked = useRef(false);
+  const busy = pending || active !== null;
+  const dirty = draft.trim() !== savedNote;
 
-  useEffect(() => {
-    if (Platform.OS === 'ios' && noteStatus && lastNoteStatus.current !== noteStatus) {
-      AccessibilityInfo.announceForAccessibility(noteStatus);
+  function begin(action: PhotoAction | 'note') {
+    if (locked.current || pending) return false;
+    locked.current = true;
+    setActive(action);
+    if (action === 'note') setNoteResult(null);
+    else setPhotoResult(null);
+    return true;
+  }
+
+  function finish() {
+    locked.current = false;
+    setActive(null);
+  }
+
+  async function saveNote() {
+    if (!dirty || !begin('note')) return;
+    const submittedDraft = draft;
+    const note = draft.trim();
+    Keyboard.dismiss();
+    try {
+      await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updateNote', note })).unwrap();
+      if (submittedDraft === latestDraft.current) {
+        latestDraft.current = note;
+        setDraft(note);
+        setNoteResult(note
+          ? { tone: 'success', title: 'Cooking note saved', detail: 'Available offline in your cookbook.' }
+          : { tone: 'success', title: 'Cooking note cleared', detail: 'The recipe stays in your cookbook.' });
+      }
+    } catch {
+      if (latestDraft.current.trim() !== savedNote) {
+        setNoteResult({ tone: 'error', title: 'Couldn’t save your note', detail: 'Your draft is still here. Tap Retry save to try again.' });
+      }
+    } finally {
+      finish();
     }
-    lastNoteStatus.current = noteStatus;
-  }, [noteStatus]);
+  }
 
-  useEffect(() => {
-    if (Platform.OS === 'ios' && photoFeedback) AccessibilityInfo.announceForAccessibility(photoFeedback.message);
-  }, [photoFeedback]);
+  async function choosePhoto(action: 'gallery' | 'camera') {
+    if (!begin(action)) return;
+    const gallery = action === 'gallery';
+    try {
+      const permission = gallery ? await ImagePicker.requestMediaLibraryPermissionsAsync() : await ImagePicker.requestCameraPermissionsAsync();
+      if (!permission.granted) {
+        const access = gallery ? 'photo library' : 'camera';
+        setPhotoResult({ action, tone: 'error', title: gallery ? 'Photo library access needed' : 'Camera access needed',
+          detail: permission.canAskAgain ? `Try again and allow ${access} access.` : `Allow ${access} access in Settings, then try again.` });
+        return;
+      }
+      const result = gallery
+        ? await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, quality: 0.85 })
+        : await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85 });
+      if (result.canceled || !result.assets[0]?.uri) {
+        setPhotoResult({ action, tone: 'info', title: result.canceled ? (gallery ? 'Photo selection cancelled' : 'Camera cancelled') : 'No photo received',
+          detail: 'Your journal is unchanged.' });
+        return;
+      }
+      const outcome = await replaceFavouritePhoto(result.assets[0].uri, recipe.id, recipe.photoUri, async photoUri => {
+        await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri })).unwrap();
+      });
+      setPhotoResult({ action, title: recipe.photoUri ? 'Kitchen photo replaced' : 'Kitchen photo added',
+        tone: outcome === 'saved-with-old-file' ? 'info' : 'success',
+        detail: outcome === 'saved-with-old-file' ? 'The new photo is saved. The old file could not be deleted.' : 'Saved on this device. Your note is unchanged.' });
+    } catch {
+      setPhotoResult({ action, tone: 'error', title: 'Couldn’t save the photo',
+        detail: gallery ? 'Choose from your gallery again. Your note is unchanged.' : 'Try taking the photo again. Your note is unchanged.' });
+    } finally {
+      finish();
+    }
+  }
 
-  useEffect(() => {
-    if (Platform.OS === 'ios' && writeError) AccessibilityInfo.announceForAccessibility(writeError);
-  }, [writeError]);
+  async function removePhoto() {
+    const oldUri = recipe.photoUri;
+    if (!oldUri || !begin('remove')) return;
+    try {
+      await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto' })).unwrap();
+      try {
+        await deleteFavouritePhotoFromDocuments(oldUri);
+        setPhotoResult({ action: 'remove', tone: 'success', title: 'Kitchen photo removed', detail: 'Your cooking note is unchanged.' });
+      } catch {
+        setPhotoResult({ action: 'remove', tone: 'info', title: 'Photo removed from your journal', detail: 'The image file could not be deleted from this device.' });
+      }
+    } catch {
+      setPhotoResult({ action: 'remove', tone: 'error', title: 'Couldn’t remove the photo', detail: 'The photo is still attached. Try Remove personal photo again.' });
+    } finally {
+      finish();
+    }
+  }
+
+  let saveLabel = savedNote && !draft.trim() ? 'Clear note' : 'Save note';
+  if (active === 'note') saveLabel = 'Saving…';
+  else if (noteResult?.tone === 'error') saveLabel = 'Retry save';
+  else if (noteResult?.tone === 'success') saveLabel = savedNote ? 'Note saved' : 'Note cleared';
 
   return (
     <View style={styles.noteEditor}>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Cooking note</Text>
-      <TextInput
-        accessibilityLabel="My cooking note"
-        accessibilityHint="Add a personal cooking note to this saved recipe"
-        maxLength={NOTE_MAX_LENGTH}
-        multiline
-        onChangeText={setNoteDraft}
-        placeholder="Add a note about how you made this dish"
-        keyboardAppearance={mode}
-        selectionColor={colors.accent}
-        placeholderTextColor={colors.muted}
-        style={styles.noteInput}
-        textAlignVertical="top"
-        value={noteDraft}
-      />
-      <View style={styles.noteStatus}>
-        <Text accessibilityLiveRegion="polite" style={styles.noteCounter}>{noteStatus}</Text>
-        <Text accessibilityLabel={`Note length ${noteDraft.length} of ${NOTE_MAX_LENGTH} characters`} style={styles.noteCounter}>
-          {noteDraft.length}/{NOTE_MAX_LENGTH}
-        </Text>
-      </View>
-      <View style={styles.actionFeedback}>
-        <ActionButton
-          accessibilityHint="Saves this note with your favourite recipe"
-          disabled={ownerId === null || pending}
-          icon="save"
-          label={pending ? 'Saving…' : 'Save note'}
-          onPress={() => {
-            if (ownerId !== null) {
-              dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updateNote', note: noteDraft }));
-            }
+      <GlassPanel style={styles.notePage}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Cooking note</Text>
+        <TextInput accessibilityLabel="My cooking note" accessibilityHint="Add a personal cooking note to this saved recipe"
+          maxLength={NOTE_MAX_LENGTH} multiline onChangeText={value => {
+            latestDraft.current = value;
+            setDraft(value);
+            setNoteResult(null);
           }}
-        />
-        {writeError ? <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.refreshErrorText}>{writeError}</Text> : null}
-      </View>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Kitchen photo</Text>
-      {savedPhotoUri ? (
-        <Image
-          accessibilityLabel={`Personal photo for ${recipe.name}`}
-          contentFit="cover"
-          source={{ uri: savedPhotoUri }}
-          style={styles.personalPhoto}
-        />
-      ) : null}
-      <View style={styles.actionFeedback}>
-        <ActionButton
-          accessibilityHint="Opens your photo library to choose an image for this favourite"
-          disabled={ownerId === null || pending}
-          variant="secondary"
-          icon="image"
-          label={savedPhotoUri ? 'Replace from gallery' : 'Choose from gallery'}
-          onPress={async () => {
-            setPhotoFeedback(null);
-            try {
-              const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-              if (!permission.granted) {
-                setPhotoFeedback({ action: 'gallery', tone: 'error', message: permission.canAskAgain
-                  ? 'Photo library access is needed to choose an image.'
-                  : 'Allow photo library access in Settings to choose an image.' });
-                return;
-              }
-              const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ['images'],
-                allowsEditing: true,
-                quality: 0.85,
-              });
-              if (result.canceled) {
-                setPhotoFeedback({ action: 'gallery', tone: 'info', message: 'Photo selection cancelled. Your note is unchanged.' });
-                return;
-              }
-              const uri = result.assets[0]?.uri;
-              if (!uri || ownerId === null) {
-                setPhotoFeedback({ action: 'gallery', tone: 'info', message: 'No photo was selected. Your note is unchanged.' });
-                return;
-              }
-              await replaceFavouritePhoto(uri, recipe.id, savedPhotoUri, async ownedUri => {
-                await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: ownedUri })).unwrap();
-              });
-              setPhotoFeedback({ action: 'gallery', tone: 'success', message: 'Photo saved on this device. Your note is unchanged.' });
-            } catch {
-              setPhotoFeedback({ action: 'gallery', tone: 'error', message: 'Could not save this photo. Your note is unchanged; try again.' });
-            }
-          }}
-        />
-        {photoFeedback?.action === 'gallery' ? (
-          <Text accessibilityRole={photoFeedback.tone === 'error' ? 'alert' : undefined}
-            accessibilityLiveRegion={photoFeedback.tone === 'error' ? 'assertive' : 'polite'}
-            style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text>
-        ) : null}
-      </View>
-      <View style={styles.actionFeedback}>
-        <ActionButton
-          accessibilityHint="Opens the camera so you can take a photo for this favourite"
-          disabled={ownerId === null || pending}
-          variant="secondary"
-          icon="camera"
-          label={savedPhotoUri ? 'Replace with camera photo' : 'Take a photo'}
-          onPress={async () => {
-            setPhotoFeedback(null);
-            try {
-              const permission = await ImagePicker.requestCameraPermissionsAsync();
-              if (!permission.granted) {
-                setPhotoFeedback({ action: 'camera', tone: 'error', message: permission.canAskAgain
-                  ? 'Camera permission is required to take a photo.'
-                  : 'Allow camera access in Settings to take a photo.' });
-                return;
-              }
-              const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.85 });
-              if (result.canceled) {
-                setPhotoFeedback({ action: 'camera', tone: 'info', message: 'Photo capture cancelled. Your note is unchanged.' });
-                return;
-              }
-              const uri = result.assets[0]?.uri;
-              if (!uri || ownerId === null) {
-                setPhotoFeedback({ action: 'camera', tone: 'info', message: 'No photo was captured. Your note is unchanged.' });
-                return;
-              }
-              await replaceFavouritePhoto(uri, recipe.id, savedPhotoUri, async ownedUri => {
-                await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto', photoUri: ownedUri })).unwrap();
-              });
-              setPhotoFeedback({ action: 'camera', tone: 'success', message: 'Photo saved on this device. Your note is unchanged.' });
-            } catch {
-              setPhotoFeedback({ action: 'camera', tone: 'error', message: 'Could not save this photo. Your note is unchanged; try again.' });
-            }
-          }}
-        />
-        {photoFeedback?.action === 'camera' ? (
-          <Text accessibilityRole={photoFeedback.tone === 'error' ? 'alert' : undefined}
-            accessibilityLiveRegion={photoFeedback.tone === 'error' ? 'assertive' : 'polite'}
-            style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text>
-        ) : null}
-      </View>
-      {savedPhotoUri ? (
-        <ActionButton
-          accessibilityHint="Removes the personal photo while keeping your cooking note"
-          disabled={ownerId === null || pending}
-          variant="danger"
-          icon="trash-2"
-          label="Remove personal photo"
-          onPress={async () => {
-            if (ownerId === null) return;
-            setPhotoFeedback(null);
-            try {
-              await dispatch(persistFavouriteChange({ ownerId, recipe, operation: 'updatePhoto' })).unwrap();
-              await deleteFavouritePhotoFromDocuments(savedPhotoUri);
-              setPhotoFeedback({ action: 'remove', tone: 'success', message: 'Photo removed. Your cooking note is unchanged.' });
-            } catch {
-              setPhotoFeedback({ action: 'remove', tone: 'error', message: 'Could not finish removing the photo. Your note is unchanged; check the saved entry and try again.' });
-            }
-          }}
-        />
-      ) : null}
-      {photoFeedback?.action === 'remove' ? (
-        <Text accessibilityRole={photoFeedback.tone === 'error' ? 'alert' : undefined}
-          accessibilityLiveRegion={photoFeedback.tone === 'error' ? 'assertive' : 'polite'}
-          style={photoFeedbackStyle(styles, photoFeedback.tone)}>{photoFeedback.message}</Text>
-      ) : null}
+          placeholder="Add a note about how you made this dish" keyboardAppearance={mode}
+          selectionColor={colors.accent} placeholderTextColor={colors.muted}
+          style={styles.noteInput} textAlignVertical="top" value={draft} />
+        <View style={styles.noteStatus}>
+          <Text style={styles.draftStatus}>{dirty ? 'Unsaved changes' : savedNote && !noteResult ? 'Saved on this device' : ''}</Text>
+          <Text accessibilityLabel={`Note length ${draft.length} of ${NOTE_MAX_LENGTH} characters`} style={styles.noteCounter}>
+            {draft.length}/{NOTE_MAX_LENGTH}
+          </Text>
+        </View>
+        <ActionButton disabled={busy || !dirty} busy={active === 'note'}
+          icon={noteResult?.tone === 'success' ? 'check' : 'save'}
+          label={saveLabel}
+          onPress={() => { void saveNote(); }} />
+        {noteResult ? <OperationFeedback {...noteResult} /> : null}
+      </GlassPanel>
+      <GlassPanel style={styles.photoPage}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Kitchen photo</Text>
+        {recipe.photoUri ? (
+          <Image accessibilityLabel={`Personal photo for ${recipe.name}`} contentFit="cover" source={{ uri: recipe.photoUri }} style={styles.personalPhoto} />
+        ) : (
+          <View style={styles.photoPlaceholder}>
+            <Feather name="camera" accessible={false} color={colors.accent} size={28} />
+            <Text style={styles.placeholderTitle}>Add your dish photo</Text>
+            <Text style={styles.photoInfoText}>Choose a photo or take one in your kitchen.</Text>
+          </View>
+        )}
+        <ActionButton accessibilityHint="Opens your photo library" disabled={busy}
+          variant={recipe.photoUri ? 'secondary' : 'primary'} busy={active === 'gallery'} icon="image"
+          label={recipe.photoUri ? 'Replace from gallery' : 'Choose from gallery'} onPress={() => choosePhoto('gallery')} />
+        {photoResult?.action === 'gallery' ? <OperationFeedback {...photoResult} /> : null}
+        <ActionButton accessibilityHint="Opens the camera" disabled={busy} variant="secondary"
+          busy={active === 'camera'} icon="camera" label={recipe.photoUri ? 'Replace with camera photo' : 'Take a photo'}
+          onPress={() => choosePhoto('camera')} />
+        {photoResult?.action === 'camera' ? <OperationFeedback {...photoResult} /> : null}
+        {recipe.photoUri ? <ActionButton accessibilityHint="Removes the personal photo while keeping your cooking note"
+          disabled={busy} variant="danger" busy={active === 'remove'} icon="trash-2" label="Remove personal photo" onPress={removePhoto} /> : null}
+        {photoResult?.action === 'remove' ? <OperationFeedback {...photoResult} /> : null}
+      </GlassPanel>
     </View>
   );
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  refreshErrorText: { color: colors.error, fontSize: type.body },
-  photoInfoText: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
-  photoSuccessText: { color: colors.accent, fontSize: type.caption, lineHeight: 20 },
-  actionFeedback: { gap: spacing.small },
-  noteEditor: { gap: spacing.medium, backgroundColor: colors.wash, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule, padding: spacing.medium },
+  photoInfoText: { color: colors.muted, fontFamily: bodyFont, fontSize: type.caption, lineHeight: 20 },
+  noteEditor: { gap: spacing.medium },
+  notePage: { gap: 12, padding: 18 },
+  photoPage: { gap: 12, padding: 18 },
+  photoPlaceholder: { minHeight: 136, backgroundColor: colors.wash, borderRadius: 18, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.rule, padding: 12, gap: 5, justifyContent: 'center', alignItems: 'center' },
+  placeholderTitle: { color: colors.ink, fontFamily: editorial, fontSize: 19 },
   personalPhoto: { width: '100%', height: 220, borderRadius: 12, backgroundColor: colors.rule },
   noteStatus: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing.small },
-  noteCounter: { color: colors.muted, fontSize: type.caption, textAlign: 'right' },
-  noteInput: { minHeight: 120, padding: spacing.medium, borderWidth: 1, borderColor: colors.rule, borderRadius: 8, backgroundColor: colors.surface, color: colors.ink, fontSize: type.body, lineHeight: 24 },
+  draftStatus: { flex: 1, color: colors.muted, fontFamily: bodyFont, fontSize: type.caption },
+  noteCounter: { color: colors.muted, fontFamily: bodyFont, fontSize: type.caption, textAlign: 'right' },
+  noteInput: { position: 'relative', minHeight: 120, padding: spacing.medium, borderWidth: 1, borderColor: colors.rule, borderRadius: 16, backgroundColor: colors.surface, color: colors.ink, fontFamily: bodyFont, fontSize: type.body, lineHeight: 24 },
   sectionTitle: { color: colors.ink, fontFamily: editorial, fontSize: 26 },
 }));
-
-function photoFeedbackStyle(styles: ReturnType<typeof useStyles>, tone: PhotoFeedback['tone']) {
-  if (tone === 'error') return styles.refreshErrorText;
-  return tone === 'success' ? styles.photoSuccessText : styles.photoInfoText;
-}

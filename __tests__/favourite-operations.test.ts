@@ -117,3 +117,12 @@ describe('persistFavouriteChange', () => {
     }]);
   });
 });
+
+it('rejects a note or photo update if the recipe has already been removed', async () => {
+  const store = makeStore();
+  for (const operation of ['updateNote', 'updatePhoto'] as const) {
+    await expect(store.dispatch(persistFavouriteChange({ ownerId: 1, recipe, operation })).unwrap())
+      .rejects.toMatchObject({ message: 'This recipe is no longer in your cookbook.' });
+  }
+  expect(favouritesSelectors.selectAll(store.getState())).toEqual([]);
+});
