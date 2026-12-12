@@ -7,7 +7,8 @@ import { FavouritesScreen } from '../src/features/favourites/FavouritesScreen';
 import authReducer, { sessionRestored } from '../src/features/auth/authSlice';
 import favouritesReducer, { favouritesHydrated, favouritesOwnerChanged } from '../src/features/favourites/favouritesSlice';
 import networkReducer from '../src/features/network/networkSlice';
-import recipeCacheReducer from '../src/features/recipes/recipeCacheSlice';
+import recipeCacheReducer, { recipeListSnapshotsRestored } from '../src/features/recipes/recipeCacheSlice';
+import { useGetMealCategoriesQuery } from '../src/features/recipes/services/recipesApi';
 import type { FavouriteMeal } from '../src/features/recipes/types';
 import { AppThemeProvider } from '../src/theme/AppTheme';
 
@@ -41,10 +42,10 @@ jest.mock('../src/features/recipes/services/recipesApi', () => {
   ];
   return {
     SRI_LANKAN_AREA: 'Sri Lankan',
-    useGetMealCategoriesQuery: () => ({
+    useGetMealCategoriesQuery: jest.fn(() => ({
       currentData: ['Chicken', 'Dessert'], error: undefined, isFetching: false,
       fulfilledTimeStamp: Date.now(), refetch: () => Promise.resolve(),
-    }),
+    })),
     useGetMealsByFilterQuery: (category: string) => ({
       currentData: category === 'Dessert' ? desserts : chicken,
       error: undefined, isFetching: false, isSuccess: true, refetch: () => Promise.resolve(),
@@ -138,4 +139,15 @@ test('the personalised Home greeting is the only profile action in the header', 
   expect(screen.getByText('Hi, Danu')).toBeTruthy();
   await fireEvent.press(links[0]);
   expect(navigation.navigate).toHaveBeenCalledWith('Profile');
+});
+
+test('a saved category remains reachable while the category service is unavailable', async () => {
+  jest.mocked(useGetMealCategoriesQuery).mockReturnValueOnce({
+    currentData: undefined, isFetching: false, error: { status: 'FETCH_ERROR', error: 'unreachable' }, refetch: jest.fn(),
+  } as never);
+  const store = createTestStore();
+  store.dispatch(recipeListSnapshotsRestored([{ key: 'Seafood', fetchedAt: Date.now() }]));
+  await renderScreen(store, <HomeScreen navigation={{ navigate: jest.fn() } as never} route={{ key: 'home', name: 'Home' } as never} />);
+  await fireEvent.press(screen.getByRole('button', { name: 'Seafood' }));
+  expect(screen.getByRole('header', { name: 'Seafood recipes' })).toBeTruthy();
 });

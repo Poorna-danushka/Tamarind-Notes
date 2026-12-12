@@ -1,10 +1,11 @@
 import { BrandMark } from '../../components/BrandMark';
+import { PageWash } from '../../components/PageWash';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
-import { boldFont, editorial, spacing, type } from '../../theme/tokens';
+import { bodyFont, boldFont, editorial, spacing, type } from '../../theme/tokens';
 import { useAppSelector } from '../../state/hooks';
 import { SRI_LANKAN_AREA, useGetMealCategoriesQuery, useGetMealsByFilterQuery } from '../recipes/services/recipesApi';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -45,6 +46,7 @@ export function HomeScreen({ navigation }: Props) {
     refetch: refetchMeals,
   } = useGetMealsByFilterQuery(selectedFilter);
   const recipeFreshness = useAppSelector(state => state.recipeCache);
+  const filterOptions = [...new Set([SRI_LANKAN_AREA, ...(categories ?? []), ...Object.keys(recipeFreshness.listFetchedAt)])];
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
   useReconnectRefresh([
     {
@@ -73,6 +75,7 @@ export function HomeScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
+      <PageWash />
       <FlatList
         data={meals ?? []}
         keyExtractor={meal => meal.id}
@@ -91,15 +94,9 @@ export function HomeScreen({ navigation }: Props) {
               onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [styles.greeting, pressed && styles.pressed]}>
               <BrandMark decorative size={38} /><Text style={styles.greetingText}>Hi, {profile?.firstName || 'cook'}</Text>
             </Pressable>
-            <View style={styles.welcome}>
-              <Text accessibilityRole="header" style={styles.title}>Find something delicious.</Text>
-              <Text style={styles.intro}>Browse recipes and save the ones you want to make again.</Text>
-            </View>
-            {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Showing cached recipes.</Text> : null}
+            <Text accessibilityRole="header" style={styles.title}>Discover recipes</Text>
+            {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Previously opened recipes may be available.</Text> : null}
             {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
-            <View style={styles.sectionHeading}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Explore cuisines and categories</Text>
-            </View>
             {categoriesError ? (
               <RequestFailure
                 message="Could not load recipe categories."
@@ -112,26 +109,25 @@ export function HomeScreen({ navigation }: Props) {
                 <ActivityIndicator color={colors.accent} />
                 <Text style={styles.feedbackText}>Loading categories...</Text>
               </View>
-            ) : categories ? (
-              <FlatList
-                horizontal
-                data={[SRI_LANKAN_AREA, ...categories.filter(category => category !== SRI_LANKAN_AREA)]}
-                keyExtractor={category => category}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.categoryList}
-                renderItem={({ item: category }) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: category === selectedFilter }}
-                    onPress={() => setSelectedFilter(category)}
-                    style={[styles.categoryChip, category === selectedFilter && styles.selectedCategoryChip]}>
-                    <Text style={[styles.categoryLabel, category === selectedFilter && styles.selectedCategoryLabel]}>
-                      {category}
-                    </Text>
-                  </Pressable>
-                )}
-              />
             ) : null}
+            <FlatList
+              horizontal
+              data={filterOptions}
+              keyExtractor={category => category}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryList}
+              renderItem={({ item: category }) => (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: category === selectedFilter }}
+                  onPress={() => setSelectedFilter(category)}
+                  style={[styles.categoryChip, category === selectedFilter && styles.selectedCategoryChip]}>
+                  <Text style={[styles.categoryLabel, category === selectedFilter && styles.selectedCategoryLabel]}>
+                    {category}
+                  </Text>
+                </Pressable>
+              )}
+            />
             {mealsError ? (
               <RequestFailure
                 message={`Could not load ${selectedFilter} recipes.`}
@@ -149,39 +145,35 @@ export function HomeScreen({ navigation }: Props) {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 12, paddingHorizontal: spacing.medium, paddingVertical: spacing.small, fontSize: type.caption, lineHeight: 19 },
+  offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 12, paddingHorizontal: spacing.medium, paddingVertical: spacing.small, fontFamily: bodyFont, fontSize: type.caption, lineHeight: 19 },
   greeting: { alignSelf: 'flex-start', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
   greetingText: { color: colors.accent, fontFamily: boldFont, fontSize: 17 },
   pressed: { opacity: 0.68 },
   screen: { flex: 1, backgroundColor: colors.paper },
   list: { flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
-  welcome: { gap: 6, paddingTop: spacing.small },
-  title: { color: colors.ink, fontSize: 34, lineHeight: 41, fontFamily: editorial, fontWeight: '800', letterSpacing: -0.8 },
-  intro: { color: colors.muted, fontSize: type.caption, lineHeight: 21, maxWidth: 520 },
-  sectionHeading: { marginTop: 2 },
-  sectionTitle: { color: colors.ink, fontSize: type.lead, fontFamily: editorial, fontWeight: '700' },
-  resultsTitle: { color: colors.ink, fontSize: type.lead, fontFamily: editorial, fontWeight: '700', marginTop: 2 },
-  error: { color: colors.error, fontSize: type.body },
+  title: { color: colors.ink, fontSize: type.title, fontFamily: editorial, letterSpacing: -1.3 },
+  resultsTitle: { color: colors.ink, fontSize: type.lead, fontFamily: editorial, marginTop: 2 },
+  error: { color: colors.error, fontFamily: bodyFont, fontSize: type.body },
   separator: { height: spacing.medium },
   categoryLoading: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.small },
   categoryList: { gap: spacing.small, paddingRight: spacing.page },
   categoryChip: {
-    minHeight: 42,
+    minHeight: 48,
     justifyContent: 'center',
     paddingHorizontal: spacing.medium,
-    borderRadius: 15,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.rule,
     backgroundColor: colors.surface,
   },
-  selectedCategoryChip: { backgroundColor: colors.highlight, borderColor: colors.highlight },
-  categoryLabel: { color: colors.ink, fontSize: type.caption, fontWeight: '600' },
-  selectedCategoryLabel: { color: colors.ink },
+  selectedCategoryChip: { backgroundColor: colors.accent, borderColor: colors.accent },
+  categoryLabel: { color: colors.ink, fontFamily: boldFont, fontSize: type.caption },
+  selectedCategoryLabel: { color: colors.paper },
   feedback: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.medium, padding: spacing.section },
   requestFailure: { gap: spacing.small, paddingVertical: spacing.small },
-  feedbackText: { color: colors.ink, fontSize: type.body },
-  emptyMessage: { color: colors.muted, fontSize: type.body, lineHeight: 24, paddingVertical: spacing.section, textAlign: 'center' },
+  feedbackText: { color: colors.ink, fontFamily: bodyFont, fontSize: type.body },
+  emptyMessage: { color: colors.muted, fontFamily: bodyFont, fontSize: type.body, lineHeight: 24, paddingVertical: spacing.section, textAlign: 'center' },
 }));
 
 function Separator() {

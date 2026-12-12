@@ -1,10 +1,10 @@
+import { GlassPanel } from '../../../components/GlassPanel';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { ActionButton } from '../../../components/ActionButton';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
-import { editorial, spacing, type } from '../../../theme/tokens';
+import { bodyFont, editorial, spacing, type } from '../../../theme/tokens';
 import { AuthLayout } from '../../auth/components/AuthLayout';
 import type { SignedInStackParamList } from '../../../navigation/signedInTypes';
 import { useGetMealDetailsQuery } from '../services/recipesApi';
@@ -85,21 +85,17 @@ export function RecipeDetailsScreen({ navigation, route }: Props) {
       ) : null}
       {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.refreshErrorText}>{favouriteWriteError}</Text> : null}
       <View style={styles.actionShelf}>
-        <View style={styles.sectionEyebrow}>
-          <Feather accessible={false} name="clock" size={15} color={colors.accent} />
-          <Text style={styles.eyebrowText}>YOUR NEXT KITCHEN PROJECT</Text>
-        </View>
         <FavouriteToggleButton recipe={meal} showLabel />
       </View>
       {favourite ? (
-        <View style={styles.noteEditor}>
+        <GlassPanel style={styles.noteEditor}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>My cooking journal</Text>
           {favourite.note ? <Text selectable style={styles.body}>{favourite.note}</Text> : null}
           {favourite.photoUri ? <Image accessibilityLabel={`Personal photo for ${meal.name}`}
             source={{ uri: favourite.photoUri }} contentFit="cover" style={styles.personalPhoto} /> : null}
           <ActionButton icon="edit-3" label={favourite.note || favourite.photoUri ? 'Edit note & photo' : 'Add note & photo'}
             onPress={() => navigation.navigate('CookingJournal', { recipeId: meal.id })} />
-        </View>
+        </GlassPanel>
       ) : <Text style={styles.hint}>Save this recipe to add your own note and photo.</Text>}
       {meal.ingredients.length > 0 ? (
         <View style={styles.ingredients}>
@@ -123,22 +119,20 @@ export function RecipeDetailsScreen({ navigation, route }: Props) {
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  image: { width: '100%', aspectRatio: 1.52, borderRadius: 24, backgroundColor: colors.rule },
-  actionShelf: { gap: spacing.small, padding: spacing.medium, borderRadius: 22, backgroundColor: colors.highlight },
-  sectionEyebrow: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
-  eyebrowText: { color: colors.accent, fontSize: 11, letterSpacing: 1, fontWeight: '800' },
+  image: { width: '100%', aspectRatio: 1.85, borderRadius: 20, backgroundColor: colors.rule },
+  actionShelf: { alignItems: 'flex-start' },
   refreshError: { gap: spacing.small },
-  refreshErrorText: { color: colors.error, fontSize: type.body },
-  hint: { color: colors.muted, fontSize: type.caption, lineHeight: 20 },
-  ingredients: { gap: spacing.small, padding: spacing.medium, borderRadius: 24, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
+  refreshErrorText: { color: colors.error, fontFamily: bodyFont, fontSize: type.body },
+  hint: { color: colors.muted, fontFamily: bodyFont, fontSize: type.caption, lineHeight: 20 },
+  ingredients: { gap: spacing.small, paddingVertical: spacing.small },
   ingredientName: { flex: 1, minWidth: 0 },
   ingredientRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.medium, paddingVertical: spacing.small, borderBottomWidth: 1, borderBottomColor: colors.rule },
   stackedIngredientRow: { flexDirection: 'column', gap: spacing.small },
-  measure: { color: colors.muted, fontSize: type.body, flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
+  measure: { color: colors.muted, fontFamily: bodyFont, fontSize: type.body, flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
   stackedMeasure: { maxWidth: '100%', textAlign: 'left' },
   instructions: { gap: spacing.small },
-  noteEditor: { gap: spacing.medium, backgroundColor: colors.wash, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule, padding: spacing.medium },
+  noteEditor: { gap: spacing.medium, padding: spacing.medium },
   personalPhoto: { width: '100%', height: 220, borderRadius: 18, backgroundColor: colors.rule },
-  sectionTitle: { color: colors.ink, fontFamily: editorial, fontSize: 23, fontWeight: '800', letterSpacing: -0.3 },
-  body: { color: colors.ink, fontSize: type.body, lineHeight: 25 },
+  sectionTitle: { color: colors.ink, fontFamily: editorial, fontSize: 27, letterSpacing: -0.6 },
+  body: { color: colors.ink, fontFamily: bodyFont, fontSize: type.body, lineHeight: 25 },
 }));

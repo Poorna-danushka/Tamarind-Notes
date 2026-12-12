@@ -90,6 +90,8 @@ test('Details shows the saved journal before ingredients and routes back to its 
   expect(screen.getByLabelText('Personal photo for Sri Lankan lentil curry').props.accessibilityHint)
     .toBe('file:///documents/lentil-curry.jpg');
   expect(screen.getByRole('header', { name: 'Ingredients' })).toBeTruthy();
+  expect(screen.getByText('A long ingredient name with many words')).toBeTruthy();
+  expect(screen.getByText('1/4 cup plus 2 tablespoons')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Edit note & photo' }));
 
   expect(navigation.navigate).toHaveBeenCalledWith('CookingJournal', { recipeId: '456' });

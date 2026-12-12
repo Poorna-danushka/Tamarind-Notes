@@ -1,7 +1,8 @@
+import { GlassPanel } from '../../../components/GlassPanel';
 import Feather from '@expo/vector-icons/Feather';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
-import { editorial, spacing } from '../../../theme/tokens';
+import { boldFont, editorial, spacing } from '../../../theme/tokens';
 import type { MealSummary } from '../../recipes/types';
 import type { ImageQuality } from '../../network/networkQualityPolicy';
 import { mealImageVariantUrl } from '../../recipes/services/mealImageUrl';
@@ -35,19 +36,14 @@ export function MealCard({ meal, imageQuality, onPress, featured = false, showCa
               uri={mealImageVariantUrl(meal.thumbnailUrl, imageQuality)}
               style={styles.cover}
             />
-            <View pointerEvents="none" style={styles.coverShade} />
-            <View pointerEvents="none" style={styles.featureCopy}>
-              <Text style={styles.featureEyebrow}>TODAY’S INSPIRATION</Text>
-              <Text numberOfLines={2} style={styles.featureName}>{meal.name}</Text>
-            </View>
           </View>
-          <View style={styles.featureFooter}>
+          <GlassPanel style={styles.caption}>
             <View style={styles.featureMeta}>
-              <Text style={styles.featureCategory}>{meal.category}</Text>
-              <Text numberOfLines={1} style={styles.featureHint}>A new idea for your kitchen</Text>
+              <Text style={styles.category}>{meal.category}</Text>
+              <Text style={styles.featureName}>{meal.name}</Text>
             </View>
-            <View style={styles.openMark}><Feather accessible={false} name="arrow-up-right" size={18} color={colors.ink} /></View>
-          </View>
+            <Feather accessible={false} name="arrow-up-right" size={21} color={colors.accent} />
+          </GlassPanel>
         </Pressable>
         <FavouriteToggleButton recipe={meal} style={styles.coverHeart} />
       </View>
@@ -69,9 +65,8 @@ export function MealCard({ meal, imageQuality, onPress, featured = false, showCa
           style={styles.image}
         />
         <View style={styles.details}>
-          {showCategory ? <Text style={styles.category}>{meal.category.toUpperCase()} · RECIPE</Text> : null}
-          <Text numberOfLines={2} style={styles.name}>{meal.name}</Text>
-          <View style={styles.rowHintWrap}><Text style={styles.rowHint}>View recipe</Text><Feather accessible={false} name="arrow-up-right" size={13} color={colors.accent} /></View>
+          {showCategory ? <Text style={styles.category}>{meal.category}</Text> : null}
+          <Text style={styles.name}>{meal.name}</Text>
         </View>
       </Pressable>
       <FavouriteToggleButton recipe={meal} style={styles.favouriteButton} />
@@ -80,28 +75,21 @@ export function MealCard({ meal, imageQuality, onPress, featured = false, showCa
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  featureCard: { position: 'relative', overflow: 'hidden', borderRadius: 25, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
+  featureCard: { position: 'relative', marginBottom: 4 },
   featureMain: { minWidth: 0 },
-  coverFrame: { position: 'relative', overflow: 'hidden', width: '100%', aspectRatio: 1.52, backgroundColor: colors.wash },
-  cover: { width: '100%', height: '100%', backgroundColor: colors.wash },
-  coverShade: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(13,32,24,0.32)' },
-  featureCopy: { position: 'absolute', left: spacing.medium, right: 64, bottom: spacing.medium, gap: 6 },
-  featureEyebrow: { color: '#E3F3A5', fontSize: 10, fontWeight: '800', letterSpacing: 1.3 },
-  featureName: { color: '#FFFFFF', fontFamily: editorial, fontSize: 26, lineHeight: 32, fontWeight: '700' },
-  featureFooter: { minHeight: 74, paddingHorizontal: spacing.medium, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small },
-  featureMeta: { flex: 1, gap: 3 },
-  featureCategory: { color: colors.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
-  featureHint: { color: colors.muted, fontSize: 13 },
-  openMark: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.wash },
-  card: { position: 'relative', flexDirection: 'row', alignItems: 'center', gap: spacing.small, minHeight: 124, padding: spacing.small, borderRadius: 21, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
+  coverFrame: { overflow: 'hidden', width: '100%', aspectRatio: 1.68, borderRadius: 24, backgroundColor: colors.wash },
+  cover: { width: '100%', height: '100%' },
+  caption: { marginTop: -44, marginHorizontal: 12, padding: spacing.medium, flexDirection: 'row', alignItems: 'center', gap: spacing.medium },
+  featureMeta: { flex: 1, gap: 4 },
+  featureName: { color: colors.ink, fontFamily: editorial, fontSize: 27, lineHeight: 33 },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, paddingVertical: spacing.small,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.rule },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.medium, minWidth: 0 },
-  details: { flex: 1, minWidth: 0, gap: 5, paddingVertical: 2 },
-  image: { width: 100, height: 104, borderRadius: 15, backgroundColor: colors.wash },
-  category: { color: colors.accent, fontWeight: '800', fontSize: 10, letterSpacing: 0.8 },
-  name: { color: colors.ink, fontFamily: editorial, fontSize: 18, lineHeight: 23, fontWeight: '700', flexShrink: 1, minWidth: 0 },
-  rowHintWrap: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  rowHint: { color: colors.muted, fontSize: 12, fontWeight: '600' },
-  favouriteButton: { width: 48, minWidth: 48, minHeight: 48, borderRadius: 15, paddingHorizontal: 0, backgroundColor: colors.wash, borderColor: colors.wash },
-  coverHeart: { position: 'absolute', top: spacing.medium, right: spacing.medium, width: 46, minWidth: 46, minHeight: 46, borderRadius: 16, paddingHorizontal: 0, borderColor: 'rgba(255,255,255,0.35)', backgroundColor: 'rgba(255,255,255,0.94)' },
+  details: { flex: 1, minWidth: 0, gap: 5 },
+  image: { width: 83, height: 88, borderRadius: 15, backgroundColor: colors.wash },
+  category: { color: colors.accent, fontFamily: boldFont, fontSize: 12, letterSpacing: 0.7 },
+  name: { color: colors.ink, fontFamily: editorial, fontSize: 21, lineHeight: 26 },
+  favouriteButton: { width: 48, borderRadius: 24, paddingHorizontal: 0, backgroundColor: colors.surface },
+  coverHeart: { position: 'absolute', top: 12, right: 12, width: 48, borderRadius: 24, paddingHorizontal: 0, backgroundColor: colors.surface },
   pressed: { opacity: 0.8 },
 }));
