@@ -27,3 +27,11 @@ Commit message I plan to use:
 ```text
 feat: add profile screen and refresh Sri Lankan recipe photos
 ```
+
+## Authentication and onboarding release
+
+ChatGPT helped review the release against the supplied project archive, restore missing release documentation, and diagnose TypeScript editor errors. It updated `tsconfig.json` to reference the installed Expo base config explicitly. The release checks recorded a clean dependency install from cache, a passing TypeScript check, 141 passing Jest tests, and iOS and Android Expo exports.
+
+## README and image verification
+
+ChatGPT helped document the app’s features, check the README image paths against Git, and remove three references to preview files that were missing. It checked the configured Wikimedia recipe images at the sizes used by the app and sampled one TheMealDB recipe image. It then placed the existing launcher icon at the top of the README, added section navigation, and organized the existing screenshots and guide preview. The README identifies which images are from an earlier build or a component render. The verification record for this documentation update covers paths and navigation links.
