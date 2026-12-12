@@ -81,6 +81,27 @@ npx expo export --platform all
 
 ### Screenshots supplied with the project
 
-[App icon](screenshots/01-app-icon.png) · [Login](screenshots/02-login.png) · [Register](screenshots/03-sign-up.png) · [Discover](screenshots/04-home.png) · [Cookbook](screenshots/05-cookbook.png) · [Profile](screenshots/06-profile.png) · [Recipe details](screenshots/07-recipe-details.png) · [Cooking journal](screenshots/08-cooking-journal.png) · [Dark appearance](screenshots/09-profile-dark.png)
+These captures come from an earlier mobile build. Select an image to see it at full size. [App icon](screenshots/01-app-icon.png).
 
-These images came from the uploaded project, before the new launch screen, username chooser and guide. Capture the final screens on your device for submission. The new [guide layout preview](screenshots/first-use-preview.png) is a component render with fixture data.
+| Login | Discover (Home) | Recipe Details |
+| :---: | :---: | :---: |
+| <a href="screenshots/02-login.png"><img src="screenshots/02-login.png" alt="Cloveleaf sign-in form with username and password fields over an egg hopper photograph." width="165"></a> | <a href="screenshots/04-home.png"><img src="screenshots/04-home.png" alt="Sri Lankan category selected, with Chicken Kottu Roti featured above the recipe list." width="165"></a> | <a href="screenshots/07-recipe-details.png"><img src="screenshots/07-recipe-details.png" alt="Chicken Kottu Roti with its saved status, journal action and ingredient quantities." width="165"></a> |
+
+| Cookbook (Favourites) | Cooking Journal | Profile |
+| :---: | :---: | :---: |
+| <a href="screenshots/05-cookbook.png"><img src="screenshots/05-cookbook.png" alt="Chicken Kottu Roti saved in My cookbook with the Add note and photo action." width="165"></a> | <a href="screenshots/08-cooking-journal.png"><img src="screenshots/08-cooking-journal.png" alt="The empty note editor, character counter, gallery picker and camera action for Chicken Kottu Roti." width="165"></a> | <a href="screenshots/06-profile.png"><img src="screenshots/06-profile.png" alt="Profile in light mode with saved recipe, cooking note and photo totals." width="165"></a> |
+
+<details>
+<summary><strong>More mobile screens</strong> · Registration and dark appearance</summary>
+
+| Create account · earlier form | Profile · dark appearance |
+| :---: | :---: |
+| <a href="screenshots/03-sign-up.png"><img src="screenshots/03-sign-up.png" alt="Earlier registration form with editable name, username, email and password fields." width="170"></a> | <a href="screenshots/09-profile-dark.png"><img src="screenshots/09-profile-dark.png" alt="The same profile and cookbook totals in dark mode." width="170"></a> |
+
+</details>
+
+#### First-use guide preview
+
+This component preview uses sample data.
+
+<a href="screenshots/first-use-preview.png"><img src="screenshots/first-use-preview.png" alt="A small guide above the tabs points to Profile and offers Skip and Done." width="170"></a>
