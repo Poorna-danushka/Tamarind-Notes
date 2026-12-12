@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { Provider } from 'react-redux';
 import { HomeScreen } from '../src/features/home/HomeScreen';
 import { FavouritesScreen } from '../src/features/favourites/FavouritesScreen';
-import authReducer from '../src/features/auth/authSlice';
+import authReducer, { sessionRestored } from '../src/features/auth/authSlice';
 import favouritesReducer, { favouritesHydrated, favouritesOwnerChanged } from '../src/features/favourites/favouritesSlice';
 import networkReducer from '../src/features/network/networkSlice';
 import recipeCacheReducer from '../src/features/recipes/recipeCacheSlice';
@@ -128,3 +128,14 @@ test('Favourites keeps the remaining recipe and opens each row by its ID after o
   expect(screen.getByRole('button', { name: 'Add note & photo' })).toBeTruthy();
 });
 
+test('the personalised Home greeting is the only profile action in the header', async () => {
+  const store = createTestStore();
+  store.dispatch(sessionRestored({ id: 42, firstName: 'Danu', lastName: 'Silva', username: 'sample-cook', email: 'cook@example.com' }));
+  const navigation = { navigate: jest.fn() };
+  await renderScreen(store, <HomeScreen navigation={navigation as never} route={{ key: 'home', name: 'Home' } as never} />);
+  const links = screen.getAllByRole('button', { name: /profile/i });
+  expect(links).toHaveLength(1);
+  expect(screen.getByText('Hi, Danu')).toBeTruthy();
+  await fireEvent.press(links[0]);
+  expect(navigation.navigate).toHaveBeenCalledWith('Profile');
+});

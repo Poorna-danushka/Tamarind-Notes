@@ -1,11 +1,10 @@
-import Feather from '@expo/vector-icons/Feather';
-import { JournalHeader } from '../../components/JournalHeader';
+import { BrandMark } from '../../components/BrandMark';
 import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
-import { editorial, spacing, type } from '../../theme/tokens';
+import { boldFont, editorial, spacing, type } from '../../theme/tokens';
 import { useAppSelector } from '../../state/hooks';
 import { SRI_LANKAN_AREA, useGetMealCategoriesQuery, useGetMealsByFilterQuery } from '../recipes/services/recipesApi';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -87,16 +86,12 @@ export function HomeScreen({ navigation }: Props) {
         windowSize={5}
         ListHeaderComponent={(
           <View style={styles.header}>
-            <JournalHeader>
-              <Pressable accessibilityRole="button" accessibilityLabel="Open profile"
-                onPress={() => navigation.navigate('Profile')} style={styles.accountButton}>
-                <View style={styles.avatar}><Text style={styles.avatarText}>{profile?.firstName?.slice(0, 1).toUpperCase() ?? '?'}</Text></View>
-                {profile ? <Text numberOfLines={1} style={styles.accountName}>{profile.firstName}</Text> : null}
-                <Feather name="user" accessible={false} color={colors.muted} size={17} />
-              </Pressable>
-            </JournalHeader>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Hi, ${profile?.firstName || 'cook'}. Open profile`}
+              accessibilityHint="Opens your profile"
+              onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [styles.greeting, pressed && styles.pressed]}>
+              <BrandMark decorative size={38} /><Text style={styles.greetingText}>Hi, {profile?.firstName || 'cook'}</Text>
+            </Pressable>
             <View style={styles.welcome}>
-              <Text style={styles.eyebrow}>WELCOME{profile?.firstName ? `, ${profile.firstName.toUpperCase()}` : ''}</Text>
               <Text accessibilityRole="header" style={styles.title}>Find something delicious.</Text>
               <Text style={styles.intro}>Browse recipes and save the ones you want to make again.</Text>
             </View>
@@ -155,15 +150,13 @@ export function HomeScreen({ navigation }: Props) {
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   offline: { color: colors.ink, backgroundColor: colors.wash, borderRadius: 12, paddingHorizontal: spacing.medium, paddingVertical: spacing.small, fontSize: type.caption, lineHeight: 19 },
-  accountButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small, paddingHorizontal: spacing.small, borderRadius: 16, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
-  avatar: { width: 32, height: 32, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.highlight },
-  avatarText: { color: colors.ink, fontSize: type.caption, fontWeight: '800' },
-  accountName: { maxWidth: 92, color: colors.ink, fontSize: type.caption, fontWeight: '700' },
+  greeting: { alignSelf: 'flex-start', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  greetingText: { color: colors.accent, fontFamily: boldFont, fontSize: 17 },
+  pressed: { opacity: 0.68 },
   screen: { flex: 1, backgroundColor: colors.paper },
   list: { flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, width: '100%', maxWidth: 740, alignSelf: 'center' },
   header: { gap: spacing.medium, marginBottom: spacing.medium },
   welcome: { gap: 6, paddingTop: spacing.small },
-  eyebrow: { color: colors.accent, fontSize: 10, fontWeight: '800', letterSpacing: 1.25 },
   title: { color: colors.ink, fontSize: 34, lineHeight: 41, fontFamily: editorial, fontWeight: '800', letterSpacing: -0.8 },
   intro: { color: colors.muted, fontSize: type.caption, lineHeight: 21, maxWidth: 520 },
   sectionHeading: { marginTop: 2 },
