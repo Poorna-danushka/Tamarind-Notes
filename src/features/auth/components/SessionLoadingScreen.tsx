@@ -1,13 +1,17 @@
+import { PageWash } from '../../../components/PageWash';
+import { BrandMark } from '../../../components/BrandMark';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
-import { editorial, spacing, type } from '../../../theme/tokens';
+import { bodyFont, editorial, spacing, type } from '../../../theme/tokens';
 
 export function SessionLoadingScreen() {
   const { colors } = useAppTheme();
   const styles = useStyles();
   return (
     <View accessibilityLabel="Restoring your session" style={styles.screen}>
-      <Text style={styles.brand}>Tamarind Notes</Text>
+      <PageWash />
+      <BrandMark size={72} />
+      <Text style={styles.brand}>Cloveleaf</Text>
       <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} size="large" />
       <Text style={styles.label}>Checking your account…</Text>
     </View>
@@ -17,5 +21,5 @@ export function SessionLoadingScreen() {
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   screen: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.medium, backgroundColor: colors.paper },
   brand: { fontFamily: editorial, color: colors.ink, fontSize: type.title },
-  label: { color: colors.ink, fontSize: type.body },
+  label: { color: colors.ink, fontFamily: bodyFont, fontSize: type.body },
 }));

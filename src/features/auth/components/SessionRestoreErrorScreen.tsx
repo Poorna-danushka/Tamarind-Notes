@@ -1,7 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { PageWash } from '../../../components/PageWash';
+import { GlassPanel } from '../../../components/GlassPanel';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
 import { createThemedStyles } from '../../../theme/AppTheme';
-import { editorial, spacing, type } from '../../../theme/tokens';
+import { bodyFont, editorial, spacing, type } from '../../../theme/tokens';
 import type { RestoreErrorKind } from '../authSlice';
 
 type SessionRestoreErrorScreenProps = {
@@ -17,20 +19,27 @@ export function SessionRestoreErrorScreen({ kind, onRetry }: SessionRestoreError
 
   return (
     <View style={styles.screen}>
-      <Text accessibilityRole="header" style={styles.title}>Can’t verify your account</Text>
-      <Text style={styles.message}>{message}</Text>
-      <ActionButton
-        accessibilityHint="Tries to verify your saved session again"
-        icon="refresh-cw"
-        label="Retry"
-        onPress={onRetry}
-      />
+      <PageWash />
+      <ScrollView contentContainerStyle={styles.content}>
+        <GlassPanel style={styles.panel}>
+          <Text accessibilityRole="header" style={styles.title}>Can’t verify your account</Text>
+          <Text style={styles.message}>{message}</Text>
+          <ActionButton
+            accessibilityHint="Tries to verify your saved session again"
+            icon="refresh-cw"
+            label="Retry"
+            onPress={onRetry}
+          />
+        </GlassPanel>
+      </ScrollView>
     </View>
   );
 }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  screen: { flex: 1, justifyContent: 'center', gap: spacing.medium, padding: spacing.page, backgroundColor: colors.paper },
+  screen: { flex: 1, backgroundColor: colors.paper },
+  content: { flexGrow: 1, justifyContent: 'center', padding: spacing.page },
+  panel: { padding: spacing.page, gap: spacing.medium },
   title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
-  message: { color: colors.ink, fontSize: type.body, lineHeight: 24, marginBottom: spacing.small },
+  message: { color: colors.ink, fontFamily: bodyFont, fontSize: type.body, lineHeight: 24, marginBottom: spacing.small },
 }));

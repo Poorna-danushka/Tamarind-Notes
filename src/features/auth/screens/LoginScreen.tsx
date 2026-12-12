@@ -1,12 +1,10 @@
+import { OperationFeedback } from '../../../components/OperationFeedback';
 import { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { StyleSheet, Text } from 'react-native';
 import { ActionButton } from '../../../components/ActionButton';
 import { FormField, type FormFieldInput } from '../../../components/FormField';
 import { AccountPage } from '../components/AccountPage';
 import type { AuthStackParamList } from '../../../navigation/types';
-import { createThemedStyles } from '../../../theme/AppTheme';
-import { spacing, type } from '../../../theme/tokens';
 import { AuthServiceError } from '../services/authService';
 import { SecureSessionError, signInAndStoreSession } from '../services/authSessionService';
 import { validateLogin, type LoginErrors, type LoginValues } from '../validation/login';
@@ -16,11 +14,12 @@ import { sessionRestored } from '../authSlice';
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation, route }: Props) {
-  const styles = useStyles();
+  const usernameRef = useRef<FormFieldInput>(null);
   const passwordRef = useRef<FormFieldInput>(null);
   const dispatch = useAppDispatch();
   const [values, setValues] = useState<LoginValues>({ username: '', password: '' });
   const [errors, setErrors] = useState<LoginErrors>({});
+  const submissionInFlight = useRef(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string>();
 
@@ -31,10 +30,15 @@ export function LoginScreen({ navigation, route }: Props) {
   };
 
   const signIn = async () => {
+    if (submissionInFlight.current) return;
     const nextErrors = validateLogin(values);
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (nextErrors.username || nextErrors.password) {
+      (nextErrors.username ? usernameRef : passwordRef).current?.focus();
+      return;
+    }
 
+    submissionInFlight.current = true;
     setIsSubmitting(true);
     setAuthError(undefined);
     try {
@@ -51,17 +55,20 @@ export function LoginScreen({ navigation, route }: Props) {
         setAuthError('Sign-in is temporarily unavailable. Please try again.');
       }
     } finally {
+      submissionInFlight.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
-    <AccountPage onChangePage={() => navigation.navigate('Register')}>
+    <AccountPage busy={isSubmitting} onChangePage={() => navigation.navigate('Register')}>
       {route.params?.notice ? (
-        <Text accessibilityLiveRegion="polite" style={styles.notice}>{route.params.notice}</Text>
+        <OperationFeedback tone="success" title={route.params.notice} />
       ) : null}
       <FormField
+        editable={!isSubmitting}
         autoCapitalize="none"
+        inputRef={usernameRef}
         autoComplete="username"
         error={errors.username}
         onSubmitEditing={() => passwordRef.current?.focus()}
@@ -73,6 +80,7 @@ export function LoginScreen({ navigation, route }: Props) {
         value={values.username}
       />
       <FormField
+        editable={!isSubmitting}
         autoCapitalize="none"
         autoComplete="current-password"
         error={errors.password}
@@ -86,27 +94,16 @@ export function LoginScreen({ navigation, route }: Props) {
         textContentType="password"
         value={values.password}
       />
-      {authError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{authError}</Text> : null}
+      {authError ? <OperationFeedback tone="error" title="Couldn’t sign in" detail={authError} /> : null}
       <ActionButton
         accessibilityHint="Signs in to your account"
         disabled={isSubmitting}
+        busy={isSubmitting}
         icon="log-in"
         label={isSubmitting ? 'Signing in…' : 'Sign in'}
         onPress={signIn}
       />
+
     </AccountPage>
   );
 }
-
-const useStyles = createThemedStyles(colors => StyleSheet.create({
-  notice: {
-    color: colors.ink,
-    backgroundColor: colors.surface,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.accent,
-    padding: spacing.medium,
-    fontSize: type.body,
-    lineHeight: 23,
-  },
-  error: { color: colors.error, fontSize: type.body },
-}));

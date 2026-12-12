@@ -1,9 +1,11 @@
+import { PageWash } from '../../../components/PageWash';
+import { GlassPanel } from '../../../components/GlassPanel';
 import { JournalHeader } from '../../../components/JournalHeader';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { createThemedStyles } from '../../../theme/AppTheme';
-import { editorial, spacing, type } from '../../../theme/tokens';
+import { bodyFont, editorial, spacing, type } from '../../../theme/tokens';
 
 type AuthLayoutProps = {
   title: string;
@@ -17,12 +19,18 @@ export function AuthLayout({ title, description, children, cover, hasNativeHeade
   const styles = useStyles();
   return (
     <SafeAreaView edges={hasNativeHeader ? ['left', 'bottom', 'right'] : undefined} style={styles.safeArea}>
+      <PageWash />
       <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.page}>
           {hasNativeHeader ? null : <JournalHeader />}
           {cover}
-          <Text accessibilityRole="header" style={styles.title}>{title}</Text>
-          <Text style={styles.description}>{description}</Text>
+          {cover ? <GlassPanel style={styles.caption}>
+            <Text style={styles.description}>{description}</Text>
+            <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+          </GlassPanel> : <View style={styles.heading}>
+            <Text accessibilityRole="header" style={styles.title}>{title}</Text>
+            <Text style={styles.description}>{description}</Text>
+          </View>}
           <View style={styles.actions}>{children}</View>
         </View>
       </ScrollView>
@@ -35,6 +43,8 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   content: { flexGrow: 1, padding: spacing.page, paddingVertical: spacing.section },
   page: { width: '100%', maxWidth: 620, alignSelf: 'center', gap: spacing.medium },
   title: { color: colors.ink, fontSize: type.title, fontFamily: editorial },
-  description: { color: colors.muted, fontSize: type.body, lineHeight: 24 },
+  description: { color: colors.muted, fontFamily: bodyFont, fontSize: type.body, lineHeight: 24 },
+  heading: { gap: spacing.small },
+  caption: { marginTop: -48, marginHorizontal: 10, padding: spacing.medium, gap: 4 },
   actions: { alignItems: 'stretch', gap: spacing.medium, marginTop: spacing.small, paddingBottom: spacing.section },
 }));

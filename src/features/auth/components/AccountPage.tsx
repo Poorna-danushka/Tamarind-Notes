@@ -1,111 +1,67 @@
-import Feather from '@expo/vector-icons/Feather';
-import type { ReactNode } from 'react';
-import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useEffect, useState } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
-import { coverInk, coverScrim, editorial, spacing, type } from '../../../theme/tokens';
+import { useEffect, useState, useRef, useContext, type ComponentRef, type ReactNode } from 'react';
+import { Image, Keyboard, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { BlurTargetView } from 'expo-blur';
+import { SafeAreaInsetsContext, SafeAreaView } from 'react-native-safe-area-context';
 import { BrandMark } from '../../../components/BrandMark';
+import { GlassPanel } from '../../../components/GlassPanel';
+import { ActionButton } from '../../../components/ActionButton';
+import { createThemedStyles } from '../../../theme/AppTheme';
+import { bodyFont, coverInk, coverScrim, editorial, spacing } from '../../../theme/tokens';
 
-type Props = {
-  register?: boolean;
-  onChangePage: () => void;
-  children: ReactNode;
-};
+type Props = { register?: boolean; busy?: boolean; onChangePage: () => void; children: ReactNode };
 
-export function AccountPage({ register = false, onChangePage, children }: Props) {
+export function AccountPage({ register = false, busy = false, onChangePage, children }: Props) {
   const styles = useStyles();
-  const { height } = useWindowDimensions();
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const insets = useContext(SafeAreaInsetsContext);
+  const { height, fontScale } = useWindowDimensions();
+  const [keyboard, setKeyboard] = useState(false);
+  const photoTarget = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const show = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
-    const hide = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKeyboard(true));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboard(false));
+    return () => { show.remove(); hide.remove(); };
   }, []);
-  const compact = height < 760 || keyboardVisible;
-  const { colors } = useAppTheme();
+  const compact = keyboard || height < 620 || fontScale > 1.4;
+  const heroHeight = compact ? 72 : Math.round(height * (register ? 0.18 : 0.29));
   return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}>
-        <View style={styles.page}>
-          <View style={styles.topBar}>
-            <View style={styles.identity}>
-              {register ? (
-                <Pressable onPress={onChangePage} accessibilityRole="button" accessibilityLabel="Back to sign in" style={styles.backButton}>
-                  <Feather name="arrow-left" size={19} color={colors.ink} />
-                </Pressable>
-              ) : null}
-              <BrandMark size={44} />
-              <View style={styles.identityCopy}>
-                <Text numberOfLines={1} style={styles.brand}>Tamarind Notes</Text>
-                <Text numberOfLines={1} style={styles.brandCaption}>YOUR RECIPE JOURNAL</Text>
+    <View style={styles.screen}>
+      <BlurTargetView ref={photoTarget} pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Image accessible={false} source={require('../../../../assets/breakfast-cover.jpg')} resizeMode="cover" style={styles.backgroundPhoto} />
+      </BlurTargetView>
+      <SafeAreaView style={styles.safe}>
+        <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+          <View style={styles.page}>
+            <View style={[styles.hero, { minHeight: heroHeight }]}>
+              <View style={styles.brand}><BrandMark decorative size={38} /><Text style={styles.wordmark}>Cloveleaf</Text></View>
+            </View>
+            <GlassPanel style={styles.sheet} target={Platform.OS === 'android' ? photoTarget : undefined}>
+              <View style={styles.heading}>
+                <Text accessibilityRole="header" style={styles.title}>{register ? 'Create an account' : 'Welcome back'}</Text>
+                <Text style={styles.subtitle}>{register ? 'Enter your details to register.' : 'Sign in to your personal cookbook.'}</Text>
               </View>
-            </View>
-          </View>
-          <View style={[styles.hero, compact && styles.compactHero]}>
-            <View accessible={false} style={styles.decor} />
-            <Text style={styles.eyebrow}>{register ? 'A PLACE FOR YOUR FAVOURITES' : 'COOK · KEEP · MAKE IT YOURS'}</Text>
-            <Text style={[styles.heroTitle, compact && styles.compactHeroTitle]}>{register ? 'Start your recipe journal.' : 'Good food deserves a story.'}</Text>
-            {!compact ? <Text style={styles.heroSubtitle}>{register
-              ? 'Save the recipes and little kitchen discoveries you want to remember.'
-              : 'Pick up where you left off and find something lovely to cook.'}</Text> : null}
-          </View>
-          <View style={styles.sheet}>
-            <View style={styles.titleBlock}>
-              <Text accessibilityRole="header" style={styles.heading}>{register ? 'Create an account' : 'Welcome back'}</Text>
-              <Text style={styles.subtitle}>{register
-                ? 'Try the demo sign-up flow. The sample service does not save new accounts.'
-                : 'Sign in to your personal cookbook.'}</Text>
-            </View>
-            {children}
-            {!register ? (
+              <View style={styles.fields}>{children}</View>
               <View style={styles.footer}>
-                <Text style={styles.footerText}>New here?</Text>
-                <Pressable accessibilityRole="button" onPress={onChangePage} style={styles.link}>
-                  <Text style={styles.linkLabel}>Create an account</Text>
-                  <Feather name="arrow-right" size={16} color={colors.accent} />
-                </Pressable>
+                <ActionButton disabled={busy} variant="secondary" icon={register ? 'arrow-left' : 'user-plus'}
+                  label={register ? 'Back to sign in' : 'Create an account'} onPress={onChangePage} />
               </View>
-            ) : null}
+            </GlassPanel>
           </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+      <View pointerEvents="none" style={[styles.statusBackdrop, { height: insets?.top ?? 0 }]} />
+    </View>
   );
 }
-
 const useStyles = createThemedStyles(colors => StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.paper },
-  content: { flexGrow: 1 },
-  page: { width: '100%', maxWidth: 620, alignSelf: 'center', flexGrow: 1, paddingHorizontal: spacing.medium, paddingTop: spacing.small, paddingBottom: spacing.section, gap: spacing.medium },
-  topBar: { minHeight: 56, flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center', gap: spacing.small },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, flexShrink: 1 },
-  identityCopy: { gap: 2, flexShrink: 1 },
-  brand: { color: colors.ink, fontSize: type.body, fontFamily: editorial, fontWeight: '700' },
-  brandCaption: { color: colors.muted, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
-  backButton: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.rule },
-  hero: { position: 'relative', overflow: 'hidden', minHeight: 170, padding: spacing.page,
-    borderRadius: 24, backgroundColor: coverScrim, justifyContent: 'center', gap: spacing.small },
-  compactHero: { minHeight: 116, padding: spacing.medium },
-  decor: { position: 'absolute', width: 150, height: 150, borderRadius: 75, right: -42, top: -65, backgroundColor: 'rgba(217,239,122,0.13)' },
-  eyebrow: { color: colors.highlight, fontSize: 10, fontWeight: '800', letterSpacing: 1.4 },
-  heroTitle: { maxWidth: 440, color: coverInk, fontSize: 30, lineHeight: 36, fontFamily: editorial, fontWeight: '700', letterSpacing: -0.5 },
-  compactHeroTitle: { fontSize: 25, lineHeight: 30 },
-  heroSubtitle: { maxWidth: 430, color: '#D5E2D7', fontSize: type.caption, lineHeight: 21 },
-  sheet: { flexGrow: 1, borderRadius: 24,
-    backgroundColor: colors.surface, padding: spacing.page, gap: spacing.medium, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
-  titleBlock: { gap: spacing.small, paddingBottom: 4 },
-  heading: { color: colors.ink, fontSize: 28, lineHeight: 35, fontFamily: editorial, fontWeight: '700' },
-  subtitle: { color: colors.muted, fontSize: type.body, lineHeight: 23 },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap',
-    gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.rule },
-  footerText: { color: colors.muted, fontSize: type.caption },
-  link: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
-  linkLabel: { color: colors.accent, fontSize: type.caption, fontWeight: '700' },
+  backgroundPhoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  screen: { flex: 1, backgroundColor: coverScrim }, safe: { flex: 1 },
+  statusBackdrop: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.paper },
+  scroll: { flexGrow: 1, padding: 12 }, page: { width: '100%', maxWidth: 570, alignSelf: 'center', flexGrow: 1, justifyContent: 'flex-end' },
+  hero: { flexGrow: 1, justifyContent: 'flex-start', alignItems: 'flex-start', padding: 6 },
+  brand: { flexDirection: 'row', alignItems: 'center', padding: 5, paddingRight: 14, backgroundColor: 'rgba(12,45,37,0.84)', borderRadius: 40, gap: 9 },
+  wordmark: { color: coverInk, fontSize: 23, fontFamily: editorial },
+  sheet: { padding: spacing.page, gap: 18, borderRadius: 30 },
+  heading: { gap: 4 }, title: { color: colors.ink, fontFamily: editorial, fontSize: 34, letterSpacing: -1.2 },
+  subtitle: { color: colors.muted, fontFamily: bodyFont, fontSize: 15, lineHeight: 21 },
+  fields: { gap: 12 }, footer: { borderTopColor: colors.rule, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 13 },
 }));
