@@ -1,3 +1,4 @@
+import { matchesConfiguredAccount } from '../../../config/classroomAccount';
 import type { AuthSession, UserProfile } from '../types';
 import { AUTH_CURRENT_USER_PATH, AUTH_LOGIN_PATH, getAuthApiEndpoint } from '../../../config/apiConfig';
 
@@ -68,6 +69,7 @@ function parseSession(value: unknown): AuthSession {
 export async function loginWithAuthApi(username: string, password: string): Promise<AuthSession> {
   const endpoint = getAuthApiEndpoint(AUTH_LOGIN_PATH);
   if (!endpoint) throw new AuthServiceError('service');
+  if (!await matchesConfiguredAccount(username, password)) throw new AuthServiceError('invalid-credentials');
   const response = await fetchWithTimeout(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
