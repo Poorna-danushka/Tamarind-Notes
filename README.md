@@ -17,8 +17,6 @@ npm start -- --lan
 
 In Windows PowerShell, use `npm.cmd` and `npx.cmd` if your execution policy blocks the PowerShell wrappers.
 
-In Windows PowerShell, use npm.cmd and npx.cmd if the execution policy blocks the PowerShell wrappers.
-
 Use an Expo Go installation compatible with SDK 58. Keep Metro running and connect the computer and phone to the same Wi-Fi. Scan the QR code with Camera on iPhone or Expo Go on Android. Native builds use the launcher artwork in `app.json`. The Expo Go launcher itself keeps its own icon.
 
 ### Sign in and environment configuration
@@ -29,18 +27,23 @@ The app checks the configured pair and requires a successful DummyJSON token exc
 
 **Create account** uses the simulated registration allowed by the brief. Enter a name, choose one of the two suggested handles, and complete the form. A successful registration opens Discover with the entered first name. The registration password is used only for form validation and is discarded. A temporary local profile in SecureStore keeps this session and its journal available through an app restart. Sign-out erases the temporary profile, cookbook, owned photos and guide flag. This handle cannot be reused on Login. The active profile does not receive a DummyJSON access token.
 
-## App flow
+## Features
 
-| Screen | What you can do |
+| Feature | What you can do |
 | --- | --- |
-| Launch | The Cloveleaf icon and name appear while the app prepares fonts, cached recipes and the active session. |
-| Login and Register | Sign in with the configured classroom account or open a temporary cookbook using one of two suggested usernames. |
-| First-use guide | Three small tips point to Discover, Cookbook and Profile. Next advances the guide. Skip or Done dismisses it for that owner. |
-| Discover | Tap the personalised greeting to open Profile. Switch between Sri Lankan dishes and TheMealDB categories, scroll the recipe list, open a dish, save it or retry a failed request. |
-| Recipe details | Read ingredients, measures and method, add or remove a favourite, see its personal note and photo, and open its editor. |
-| Cookbook | Browse the signed-in account’s saved dishes and journal previews. Open the recipe or edit its journal directly. The empty state returns to Discover. |
-| Cooking journal | Edit a note up to 500 characters, save or clear it, choose a gallery photo, take a camera photo, replace or remove it. Saving the note and saving a photo are separate actions. |
-| Profile | Check the current account and its recipe, note and photo totals. Return to the cookbook or sign out. Appearance follows the device setting. |
+| Branded launch and session restore | See the Cloveleaf mark while the app loads. Resume an active account or open Login when signed out. Retry if the app cannot verify the stored session. |
+| Classroom sign-in | Sign in with the configured DummyJSON account. Field errors and service or storage feedback explain what to correct or retry. Signing out clears the session and preserves that account’s cookbook for the next sign-in. |
+| Temporary registration | Enter your name, select one of two suggested usernames, and complete the email and password fields. Registration opens Discover with a personalised greeting. The workspace survives a restart, and sign-out clears its profile, cookbook, photos, and guide preference. |
+| First-use guide | Follow tips above the Discover, Cookbook, and Profile tabs while the surrounding screen stays usable. Use Next, Skip, or Done. Dismissal is remembered per account. |
+| Discover | Browse five curated Sri Lankan recipes or filter by TheMealDB category. Open a recipe, save or remove it from your cookbook, or tap the personalised greeting to open Profile. |
+| Recipe details | Read ingredients, quantities, and cooking instructions. Add or remove a favourite, review its saved note and photo, or open the journal editor. |
+| Cookbook | Browse your account’s saved dishes with note and photo previews. Open details, edit a journal entry directly, or remove a dish. If your cookbook is empty, return to Discover from the empty state. |
+| Personal notes | Write, update, or clear a note of up to 500 characters for a saved recipe. Note and photo changes are saved independently. |
+| Personal photos | Choose an image from the gallery or take one with the camera. Replace or remove the photo later. Cloveleaf keeps a local copy of each saved photo. |
+| Save and retry feedback | See confirmation after cookbook and journal changes are saved. Retry supported operations after a failed write. Cookbook removal feedback stays visible after the recipe row disappears. |
+| Profile | View the active account and its saved recipe, note, and photo totals. Return to the cookbook or sign out. Each account sees its own entries and totals. |
+| Offline and slow connections | Browse bundled Sri Lankan recipes and previously cached recipe data when available. The app shows offline status, refreshes eligible recipe data after reconnecting, and adapts remote photo sizes to connection quality. |
+| Appearance and accessibility | Follow the device’s light or dark appearance. The tab bar reflows at compact widths and larger text sizes. Controls expose labels and selection state, and feedback can be announced by screen readers. On iOS, glass panels respect Reduce Transparency. |
 
 ## Architecture
 
@@ -78,6 +81,6 @@ npx expo export --platform all
 
 ### Screenshots supplied with the project
 
-[Login](screenshots/02-login.png) · [Home](screenshots/04-home.png) · [Details](screenshots/07-recipe-details.png) · [Cookbook](screenshots/05-cookbook.png) · [Cooking journal](screenshots/08-cooking-journal.png)
+[App icon](screenshots/01-app-icon.png) · [Login](screenshots/02-login.png) · [Register](screenshots/03-sign-up.png) · [Discover](screenshots/04-home.png) · [Cookbook](screenshots/05-cookbook.png) · [Profile](screenshots/06-profile.png) · [Recipe details](screenshots/07-recipe-details.png) · [Cooking journal](screenshots/08-cooking-journal.png) · [Dark appearance](screenshots/09-profile-dark.png)
 
 These images came from the uploaded project, before the new launch screen, username chooser and guide. Capture the final screens on your device for submission. The new [guide layout preview](screenshots/first-use-preview.png) is a component render with fixture data.
