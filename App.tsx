@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
-import { StatusBar } from 'react-native';
+import { ActivityIndicator, StatusBar, View } from 'react-native';
+import { useFonts } from 'expo-font';
+import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
+import { DMSans_600SemiBold } from '@expo-google-fonts/dm-sans/600SemiBold';
+import { Lora_600SemiBold } from '@expo-google-fonts/lora/600SemiBold';
 import { AppThemeProvider, useAppTheme } from './src/theme/AppTheme';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { SessionLoadingScreen } from './src/features/auth/components/SessionLoadingScreen';
@@ -21,6 +25,14 @@ import { loadRecipeSnapshots } from './src/features/recipes/services/recipeSnaps
 import { refreshSriLankanRecipeImage } from './src/features/recipes/data/sriLankanRecipes';
 
 export default function App() {
+  const [fontsReady, fontError] = useFonts({
+    CloveLora: Lora_600SemiBold, CloveSans: DMSans_400Regular, CloveSansSemibold: DMSans_600SemiBold,
+  });
+  if (!fontsReady && !fontError) {
+    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+      <ActivityIndicator accessibilityLabel="Loading Cloveleaf" />
+    </View>;
+  }
   return (
     <Provider store={store}>
       <NetworkStatusObserver />

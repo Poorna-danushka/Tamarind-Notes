@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { toggleSampleNote } from './welcomeSlice';
 import { ActionButton } from '../../components/ActionButton';
 import { createThemedStyles } from '../../theme/AppTheme';
-import { spacing, type } from '../../theme/tokens';
+import { bodyFont, boldFont, spacing, type } from '../../theme/tokens';
 
 export function WelcomeScreen() {
   const styles = useStyles();
@@ -12,7 +12,7 @@ export function WelcomeScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.page}>
-        <Text accessibilityRole="header" style={styles.title}>Tamarind Notes</Text>
+        <Text accessibilityRole="header" style={styles.title}>Cloveleaf</Text>
         <Text style={styles.lead}>A recipe journal for the little changes worth remembering.</Text>
         <ActionButton
           accessibilityHint={expanded ? 'Closes the example cooking note' : 'Opens the example cooking note'}
@@ -36,8 +36,8 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'center', padding: spacing.page, paddingVertical: 64 },
   page: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: spacing.medium },
   title: { fontSize: type.title, color: colors.ink, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif' },
-  lead: { fontSize: type.lead, color: colors.ink },
+  lead: { fontFamily: bodyFont, fontSize: type.lead, color: colors.ink },
   note: { borderLeftWidth: 2, borderColor: colors.rule, paddingLeft: spacing.medium, gap: spacing.small },
-  noteTitle: { color: colors.ink, fontWeight: '700', fontSize: type.lead },
-  body: { color: colors.ink, fontSize: type.body },
+  noteTitle: { color: colors.ink, fontFamily: boldFont, fontSize: type.lead },
+  body: { color: colors.ink, fontFamily: bodyFont, fontSize: type.body },
 }));

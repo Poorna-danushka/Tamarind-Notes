@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, jest, expect, test } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { useState } from 'react';
 import { FormField } from '../src/components/FormField';
 import { SessionLoadingScreen } from '../src/features/auth/components/SessionLoadingScreen';
-import { AppThemeProvider } from '../src/theme/AppTheme';
+import { AppThemeProvider, useAppTheme } from '../src/theme/AppTheme';
 import { darkColors, lightColors } from '../src/theme/tokens';
 import { useSystemAppearance } from '../src/theme/systemAppearance';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('@expo/vector-icons/Feather', () => () => null);
 jest.mock('../src/theme/systemAppearance', () => ({ useSystemAppearance: jest.fn(() => 'light') }));
 beforeEach(() => { jest.mocked(useSystemAppearance).mockReturnValue('light'); });
@@ -64,4 +67,20 @@ test('revealing and hiding a password keeps the entered value', async () => {
   expect(screen.getByDisplayValue('sample')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Hide password' }));
   expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+});
+
+function AppearanceReadout() {
+  const { mode } = useAppTheme();
+  return <Text>{mode}</Text>;
+}
+
+test('keeps following the device appearance after the provider remounts', async () => {
+  const themedTree = () => <AppThemeProvider><AppearanceReadout /></AppThemeProvider>;
+  const view = await render(themedTree());
+  jest.mocked(useSystemAppearance).mockReturnValue('dark');
+  await view.rerender(themedTree());
+  expect(screen.getByText('dark')).toBeTruthy();
+  await view.unmount();
+  await render(themedTree());
+  expect(screen.getByText('dark')).toBeTruthy();
 });

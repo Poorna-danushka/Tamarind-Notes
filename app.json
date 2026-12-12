@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Tamarind Notes",
+    "name": "Cloveleaf",
     "slug": "tamarind-notes",
     "version": "0.1.0",
     "userInterfaceStyle": "automatic",
@@ -15,8 +15,8 @@
     "android": {
       "package": "lk.tamarindnotes.s234095f",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/app-icon.png",
-        "backgroundColor": "#173E32"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFBE83"
       }
     },
     "plugins": [
@@ -26,10 +26,11 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow Tamarind Notes to choose a photo for a saved recipe.",
-          "cameraPermission": "Allow Tamarind Notes to take a photo for a saved recipe."
+          "photosPermission": "Allow Cloveleaf to choose a photo for a saved recipe.",
+          "cameraPermission": "Allow Cloveleaf to take a photo for a saved recipe."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }

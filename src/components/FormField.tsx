@@ -2,7 +2,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { useId, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, type TextInputProps, View } from 'react-native';
 import { createThemedStyles, useAppTheme } from '../theme/AppTheme';
-import { spacing, type } from '../theme/tokens';
+import { bodyFont, boldFont, spacing, type } from '../theme/tokens';
 
 import type { ComponentRef, Ref } from 'react';
 
@@ -47,7 +47,8 @@ export function FormField({ inputRef, label, error, placeholder, ...inputProps }
           style={[styles.input, inputProps.secureTextEntry && styles.password, focused && styles.focused, error && styles.invalid]}
         />
         {inputProps.secureTextEntry ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={reveal ? 'Hide password' : 'Show password'}
+          <Pressable disabled={inputProps.editable === false} accessibilityState={{ disabled: inputProps.editable === false }}
+            accessibilityRole="button" accessibilityLabel={reveal ? 'Hide password' : 'Show password'}
             onPress={() => setReveal(value => !value)} style={styles.eye}>
             <Feather accessible={false} name={reveal ? 'eye-off' : 'eye'} size={19} color={colors.muted} />
           </Pressable>
@@ -62,7 +63,7 @@ export function FormField({ inputRef, label, error, placeholder, ...inputProps }
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   container: { width: '100%', gap: spacing.small },
-  label: { color: colors.ink, fontSize: type.caption, fontWeight: '700' },
+  label: { color: colors.ink, fontFamily: boldFont, fontSize: type.caption },
   input: {
     minHeight: 54,
     borderWidth: 1,
@@ -70,7 +71,7 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
     borderRadius: 15,
     paddingHorizontal: spacing.medium,
     color: colors.ink,
-    fontSize: type.body,
+    fontFamily: bodyFont, fontSize: type.body,
     backgroundColor: colors.surface,
   },
   field: { justifyContent: 'center' },
@@ -78,5 +79,5 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
   eye: { position: 'absolute', right: 2, minHeight: 48, width: 48, alignItems: 'center', justifyContent: 'center' },
   focused: { borderColor: colors.accent, borderWidth: 2 },
   invalid: { borderColor: colors.error },
-  error: { color: colors.error, fontSize: type.caption },
+  error: { color: colors.error, fontFamily: bodyFont, fontSize: type.caption },
 }));

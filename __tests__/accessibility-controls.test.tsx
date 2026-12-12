@@ -5,6 +5,9 @@ import { ActionButton } from '../src/components/ActionButton';
 import { FormField } from '../src/components/FormField';
 import { AppThemeProvider } from '../src/theme/AppTheme';
 
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
 jest.mock('@expo/vector-icons/Feather', () => () => null);
 
 function resolvedPressableStyle(element: ReturnType<typeof screen.getByRole>) {
