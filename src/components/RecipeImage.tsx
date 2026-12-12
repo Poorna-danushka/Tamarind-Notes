@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ImageStyle, type StyleProp } from 'react-native';
 import { Image, type ImageRef } from 'expo-image';
 import { createThemedStyles } from '../theme/AppTheme';
-import { type as typography } from '../theme/tokens';
+import { bodyFont, type as typography } from '../theme/tokens';
 import { useAppSelector } from '../state/hooks';
 import { canFetchRecipeImage, recipeImageCacheCandidates, recipeImageMode } from '../features/recipes/services/recipeImagePolicy';
 
@@ -46,7 +46,7 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
     return () => {
       active = false;
     };
-  }, [uri]);
+  }, [uri, canFetchRemote]);
 
   const cachedImage = offlineCache?.uri === uri ? offlineCache.image : null;
   const imageMode = recipeImageMode(canFetchRemote, cachedImage !== null);
@@ -86,7 +86,7 @@ export function RecipeImage({ uri, style, accessibilityLabel, accessible = true 
       placeholderContentFit="cover"
       source={{ uri, cacheKey: uri }}
       style={style}
-      transition={180}
+      transition={0}
     />
   );
 }
@@ -102,5 +102,5 @@ function Placeholder({ accessible, label, style }: { accessible: boolean; label:
 
 const useStyles = createThemedStyles(colors => StyleSheet.create({
   placeholder: { backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  placeholderText: { color: colors.muted, fontSize: typography.caption, textAlign: 'center' },
+  placeholderText: { color: colors.muted, fontFamily: bodyFont, fontSize: typography.caption, textAlign: 'center' },
 }));

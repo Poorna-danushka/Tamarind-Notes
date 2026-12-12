@@ -44,3 +44,9 @@ describe('recipeImageMode', () => {
     expect(recipeImageMode(true, true)).toBe('remote');
   });
 });
+
+it('can reuse a different Wikimedia size or the previous 1280px public image offline', () => {
+  const base = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kottu.jpg/';
+  expect(recipeImageCacheCandidates(base + '500px-Kottu.jpg')).toEqual(
+    [500, 250, 960, 1280].map(width => base + width + 'px-Kottu.jpg'));
+});

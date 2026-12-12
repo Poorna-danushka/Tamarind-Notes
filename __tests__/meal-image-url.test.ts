@@ -20,3 +20,11 @@ describe('mealImageVariantUrl', () => {
     expect(mealImageVariantUrl('file:///photos/meal.jpg', 'small')).toBe('file:///photos/meal.jpg');
   });
 });
+
+it('selects Wikimedia thumbnail widths without rewriting the filename or query', () => {
+  const base = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kottu.jpg/';
+  for (const [quality, width] of [['small', 250], ['medium', 500], ['large', 960]] as const) {
+    expect(mealImageVariantUrl(base + '1280px-Kottu.jpg?version=1', quality))
+      .toBe(base + width + 'px-Kottu.jpg?version=1');
+  }
+});

@@ -177,3 +177,23 @@ test('uses a readable placeholder while the device is confirmed offline', async 
   expect(await screen.findByText('Image unavailable')).toBeTruthy();
   expect(screen.queryByTestId('remote-recipe-image')).toBeNull();
 });
+
+test('finds a newly downloaded image on disconnect with the same visible URI', async () => {
+  const store = createStore();
+  await renderRecipeImage(store);
+  expect(await screen.findByTestId('remote-recipe-image')).toBeTruthy();
+
+  jest.mocked(Image.readFromCacheAsync).mockResolvedValue({} as never);
+  await act(async () => {
+    store.dispatch(networkStatusChanged({
+      type: NetInfoStateType.none,
+      isConnected: false,
+      isInternetReachable: false,
+      isConnectionExpensive: null,
+      cellularGeneration: null,
+    }));
+  });
+
+  expect(await screen.findByTestId('cached-image-source')).toBeTruthy();
+  expect(screen.queryByTestId('remote-recipe-image')).toBeNull();
+});

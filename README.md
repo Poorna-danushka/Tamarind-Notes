@@ -26,7 +26,7 @@ The Sri Lankan recipe photos load from external URLs in `.env`. Credit each sour
 - Parippu — Ji-Elle, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [file page](https://commons.wikimedia.org/wiki/File:Dhal-Sri_Lanka_(1).jpg).
 - Kiribath — AntanO, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [file page](https://commons.wikimedia.org/wiki/File:Kiribath_(milk_rice).jpg).
 - Egg hoppers — Z thomas, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [file page](https://commons.wikimedia.org/wiki/File:Egg_hoppers_sri_Lanka.jpg).
-- Watalappam — [Milkmaid Sri Lanka recipe and photo](https://www.milkmaid.lk/en/puddings-desserts/milkmaid-watalappan).
+- Watalappam by Ji-Elle, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Watalappan-Sri_Lanka.jpg). The app requests resized thumbnails.
 
 Expo `EXPO_PUBLIC_` variables are included in the client bundle. Store only public URLs and non-sensitive configuration in them. Login usernames and passwords are entered by the user and sent to the configured auth service; never put account credentials, API secrets, private keys, or signing credentials in `.env` or the app bundle. Keep private service credentials on a trusted backend. Session tokens are stored with Expo SecureStore.
 
