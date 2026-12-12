@@ -156,7 +156,7 @@ function SessionGate() {
         notification: colors.error,
       },
     }}>
-      {status === 'signedIn' && profile ? <SignedInNavigator /> : <SignedOutNavigator />}
+      {status === 'signedIn' && profile ? <SignedInNavigator key={profile.id} /> : <SignedOutNavigator />}
     </NavigationContainer>
   );
 }

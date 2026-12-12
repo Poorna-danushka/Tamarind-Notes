@@ -1,3 +1,4 @@
+import { CookbookFeedbackArea } from '../../favourites/components/CookbookFeedbackArea';
 import { GlassPanel } from '../../../components/GlassPanel';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -27,7 +28,6 @@ export function RecipeDetailsScreen({ navigation, route }: Props) {
   const { currentData: meal, error, isFetching, refetch } = useGetMealDetailsQuery(route.params.recipeId);
   const fetchedAt = useAppSelector(state => state.recipeCache.detailsFetchedAt[route.params.recipeId]);
   const imageQuality = useAppSelector(state => deriveImageQuality(state.network));
-  const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
   const favourite = useAppSelector(state => state.favourites.entities[route.params.recipeId]);
   useReconnectRefresh([{
     key: `meal-details:${route.params.recipeId}`,
@@ -83,10 +83,11 @@ export function RecipeDetailsScreen({ navigation, route }: Props) {
           />
         </View>
       ) : null}
-      {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.refreshErrorText}>{favouriteWriteError}</Text> : null}
-      <View style={styles.actionShelf}>
-        <FavouriteToggleButton recipe={meal} showLabel />
-      </View>
+      <CookbookFeedbackArea>
+        <View style={styles.actionShelf}>
+          <FavouriteToggleButton recipe={meal} showLabel />
+        </View>
+      </CookbookFeedbackArea>
       {favourite ? (
         <GlassPanel style={styles.noteEditor}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>My cooking journal</Text>

@@ -1,3 +1,4 @@
+import { CookbookFeedbackArea } from '../favourites/components/CookbookFeedbackArea';
 import { BrandMark } from '../../components/BrandMark';
 import { PageWash } from '../../components/PageWash';
 import { useState } from 'react';
@@ -29,7 +30,6 @@ export function HomeScreen({ navigation }: Props) {
   const styles = useStyles();
   const offline = useAppSelector(state => state.network.isConnected === false || state.network.isInternetReachable === false);
   const profile = useAppSelector(state => state.auth.profile);
-  const favouriteWriteError = useAppSelector(state => state.favourites.writeError?.message);
   const [selectedFilter, setSelectedFilter] = useState(DEFAULT_FILTER);
   const {
     currentData: categories,
@@ -76,70 +76,71 @@ export function HomeScreen({ navigation }: Props) {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.screen}>
       <PageWash />
-      <FlatList
-        data={meals ?? []}
-        keyExtractor={meal => meal.id}
-        renderItem={({ item, index }) => (
-          <MealCard featured={index === 0} imageQuality={imageQuality} meal={item} showCategory={false} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
-        )}
-        contentContainerStyle={styles.list}
-        ItemSeparatorComponent={Separator}
-        initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={5}
-        ListHeaderComponent={(
-          <View style={styles.header}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Hi, ${profile?.firstName || 'cook'}. Open profile`}
-              accessibilityHint="Opens your profile"
-              onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [styles.greeting, pressed && styles.pressed]}>
-              <BrandMark decorative size={38} /><Text style={styles.greetingText}>Hi, {profile?.firstName || 'cook'}</Text>
-            </Pressable>
-            <Text accessibilityRole="header" style={styles.title}>Discover recipes</Text>
-            {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Previously opened recipes may be available.</Text> : null}
-            {favouriteWriteError ? <Text accessibilityLiveRegion="assertive" style={styles.error}>{favouriteWriteError}</Text> : null}
-            {categoriesError ? (
-              <RequestFailure
-                message="Could not load recipe categories."
-                isRetrying={isFetchingCategories}
-                onRetry={() => { void refetchCategories(); }}
+      <CookbookFeedbackArea fill>
+        <FlatList
+          data={meals ?? []}
+          keyExtractor={meal => meal.id}
+          renderItem={({ item, index }) => (
+            <MealCard featured={index === 0} imageQuality={imageQuality} meal={item} showCategory={false} onPress={() => navigation.navigate('RecipeDetails', { recipeId: item.id })} />
+          )}
+          contentContainerStyle={styles.list}
+          ItemSeparatorComponent={Separator}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
+          ListHeaderComponent={(
+            <View style={styles.header}>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Hi, ${profile?.firstName || 'cook'}. Open profile`}
+                accessibilityHint="Opens your profile"
+                onPress={() => navigation.navigate('Profile')} style={({ pressed }) => [styles.greeting, pressed && styles.pressed]}>
+                <BrandMark decorative size={38} /><Text style={styles.greetingText}>Hi, {profile?.firstName || 'cook'}</Text>
+              </Pressable>
+              <Text accessibilityRole="header" style={styles.title}>Discover recipes</Text>
+              {offline ? <Text accessibilityLiveRegion="polite" style={styles.offline}>Offline · Previously opened recipes may be available.</Text> : null}
+              {categoriesError ? (
+                <RequestFailure
+                  message="Could not load recipe categories."
+                  isRetrying={isFetchingCategories}
+                  onRetry={() => { void refetchCategories(); }}
+                />
+              ) : null}
+              {isFetchingCategories && !categories ? (
+                <View accessibilityLiveRegion="polite" style={styles.categoryLoading}>
+                  <ActivityIndicator color={colors.accent} />
+                  <Text style={styles.feedbackText}>Loading categories...</Text>
+                </View>
+              ) : null}
+              <FlatList
+                horizontal
+                data={filterOptions}
+                keyExtractor={category => category}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.categoryList}
+                renderItem={({ item: category }) => (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: category === selectedFilter }}
+                    onPress={() => setSelectedFilter(category)}
+                    style={[styles.categoryChip, category === selectedFilter && styles.selectedCategoryChip]}>
+                    <Text style={[styles.categoryLabel, category === selectedFilter && styles.selectedCategoryLabel]}>
+                      {category}
+                    </Text>
+                  </Pressable>
+                )}
               />
-            ) : null}
-            {isFetchingCategories && !categories ? (
-              <View accessibilityLiveRegion="polite" style={styles.categoryLoading}>
-                <ActivityIndicator color={colors.accent} />
-                <Text style={styles.feedbackText}>Loading categories...</Text>
-              </View>
-            ) : null}
-            <FlatList
-              horizontal
-              data={filterOptions}
-              keyExtractor={category => category}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.categoryList}
-              renderItem={({ item: category }) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: category === selectedFilter }}
-                  onPress={() => setSelectedFilter(category)}
-                  style={[styles.categoryChip, category === selectedFilter && styles.selectedCategoryChip]}>
-                  <Text style={[styles.categoryLabel, category === selectedFilter && styles.selectedCategoryLabel]}>
-                    {category}
-                  </Text>
-                </Pressable>
-              )}
-            />
-            {mealsError ? (
-              <RequestFailure
-                message={`Could not load ${selectedFilter} recipes.`}
-                isRetrying={isFetchingMeals}
-                onRetry={() => { void refetchMeals(); }}
-              />
-            ) : null}
-            <Text accessibilityRole="header" style={styles.resultsTitle}>{selectedFilter} recipes</Text>
-          </View>
-        )}
-        ListEmptyComponent={emptyComponent}
-      />
+              {mealsError ? (
+                <RequestFailure
+                  message={`Could not load ${selectedFilter} recipes.`}
+                  isRetrying={isFetchingMeals}
+                  onRetry={() => { void refetchMeals(); }}
+                />
+              ) : null}
+              <Text accessibilityRole="header" style={styles.resultsTitle}>{selectedFilter} recipes</Text>
+            </View>
+          )}
+          ListEmptyComponent={emptyComponent}
+        />
+      </CookbookFeedbackArea>
     </SafeAreaView>
   );
 }

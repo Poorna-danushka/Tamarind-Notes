@@ -1,7 +1,9 @@
+import { useRef } from 'react';
+import { useCookbookFeedback } from './CookbookFeedbackArea';
 import Feather from '@expo/vector-icons/Feather';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 import { createThemedStyles, useAppTheme } from '../../../theme/AppTheme';
-import { spacing, type } from '../../../theme/tokens';
+import { boldFont, spacing, type } from '../../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import type { MealSummary } from '../../recipes/types';
 import { persistFavouriteChange } from '../favouritesSlice';
@@ -23,19 +25,32 @@ export function FavouriteToggleButton({ recipe, style, showLabel = false }: Favo
   const savedFavourite = useAppSelector(state => state.favourites.entities[recipe.id]);
   const isPending = useAppSelector(state => (state.favourites.pendingWritesById[recipe.id] ?? 0) > 0);
 
+  const report = useCookbookFeedback();
+  const writing = useRef(false);
+
   const toggleFavourite = () => {
     if (ownerId === null) return;
-    const remove = () => {
-      void dispatch(persistFavouriteChange({ ownerId, recipe, operation: isFavourite ? 'remove' : 'save' }))
-        .then(async result => {
-          if (persistFavouriteChange.fulfilled.match(result) && isFavourite && savedFavourite?.photoUri) {
-            try {
-              await deleteFavouritePhotoFromDocuments(savedFavourite.photoUri);
-            } catch {
-              Alert.alert('Recipe removed', 'The saved recipe was removed, but its photo file could not be cleared from this device.');
-            }
+    const updateCookbook = async () => {
+      if (writing.current) return;
+      writing.current = true;
+      report(null);
+      try {
+        await dispatch(persistFavouriteChange({ ownerId, recipe, operation: isFavourite ? 'remove' : 'save' })).unwrap();
+        if (isFavourite && savedFavourite?.photoUri) {
+          try {
+            await deleteFavouritePhotoFromDocuments(savedFavourite.photoUri);
+          } catch {
+            report({ tone: 'info', title: 'Recipe removed', detail: `${recipe.name} left your cookbook. Its photo file could not be deleted from this device.` });
+            return;
           }
-        });
+        }
+        report({ tone: 'success', title: isFavourite ? 'Removed from cookbook' : 'Saved to cookbook', detail: recipe.name });
+      } catch {
+        report({ tone: 'error', title: isFavourite ? 'Recipe couldn’t be removed' : 'Recipe couldn’t be saved',
+          detail: `Try the ${isFavourite ? 'remove' : 'save'} button for ${recipe.name} again.` });
+      } finally {
+        writing.current = false;
+      }
     };
 
     if (isFavourite && (savedFavourite?.note || savedFavourite?.photoUri)) {
@@ -44,13 +59,13 @@ export function FavouriteToggleButton({ recipe, style, showLabel = false }: Favo
         'This recipe has a personal note or photo. Removing it will delete both from this device.',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Remove', style: 'destructive', onPress: remove },
+          { text: 'Remove', style: 'destructive', onPress: updateCookbook },
         ],
       );
       return;
     }
 
-    remove();
+    void updateCookbook();
   };
 
   return (
@@ -84,12 +99,12 @@ const useStyles = createThemedStyles(colors => StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.small,
     paddingHorizontal: spacing.medium,
-    borderRadius: 8,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.rule,
     backgroundColor: colors.surface,
   },
   pressed: { opacity: 0.8 },
   disabled: { opacity: 0.5 },
-  label: { color: colors.ink, fontSize: type.body, fontWeight: '600' },
+  label: { color: colors.ink, fontFamily: boldFont, fontSize: type.body },
 }));

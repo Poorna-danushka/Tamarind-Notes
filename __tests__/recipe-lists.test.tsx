@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureStore } from '@reduxjs/toolkit';
 import { expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
@@ -99,6 +100,7 @@ test('saving a Home row keeps that row attached to its recipe ID', async () => {
 
   await fireEvent.press(screen.getByRole('button', { name: 'Save Chicken biryani to favourites' }));
   expect(await screen.findByRole('button', { name: 'Remove Chicken biryani from favourites' })).toBeTruthy();
+  expect(await screen.findByLabelText('Saved to cookbook. Chicken biryani')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Open Chicken biryani' }));
 
   expect(navigation.navigate).toHaveBeenCalledWith('RecipeDetails', { recipeId: '101' });
@@ -127,7 +129,11 @@ test('Favourites keeps the remaining recipe and opens each row by its ID after o
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Lamprais' })).toBeNull());
   expect(screen.getByRole('button', { name: 'Open Kiribath' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Add note & photo' })).toBeTruthy();
+  expect(await screen.findByLabelText('Removed from cookbook. Lamprais')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Dismiss feedback' }));
+  expect(screen.queryByText('Removed from cookbook')).toBeNull();
 });
+
 
 test('the personalised Home greeting is the only profile action in the header', async () => {
   const store = createTestStore();
@@ -150,4 +156,17 @@ test('a saved category remains reachable while the category service is unavailab
   await renderScreen(store, <HomeScreen navigation={{ navigate: jest.fn() } as never} route={{ key: 'home', name: 'Home' } as never} />);
   await fireEvent.press(screen.getByRole('button', { name: 'Seafood' }));
   expect(screen.getByRole('header', { name: 'Seafood recipes' })).toBeTruthy();
+});
+
+test('a failed recipe save identifies the dish and a successful retry replaces the error', async () => {
+  const store = createTestStore();
+  await renderScreen(store, <HomeScreen navigation={{ navigate: jest.fn() } as never} route={{ key: 'home', name: 'Home' } as never} />);
+  jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('disk full'));
+  const save = () => fireEvent.press(screen.getByRole('button', { name: 'Save Chicken curry to favourites' }));
+  await save();
+  expect(await screen.findByRole('alert')).toHaveTextContent(/Try the save button for Chicken curry again/);
+  expect(screen.queryByText('Saved to cookbook')).toBeNull();
+  await save();
+  expect(await screen.findByLabelText('Saved to cookbook. Chicken curry')).toBeTruthy();
+  expect(screen.queryByRole('alert')).toBeNull();
 });
