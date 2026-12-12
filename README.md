@@ -1,63 +1,64 @@
-# Tamarind Notes
+# Cloveleaf
 
-IN3210 Mobile Applications Development · Assignment 2 · Student 234095F
+A private cooking journal for recipes you want to make again. Discover a dish, save it to your cookbook, then record what you changed and how it turned out.
 
-Browse TheMealDB recipes, save favourites, and attach a private cooking note and photo to a saved dish. The last numeric digit (5) selects Food & Recipes. The preceding digit (9) assigns personal notes and photos.
+**IN3210 Mobile Applications Development · Assignment 2 · 234095F**
+The final two numeric digits are 95. Digit 5 assigns Food & Recipes and digit 9 assigns personal notes and photos on favourites. The assessment permits Expo. The screen called Discover is the Home tab. Cookbook is the Favourites tab.
 
-## Run the app
+## Run the project
 
-Use Node 24, npm, and an Expo Go client compatible with SDK 58. From the project folder, create your local environment file and install dependencies:
+Open the repository root or extract the release ZIP and open its inner `cloveleaf` folder. Copy `.env.example` to `.env` before starting Expo. Use Node 22.13+ on the 22.x line or Node 24.3+ on the 24.x line.
 
-```powershell
-Copy-Item .env.example .env
+```sh
 npm ci
 npm start -- --lan
 ```
 
-On the same Wi-Fi, scan the QR with the iPhone Camera or the Android Expo Go scanner. Leave Metro running. Copy `.env.example` to `.env` to configure the public auth and recipe API URLs, auth routes, registration mode, and Sri Lankan recipe photo URLs. Restart Expo after changing environment values. Sign in using an account accepted by the configured auth service. The sample signup endpoint is simulated and does not save reusable accounts; set `EXPO_PUBLIC_AUTH_API_BASE_URL`, `EXPO_PUBLIC_AUTH_REGISTER_PATH`, and `EXPO_PUBLIC_AUTH_REGISTRATION_MODE=persistent` for a real auth backend.
+Use an Expo Go installation compatible with SDK 58. Keep Metro running and connect the computer and phone to the same Wi-Fi. Scan the QR code with Camera on iPhone or Expo Go on Android. Native builds use the launcher artwork in `app.json`. The Expo Go launcher itself keeps its own icon.
 
-The Sri Lankan filter combines TheMealDB results with five built-in Sri Lankan recipes. This keeps the cuisine browseable when the public API lists the area but has no matching meals. Their Wikimedia Commons photos load from the per-dish `EXPO_PUBLIC_SRI_LANKAN_*_IMAGE_URL` values in `.env` and use Expo Image's disk cache. Recipe photos are not bundled in the app.
+### Sign in and environment configuration
 
-## Photo credits
+Login always opens with blank username and password fields. Enter an existing DummyJSON account and tap **Sign in**. Registration submits the validated fields to the configured service. DummyJSON simulates registration and leaves new submissions unavailable for subsequent login.
 
-The Sri Lankan recipe photos load from external URLs in `.env`. Credit each source:
+The release ZIP includes `.env.example` with public API settings and blank classroom fields. To enable the local reference check, fill in both `CLOVELEAF_CLASSROOM_USERNAME` and `CLOVELEAF_CLASSROOM_PASSWORD` in your Git-ignored `.env` with the public classroom pair. Leaving both empty enables ordinary DummyJSON sign-in. Supplying only one stops configuration with a clear error. Restart Metro after editing these settings.
 
-- Kottu Roti — Janice99999999999, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [file page](https://commons.wikimedia.org/wiki/File:Kottu.jpg).
-- Parippu — Ji-Elle, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [file page](https://commons.wikimedia.org/wiki/File:Dhal-Sri_Lanka_(1).jpg).
-- Kiribath — AntanO, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), [file page](https://commons.wikimedia.org/wiki/File:Kiribath_(milk_rice).jpg).
-- Egg hoppers — Z thomas, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [file page](https://commons.wikimedia.org/wiki/File:Egg_hoppers_sri_Lanka.jpg).
-- Watalappam by Ji-Elle, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Watalappan-Sri_Lanka.jpg). The app requests resized thumbnails.
+Expo evaluates `app.config.js` at startup or export. It reads the two values and exposes SHA-256 fingerprints of the normalised username and the username/password pair in the public manifest. The password comparison preserves whitespace and case. A mismatch for the configured account produces the normal sign-in error. Every accepted sign-in still needs a valid server response. Other DummyJSON accounts are verified by the service. The reference is suitable only for a public classroom account because a distributed fingerprint can be tested offline. End-user passwords belong only in the sign-in form. SecureStore persists the session tokens. [Expo environment variables](https://docs.expo.dev/guides/environment-variables/) · [DummyJSON authentication](https://dummyjson.com/docs/auth)
 
-Expo `EXPO_PUBLIC_` variables are included in the client bundle. Store only public URLs and non-sensitive configuration in them. Login usernames and passwords are entered by the user and sent to the configured auth service; never put account credentials, API secrets, private keys, or signing credentials in `.env` or the app bundle. Keep private service credentials on a trusted backend. Session tokens are stored with Expo SecureStore.
+## App flow
 
-## Try the assignment flow
+| Screen | What you can do |
+| --- | --- |
+| Login and Register | Enter the account details and sign in. Submit the registration form with field-level validation. Both forms use a full-height breakfast photograph with a bottom-aligned, scrollable sheet. The photograph takes up less space when the keyboard opens. |
+| Discover | Tap the personalised greeting to open Profile. Switch between Sri Lankan dishes and TheMealDB categories, scroll the recipe list, open a dish, save it or retry a failed request. |
+| Recipe details | Read ingredients, measures and method, add or remove a favourite, see its personal note and photo, and open its editor. |
+| Cookbook | Browse the signed-in account’s saved dishes and journal previews. Open the recipe or edit its journal directly. The empty state returns to Discover. |
+| Cooking journal | Edit a note up to 500 characters, save or clear it, choose a gallery photo, take a camera photo, replace or remove it. Saving the note and saving a photo are separate actions. |
+| Profile | Check the current account and its recipe, note and photo totals. Appearance follows device settings. Return to the cookbook or sign out. |
 
-1. Sign in and check the first name on Home. Start with Sri Lankan recipes or choose another category, open a recipe, and save it.
-2. On Details, tap Add note & photo. Enter a cooking note and tap Save note. Choose a gallery image or take a photo. Return to Details to read the saved entry.
-3. Open Favourites and return to the dish. Replace or remove the photo and check the note.
-4. Change the phone appearance between light and dark while the app is open. Check that the app follows the system and that the favourite, note and photo remain. An annotated favourite asks for confirmation before removal.
-5. Open Profile to review your account and collection counts. Sign out there, then sign in with a different valid account to check that collections stay separate.
+## Architecture
 
-## Architecture and decisions to review
+`App.tsx` restores the session and cached public recipes. `src/navigation` separates the signed-out stack from the three signed-in tabs and the details/editor stack. Routes carry a recipe ID. Screens access data through typed hooks. `src/features` groups authentication, recipes, network state, favourites, Home and Profile. `src/components` holds shared controls. `src/theme` owns palettes, spacing, text sizes and device appearance handling.
 
-- **Navigation by recipe ID.** Signed-out screens live in a separate stack. Signed-in users have Home, Favourites, and Profile tabs. Recipe lists navigate to a single Details route and pass a typed ID. Details owns its fetch and retry state.
-- **Redux Toolkit and RTK Query.** Redux shares favourite and account state between screens. RTK Query owns requests and normalised public recipe responses. NetInfo, read latency, and connection cost determine the requested thumbnail variant. Bounded snapshots in AsyncStorage keep previously loaded public content available.
-- **Different storage for different data.** SecureStore holds session tokens. AsyncStorage holds favourite records per account, including note text and the local photo URI. The image bytes live in app documents. Replacement persists the new URI before deleting the previous owned file. Removing the app can remove local content.
-- **Recipe-journal interface.** Theme tokens in src/theme define the shared palette and typography. A bundled cover gives Login an identity without another network request. Home emphasises the first real result, Favourites surfaces personal notes, Profile shows account and journal details, and Details keeps recipe content and personal edits visually distinct.
+### Key decisions
 
-## Project layout
+1. **RTK Query handles public recipes.** Discover and Details request different data. Passing only the ID lets Details request the full recipe, while RTK Query reuses responses and Redux tracks freshness and network conditions.
+2. **Storage follows the lifetime of the data.** SecureStore owns auth tokens. AsyncStorage holds public snapshots and each account’s favourite metadata. Appearance follows the device setting. Personal photo bytes live in the app documents directory. When replacing a photo, the app saves its new URI before cleaning up the old owned file. User accounts keep separate collections.
+3. **Network measurements affect downloaded bytes.** NetInfo supplies connection type, cost and reachability. Observed recipe-request times help detect sustained slow or responsive connections. TheMealDB thumbnails and Wikimedia recipe photos have server-sized variants. Local journal photos keep their original local URI. Offline, a cached variant can satisfy the request.
+4. **Make actions legible on layered surfaces.** Cloveleaf uses deep teal for actions, sage and ivory surfaces, apricot accents, Lora headings, and DM Sans labels and body copy. The full-width glass tab bar occupies its own space below the content. The active destination has a filled teal symbol in light mode and a pale mint symbol in dark mode. On compact widths or at larger system text sizes, labels sit below their icons. Android 12+ can blur the photograph behind the sign-in sheet. Other Android panels use a tinted surface. iOS uses native blur and switches to opaque glass-panel backgrounds when Reduce Transparency is enabled. Text inputs keep an opaque fill and field-level errors. The navigation bar reserves its own height and accounts for the bottom safe area.
 
-| Location | Responsibility |
-|---|---|
-| App.tsx, src/navigation | Session restoration, providers, route types, stacks and tabs |
-| src/features/auth, src/features/profile | Login, configured registration, account profile, validation and secure session |
-| src/features/home, src/features/recipes | Discovery, TheMealDB mapping, details and public caches |
-| src/features/favourites | Owner-scoped metadata, writes, camera/gallery files and removal |
-| src/features/network | Reachability, reconnect handling and image quality |
-| src/components, src/theme | Controls, images, page identity, light/dark appearance |
-| __tests__ | Automated regression coverage |
+## Artwork and recipe photo credits
 
-## Verification
+The launcher icon is an original generated portrait of a Sri Lankan home cook with a curry leaf tucked behind her ear. The egg hopper photograph on the account screens was generated for Cloveleaf. Lora and DM Sans are bundled via Expo Google Fonts. Recipe data and remote category photography come from [TheMealDB](https://www.themealdb.com). The Sri Lankan selection uses the following Commons images. The app requests different thumbnail widths and crops them to fit the screen. The original images retain their respective licences.
+
+| Image | Credit | Licence |
+| --- | --- | --- |
+| [Kottu](https://commons.wikimedia.org/wiki/File:Kottu.jpg) | Janice99999999999 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Dhal, Sri Lanka](https://commons.wikimedia.org/wiki/File:Dhal-Sri_Lanka_%281%29.jpg) | Ji-Elle | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Kiribath](https://commons.wikimedia.org/wiki/File:Kiribath_%28milk_rice%29.jpg) | AntanO | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [Egg hoppers](https://commons.wikimedia.org/wiki/File:Egg_hoppers_sri_Lanka.jpg) | Z thomas | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [Watalappan](https://commons.wikimedia.org/wiki/File:Watalappan-Sri_Lanka.jpg) | Ji-Elle | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+## Verification and submission
 
 ```sh
 npm run lint
@@ -66,4 +67,12 @@ npm test -- --runInBand
 npx expo export --platform all
 ```
 
-Before submission, add five real screenshots from the running app, write at least three design or technical decisions in your own words, and complete AI_USAGE.md with a specific suggestion you changed, why you changed it, and how you verified the result. Finish the device checks in “Try the assignment flow” on both platforms. These checks are not replaced by the automated suite or Expo export.
+See the [feedback behavior and verification guide](docs/feedback-update.md) for expected outcomes and regression checks.
+
+### Interface captures
+
+- [App icon](screenshots/01-app-icon.png)
+- [Login](screenshots/02-login.png) and [registration](screenshots/03-sign-up.png)
+- [Discover](screenshots/04-home.png) and [recipe details](screenshots/07-recipe-details.png)
+- [Cookbook](screenshots/05-cookbook.png) and [cooking journal](screenshots/08-cooking-journal.png)
+- [Profile in light mode](screenshots/06-profile.png) and [dark mode](screenshots/09-profile-dark.png)
