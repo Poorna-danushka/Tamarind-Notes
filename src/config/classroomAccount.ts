@@ -3,18 +3,25 @@ import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
 
 type Reference = { account: string; pair: string };
 
+export class ClassroomConfigurationError extends Error {}
+
+function reference(): Reference {
+  const value = Constants.expoConfig?.extra?.classroomAccount;
+  if (!value || ![value.account, value.pair].every(hash => typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash))) {
+    throw new ClassroomConfigurationError('The classroom sign-in pair is missing from the Expo configuration.');
+  }
+  return value;
+}
+
 function fingerprint(parts: string[]) {
   return digestStringAsync(CryptoDigestAlgorithm.SHA256, JSON.stringify(parts));
 }
 
-// A local typo check for one public classroom account. A successful server response is always required.
-export async function matchesConfiguredAccount(
-  username: string,
-  password: string,
-  reference: Reference | undefined = Constants.expoConfig?.extra?.classroomAccount,
-): Promise<boolean> {
-  if (!reference) return true;
-  const name = username.trim().toLowerCase();
-  if (await fingerprint([name]) !== reference.account) return true;
-  return await fingerprint([name, password]) === reference.pair;
+export async function isConfiguredUsername(username: string) {
+  return await fingerprint([username.trim().toLowerCase()]) === reference().account;
+}
+
+export async function matchesConfiguredAccount(username: string, password: string) {
+  const configured = reference();
+  return await fingerprint([username.trim().toLowerCase(), password]) === configured.pair;
 }

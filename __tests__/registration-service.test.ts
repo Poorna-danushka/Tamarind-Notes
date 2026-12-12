@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import * as SecureStore from 'expo-secure-store';
 import { createAccount, RegistrationServiceError } from '../src/features/auth/services/registrationService';
+
+jest.mock('expo-secure-store', () => ({ setItemAsync: jest.fn() }));
+jest.mock('expo-crypto', () => ({ getRandomBytes: () => new Uint8Array([1, 2, 3, 4, 5, 6]) }));
 
 const registerPathBeforeTests = process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH;
 
@@ -16,7 +20,7 @@ describe('createAccount', () => {
 
     await expect(createAccount({
       name: 'Ada Lovelace', username: 'ada_lovelace', email: 'ada@example.com', password: 'Cooking123',
-    })).resolves.toBe('simulated');
+    })).resolves.toMatchObject({ firstName: 'Ada', username: 'ada_lovelace', id: expect.any(Number) });
     expect(fetchMock).toHaveBeenCalledWith('https://dummyjson.com/users/add', expect.objectContaining({ method: 'POST' }));
   });
 
@@ -48,7 +52,6 @@ describe('createAccount', () => {
         lastName: 'Lovelace Byron',
         username: 'ada_lovelace',
         email: 'ada@example.com',
-        password: 'Cooking123',
       }),
     }));
   });
@@ -69,4 +72,16 @@ describe('createAccount', () => {
       name: 'Ada Lovelace', username: 'ada_lovelace', email: 'ada@example.com', password: 'Cooking123',
     })).rejects.toMatchObject({ code: 'service' });
   });
+});
+
+it('keeps Home closed when secure session storage fails after a successful registration', async () => {
+  process.env.EXPO_PUBLIC_AUTH_REGISTER_PATH = '/users/add';
+  const request = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true } as Response);
+  try {
+    jest.mocked(SecureStore.setItemAsync).mockRejectedValueOnce(new Error('storage unavailable'));
+    await expect(createAccount({ name: 'June', email: 'june@example.com', username: 'june_cooks', password: 'test-pass' }))
+      .rejects.toMatchObject({ code: 'storage' });
+  } finally {
+    request.mockRestore();
+  }
 });

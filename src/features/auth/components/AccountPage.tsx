@@ -37,7 +37,7 @@ export function AccountPage({ register = false, busy = false, onChangePage, chil
             <GlassPanel style={styles.sheet} target={Platform.OS === 'android' ? photoTarget : undefined}>
               <View style={styles.heading}>
                 <Text accessibilityRole="header" style={styles.title}>{register ? 'Create an account' : 'Welcome back'}</Text>
-                <Text style={styles.subtitle}>{register ? 'Enter your details to register.' : 'Sign in to your personal cookbook.'}</Text>
+                <Text style={styles.subtitle}>{register ? 'Choose a username to open your cookbook. This account lasts until you sign out.' : 'Sign in to your personal cookbook.'}</Text>
               </View>
               <View style={styles.fields}>{children}</View>
               <View style={styles.footer}>

@@ -1,9 +1,12 @@
+import { getRandomBytes } from 'expo-crypto';
+import type { UserProfile } from '../types';
+import { saveRegistrationSession } from './secureTokenStorage';
 import { AUTH_REGISTRATION_MODE, getAuthApiEndpoint, getAuthRegisterPath } from '../../../config/apiConfig';
 import type { RegistrationValues } from '../validation/registration';
 
 const REQUEST_TIMEOUT_MS = 10_000;
 
-export type RegistrationServiceErrorCode = 'unavailable' | 'network' | 'service';
+export type RegistrationServiceErrorCode = 'unavailable' | 'network' | 'service' | 'storage';
 
 export class RegistrationServiceError extends Error {
   constructor(readonly code: RegistrationServiceErrorCode) {
@@ -12,9 +15,8 @@ export class RegistrationServiceError extends Error {
   }
 }
 
-export type RegistrationResult = 'created' | 'simulated';
-
-export async function createAccount(values: RegistrationValues): Promise<RegistrationResult> {
+export async function createAccount(values: RegistrationValues): Promise<UserProfile> {
+  if (AUTH_REGISTRATION_MODE !== 'simulated') throw new RegistrationServiceError('unavailable');
   const registerPath = getAuthRegisterPath();
   if (!registerPath || !/^\/[a-zA-Z0-9/_-]+$/.test(registerPath)) {
     throw new RegistrationServiceError('unavailable');
@@ -30,13 +32,13 @@ export async function createAccount(values: RegistrationValues): Promise<Registr
   try {
     response = await fetch(endpoint, {
       method: 'POST',
+      credentials: 'omit',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         firstName,
         lastName: lastNameParts.join(' '),
         username: values.username.trim(),
         email: values.email.trim(),
-        password: values.password,
       }),
       signal: controller.signal,
     });
@@ -48,5 +50,14 @@ export async function createAccount(values: RegistrationValues): Promise<Registr
 
   if (!response.ok) throw new RegistrationServiceError('service');
 
-  return AUTH_REGISTRATION_MODE;
+  // DummyJSON reuses simulated IDs. A separate local owner keeps journals isolated.
+  const ownerId = -1 - getRandomBytes(6).reduce((value, byte) => value * 256 + byte, 0);
+  const profile = { id: ownerId, firstName, lastName: lastNameParts.join(' '),
+    username: values.username.trim(), email: values.email.trim() };
+  try {
+    await saveRegistrationSession(profile);
+  } catch {
+    throw new RegistrationServiceError('storage');
+  }
+  return profile;
 }

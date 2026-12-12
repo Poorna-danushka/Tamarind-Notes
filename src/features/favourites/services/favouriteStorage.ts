@@ -77,3 +77,13 @@ export function enqueueFavouriteWrite<T>(ownerId: number, write: () => Promise<T
   });
   return current;
 }
+
+export async function clearTemporaryCookbook(ownerId: number, removePhoto: (uri: string) => Promise<void>) {
+  if (ownerId >= 0) throw new Error('Only a temporary cookbook can be cleared at sign-out.');
+  await enqueueFavouriteWrite(ownerId, async () => {
+    const records = await loadFavouriteRecipes(ownerId);
+    const photos = new Set(records.flatMap(recipe => recipe.photoUri ? [recipe.photoUri] : []));
+    for (const uri of photos) await removePhoto(uri);
+    await AsyncStorage.removeItem(storageKey(ownerId));
+  });
+}

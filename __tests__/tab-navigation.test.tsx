@@ -12,7 +12,7 @@ jest.mock('../src/features/favourites/FavouritesScreen', () => ({ FavouritesScre
 jest.mock('../src/features/profile/ProfileScreen', () => ({ ProfileScreen: () => null }));
 
 test('the bottom navigation visits each route and announces the selected destination', async () => {
-  await render(<AppThemeProvider><NavigationContainer><SignedInTabs /></NavigationContainer></AppThemeProvider>);
+  await render(<AppThemeProvider><NavigationContainer><SignedInTabs ownerId={1} /></NavigationContainer></AppThemeProvider>);
   for (const title of ['Discover', 'Cookbook', 'Profile', 'Discover']) {
     const tab = await screen.findByLabelText(title + ' tab');
     await fireEvent.press(tab);

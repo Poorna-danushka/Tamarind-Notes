@@ -39,8 +39,16 @@ test('a local match still requires a valid server session', async () => {
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
-test('other accounts go through the same server login', async () => {
+test('another account never reaches the server', async () => {
   const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ status: 401, ok: false } as Response);
   await expect(loginWithAuthApi('another-fixture', 'another input')).rejects.toMatchObject({ code: 'invalid-credentials' });
-  expect(fetch).toHaveBeenCalledTimes(1);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+
+test('a missing classroom reference fails closed and does not send credentials', async () => {
+  Constants.expoConfig!.extra = {};
+  const request = jest.spyOn(globalThis, 'fetch');
+  await expect(loginWithAuthApi('any-account', 'any input')).rejects.toThrow('missing');
+  expect(request).not.toHaveBeenCalled();
 });

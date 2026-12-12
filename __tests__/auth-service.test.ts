@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { getAuthenticatedUser, loginWithAuthApi } from '../src/features/auth/services/authService';
 
+jest.mock('../src/config/classroomAccount', () => ({
+  matchesConfiguredAccount: async (name: string) => name.trim().toLowerCase() === 'test_user',
+  isConfiguredUsername: async (name: string) => name === 'test_user',
+}));
+
 describe('loginWithAuthApi', () => {
   afterEach(() => {
     jest.restoreAllMocks();

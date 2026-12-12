@@ -30,7 +30,18 @@
           "cameraPermission": "Allow Cloveleaf to take a photo for a saved recipe."
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand-mark.png",
+          "imageWidth": 88,
+          "backgroundColor": "#F6F3E9",
+          "dark": {
+            "backgroundColor": "#112622"
+          }
+        }
+      ]
     ]
   }
 }

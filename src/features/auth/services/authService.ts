@@ -1,4 +1,4 @@
-import { matchesConfiguredAccount } from '../../../config/classroomAccount';
+import { isConfiguredUsername, matchesConfiguredAccount } from '../../../config/classroomAccount';
 import type { AuthSession, UserProfile } from '../types';
 import { AUTH_CURRENT_USER_PATH, AUTH_LOGIN_PATH, getAuthApiEndpoint } from '../../../config/apiConfig';
 
@@ -21,7 +21,7 @@ async function fetchWithTimeout(url: string, init: RequestInit): Promise<Respons
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetch(url, { ...init, credentials: 'omit', signal: controller.signal });
   } catch {
     throw new AuthServiceError('network');
   } finally {
@@ -33,7 +33,7 @@ function parseProfile(value: unknown): UserProfile {
   if (!isRecord(value)) throw new AuthServiceError('service');
 
   if (
-    typeof value.id !== 'number' ||
+    typeof value.id !== 'number' || !Number.isSafeInteger(value.id) || value.id <= 0 ||
     typeof value.username !== 'string' ||
     typeof value.firstName !== 'string' ||
     typeof value.lastName !== 'string' ||
@@ -55,7 +55,7 @@ function parseProfile(value: unknown): UserProfile {
 }
 
 function parseSession(value: unknown): AuthSession {
-  if (!isRecord(value) || typeof value.accessToken !== 'string' || typeof value.refreshToken !== 'string') {
+  if (!isRecord(value) || typeof value.accessToken !== 'string' || typeof value.refreshToken !== 'string' || !value.accessToken || !value.refreshToken) {
     throw new AuthServiceError('service');
   }
 
@@ -73,10 +73,10 @@ export async function loginWithAuthApi(username: string, password: string): Prom
   const response = await fetchWithTimeout(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username: username.trim(), password }),
+    body: JSON.stringify({ username: username.trim().toLowerCase(), password }),
   });
 
-  if (response.status === 400 || response.status === 401) {
+  if (response.status === 400 || response.status === 401 || response.status === 403) {
     throw new AuthServiceError('invalid-credentials');
   }
   if (!response.ok) throw new AuthServiceError('service');
@@ -88,7 +88,9 @@ export async function loginWithAuthApi(username: string, password: string): Prom
     throw new AuthServiceError('service');
   }
 
-  return parseSession(payload);
+  const session = parseSession(payload);
+  if (!await isConfiguredUsername(session.profile.username)) throw new AuthServiceError('invalid-credentials');
+  return session;
 }
 
 export async function getAuthenticatedUser(accessToken: string): Promise<UserProfile> {
@@ -109,5 +111,7 @@ export async function getAuthenticatedUser(accessToken: string): Promise<UserPro
     throw new AuthServiceError('service');
   }
 
-  return parseProfile(payload);
+  const profile = parseProfile(payload);
+  if (!await isConfiguredUsername(profile.username)) throw new AuthServiceError('expired-session');
+  return profile;
 }

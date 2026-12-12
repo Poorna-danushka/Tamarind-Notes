@@ -1,3 +1,4 @@
+import { ClassroomConfigurationError } from '../../../config/classroomAccount';
 import { OperationFeedback } from '../../../components/OperationFeedback';
 import { useRef, useState } from 'react';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,7 +14,7 @@ import { sessionRestored } from '../authSlice';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
-export function LoginScreen({ navigation, route }: Props) {
+export function LoginScreen({ navigation }: Props) {
   const usernameRef = useRef<FormFieldInput>(null);
   const passwordRef = useRef<FormFieldInput>(null);
   const dispatch = useAppDispatch();
@@ -45,7 +46,9 @@ export function LoginScreen({ navigation, route }: Props) {
       const profile = await signInAndStoreSession(values.username, values.password);
       dispatch(sessionRestored(profile));
     } catch (error) {
-      if (error instanceof AuthServiceError && error.code === 'invalid-credentials') {
+      if (error instanceof ClassroomConfigurationError) {
+        setAuthError('Sign-in is not configured. Set both classroom account values in .env and restart Expo.');
+      } else if (error instanceof AuthServiceError && error.code === 'invalid-credentials') {
         setAuthError('Username or password is incorrect.');
       } else if (error instanceof AuthServiceError && error.code === 'network') {
         setAuthError('Could not connect. Check your connection and try again.');
@@ -62,9 +65,6 @@ export function LoginScreen({ navigation, route }: Props) {
 
   return (
     <AccountPage busy={isSubmitting} onChangePage={() => navigation.navigate('Register')}>
-      {route.params?.notice ? (
-        <OperationFeedback tone="success" title={route.params.notice} />
-      ) : null}
       <FormField
         editable={!isSubmitting}
         autoCapitalize="none"

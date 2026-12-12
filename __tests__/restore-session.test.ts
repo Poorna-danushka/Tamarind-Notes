@@ -9,6 +9,11 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(),
 }));
 
+jest.mock('../src/config/classroomAccount', () => ({
+  matchesConfiguredAccount: async (name: string) => name.trim().toLowerCase() === 'test_user',
+  isConfiguredUsername: async (name: string) => name === 'test_user',
+}));
+
 describe('restoreSession', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -63,5 +68,13 @@ describe('restoreSession', () => {
       code: 'network',
     });
     expect(SecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('rejects a legacy token issued to a different DummyJSON user', async () => {
+    jest.mocked(SecureStore.getItemAsync).mockResolvedValue(JSON.stringify({ accessToken: 'old', refreshToken: 'old-refresh' }));
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => ({
+      id: 4, firstName: 'Other', lastName: 'Cook', username: 'another-account', email: 'other@example.com',
+    }) } as Response);
+    await expect(restoreSession()).rejects.toMatchObject({ code: 'expired-session' });
   });
 });

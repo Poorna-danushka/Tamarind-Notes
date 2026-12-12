@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
-import { ActivityIndicator, StatusBar, View } from 'react-native';
+import { StatusBar } from 'react-native';
 import { useFonts } from 'expo-font';
 import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
 import { DMSans_600SemiBold } from '@expo-google-fonts/dm-sans/600SemiBold';
@@ -28,32 +28,27 @@ export default function App() {
   const [fontsReady, fontError] = useFonts({
     CloveLora: Lora_600SemiBold, CloveSans: DMSans_400Regular, CloveSansSemibold: DMSans_600SemiBold,
   });
-  if (!fontsReady && !fontError) {
-    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <ActivityIndicator accessibilityLabel="Loading Cloveleaf" />
-    </View>;
-  }
   return (
     <Provider store={store}>
       <NetworkStatusObserver />
       <AppThemeProvider>
-        <ThemedApp />
+        <ThemedApp fontsReady={Boolean(fontsReady || fontError)} />
       </AppThemeProvider>
     </Provider>
   );
 }
 
-function ThemedApp() {
+function ThemedApp({ fontsReady }: { fontsReady: boolean }) {
   const { mode } = useAppTheme();
   return (
     <>
       <StatusBar barStyle={mode === 'dark' ? 'light-content' : 'dark-content'} />
-      <SessionGate />
+      <SessionGate fontsReady={fontsReady} />
     </>
   );
 }
 
-function SessionGate() {
+function SessionGate({ fontsReady }: { fontsReady: boolean }) {
   const { colors, mode } = useAppTheme();
   const base = mode === 'dark' ? DarkTheme : DefaultTheme;
   const dispatch = useAppDispatch();
@@ -134,12 +129,18 @@ function SessionGate() {
     };
   }, [dispatch, retryCount]);
 
+  const [launchVisible, setLaunchVisible] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setLaunchVisible(false), 650);
+    return () => clearTimeout(timer);
+  }, []);
+
   const retryRestore = () => {
     dispatch(sessionRestoreStarted());
     setRetryCount(count => count + 1);
   };
 
-  if (status === 'restoring' || !recipeCacheReady) return <SessionLoadingScreen />;
+  if (launchVisible || !fontsReady || status === 'restoring' || !recipeCacheReady) return <SessionLoadingScreen fontsReady={fontsReady} />;
   if (status === 'restoreError' && restoreError) {
     return <SessionRestoreErrorScreen kind={restoreError} onRetry={retryRestore} />;
   }
@@ -156,7 +157,7 @@ function SessionGate() {
         notification: colors.error,
       },
     }}>
-      {status === 'signedIn' && profile ? <SignedInNavigator key={profile.id} /> : <SignedOutNavigator />}
+      {status === 'signedIn' && profile ? <SignedInNavigator key={profile.id} ownerId={profile.id} /> : <SignedOutNavigator />}
     </NavigationContainer>
   );
 }

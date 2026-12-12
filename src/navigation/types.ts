@@ -1,4 +1,4 @@
 export type AuthStackParamList = {
-  Login: { notice?: string } | undefined;
+  Login: undefined;
   Register: undefined;
 };

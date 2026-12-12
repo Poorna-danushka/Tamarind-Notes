@@ -1,9 +1,10 @@
 import { getAuthenticatedUser } from './authService';
-import { readAuthTokens } from './secureTokenStorage';
+import { readStoredSession } from './secureTokenStorage';
 import type { UserProfile } from '../types';
 
 export async function restoreSession(): Promise<UserProfile | null> {
-  const tokens = await readAuthTokens();
-  if (!tokens) return null;
-  return getAuthenticatedUser(tokens.accessToken);
+  const session = await readStoredSession();
+  if (!session) return null;
+  if ('kind' in session) return session.profile;
+  return getAuthenticatedUser(session.accessToken);
 }

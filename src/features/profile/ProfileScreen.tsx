@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActionButton } from '../../components/ActionButton';
 import { PageWash } from '../../components/PageWash';
 import { sessionMissing } from '../auth/authSlice';
-import { clearAuthTokens } from '../auth/services/secureTokenStorage';
+import { endSession } from '../auth/services/signOut';
 import { favouritesSelectors } from '../favourites/favouritesSlice';
 import { useAppDispatch, useAppSelector } from '../../state/hooks';
 import { createThemedStyles, useAppTheme } from '../../theme/AppTheme';
@@ -37,10 +37,11 @@ export function ProfileScreen({ navigation }: Props) {
   const photosCount = totalsReady ? favourites.filter(recipe => recipe.photoUri).length : '—';
 
   const signOut = async () => {
+    if (!profile || isSigningOut) return;
     setIsSigningOut(true);
     setSignOutError(undefined);
     try {
-      await clearAuthTokens();
+      await endSession(profile.id);
       dispatch(sessionMissing());
     } catch {
       setSignOutError('Could not securely sign you out. Please try again.');
@@ -76,7 +77,8 @@ export function ProfileScreen({ navigation }: Props) {
             <View style={styles.divider} />
             <DetailRow icon="user" label="Username" value={profile?.username || 'Not available'} />
             <View style={styles.divider} />
-            <DetailRow icon="hash" label="Member ID" value={profile ? String(profile.id) : 'Not available'} />
+            <DetailRow icon="hash" label={profile && profile.id < 0 ? 'Account type' : 'Member ID'}
+              value={profile && profile.id < 0 ? 'Temporary session' : profile ? String(profile.id) : 'Not available'} />
           </GlassPanel>
         </View>
 
@@ -91,6 +93,7 @@ export function ProfileScreen({ navigation }: Props) {
           </View>
         </GlassPanel>
         <ActionButton variant="secondary" icon="book-open" label="Open cookbook" onPress={() => navigation.navigate('Favourites')} />
+        {profile && profile.id < 0 ? <Text style={styles.detailLabel}>Signing out removes this temporary profile, its notes and its photos from this device.</Text> : null}
         {signOutError ? <OperationFeedback tone="error" title="Still signed in" detail={signOutError} /> : null}
         <ActionButton accessibilityHint="Ends this session and returns to sign in" disabled={isSigningOut} busy={isSigningOut}
           icon="log-out" label={isSigningOut ? 'Signing out…' : 'Sign out'} onPress={signOut} variant="danger" />

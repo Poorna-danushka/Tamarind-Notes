@@ -6,10 +6,12 @@ import { SignedInTabs } from './SignedInTabs';
 
 const Stack = createNativeStackNavigator<SignedInStackParamList>();
 
-export function SignedInNavigator() {
+export function SignedInNavigator({ ownerId }: { ownerId: number }) {
   return (
     <Stack.Navigator initialRouteName="Tabs">
-      <Stack.Screen name="Tabs" component={SignedInTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="Tabs" options={{ headerShown: false }}>
+        {() => <SignedInTabs ownerId={ownerId} />}
+      </Stack.Screen>
       <Stack.Screen name="RecipeDetails" component={RecipeDetailsScreen} options={{ title: 'Recipe details', headerShadowVisible: false }} />
       <Stack.Screen name="CookingJournal" component={CookingJournalScreen}
         options={{ title: 'Note & photo', headerShadowVisible: false }} />
